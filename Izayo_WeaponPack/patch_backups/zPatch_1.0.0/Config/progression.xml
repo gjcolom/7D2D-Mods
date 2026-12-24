@@ -1,0 +1,4 @@
+<configs>
+	<!-- A3: the Johnson M1941 crafting-skill unlock entry used the PSG-1's tag (copy-paste). -->
+	<setattribute xpath="/progression/crafting_skills/crafting_skill[@name='craftingRifles']/display_entry[@item='gunRifleT3SniperRifle']/unlock_entry[@item='IZYgunT3SniperRifleMarksmanRifleJohnsonRifleM1941']" name="tags">IZYgunT3SniperRifleMarksmanRifleJohnsonRifleM1941</setattribute>
+</configs>

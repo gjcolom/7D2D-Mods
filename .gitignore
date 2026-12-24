@@ -1,0 +1,18 @@
+# Release packages (built from the folders in this repo)
+*.zip
+
+# Claude Code project instructions (local only)
+CLAUDE.md
+
+# Build output
+obj/
+bin/
+
+# Third-party code and files (not ours to publish; kept locally only).
+# The fix.diff files next to them document our changes.
+ForgeFromContainers/original/
+ForgeFromContainers/src/
+SimpleTransistors/original/
+SimpleTransistors/src/
+Izayo_Visible_Mods_V2/original/
+Izayo_Visible_Mods_V2/Config/

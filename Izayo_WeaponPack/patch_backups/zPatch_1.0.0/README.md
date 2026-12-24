@@ -1,0 +1,56 @@
+# Izayo Weapon Pack: Loot and Tag Patch (unofficial)
+
+An XML-only patch for **IZY_EWP_762packV2** (the `7D3.0_Izayo_WeaponPack` mod folder) and its upgrade kits (from `0-7D3.0_Izayo_Visible_Mods_V2_mod`). It does not modify the original mods. Built and checked against 7 Days To Die **V 3.4.0 (b10)**.
+
+## Install
+
+1. Copy the `7D3.0_Izayo_WeaponPack_zPatch` folder into your game's `Mods/` folder.
+2. **Keep the folder name.** Mods load in folder-name order, and this name makes it load right after `7D3.0_Izayo_WeaponPack`.
+3. Requires `7D3.0_Izayo_WeaponPack` and `0-7D3.0_Izayo_Visible_Mods_V2_mod`. Like those mods, it needs EAC off.
+
+**To uninstall:** delete the folder.
+
+Loot changes apply to containers that haven't generated loot yet. Already-opened containers keep their contents until they respawn.
+
+## What it changes
+
+### Perks and books
+- **Desert Eagle .50 (single):** it fires .44 Magnum but was set up as a 9mm gun, so it got Pistol Pete books instead of **Magnum Enforcer**. It now uses Magnum Enforcer books and the Enforcer armor reload bonus, like the vanilla Desert Vulture.
+- **.50 cal ammo** now counts as ammo for the Lucky Looter "Ammunition" book (+20% found).
+- **Johnson M1941:** fixed its crafting-skill unlock entry, which pointed at the PSG-1.
+
+### Weapon loot
+- **Before:** the pack added every gun and upgrade kit to the weapon loot tables as its own extra choice. At Tier 2 and Tier 3 that buried the vanilla weapon types: all vanilla guns together dropped to about a third of weapon drops.
+- **Now:** each weapon type keeps its vanilla share per tier, and pack guns of that type and tier split it with the vanilla gun(s). For example, a Tier 2 handgun drop is now one of: .44 Magnum, Webley, M1911, VP70, MP5 or Thompson.
+- Perk bonuses that raise the drop rate of your weapon type (e.g. Gunslinger for handguns) now apply to pack guns too.
+- Upgrade kits are unchanged; they stay in weapon loot the way the pack has them.
+
+### .50 cal ammo loot
+- **Before:** small stacks of .50 cal could drop from day one and took about a quarter of small ammo drops.
+- **Now:** it appears from **loot stage 88**, the same as vanilla armor-piercing ammo. Machine Gunner and Dead Eye loot perks boost it, as they do 7.62.
+
+### Rare boss-bag drops
+From **loot stage 146**, each **red boss loot bag** has a **3%** chance to contain one of these:
+- **M2 Browning**, with 20–40 rounds of .50 cal
+- **Rock Launcher**, with 2–4 rocks
+
+Red bags drop from Demolishers, zombie bears, dire wolves, mutated boars and Grace. Before this patch, both weapons were trader-only.
+
+### Upgrade kit fixes (Tier 3 kit)
+- **Lever Action:** the kit's +32 damage bonus never applied because of a tag mismatch. Fixed.
+- These guns accepted the Tier 3 kit but only got its −20% hip-fire spread. They now also get:
+
+  | Gun | Damage | Other bonuses |
+  |---|---|---|
+  | M1911 | +12 | +3 rounds, less wear |
+  | M590 Chrome | +8 per pellet | +15 RPM, less wear |
+  | AKM | +20 | less wear, less spread, better handling |
+
+## Files
+
+| File | Contents |
+|---|---|
+| `Config/items.xml` | Tag fixes (single tags added or removed only) |
+| `Config/loot.xml` | Loot changes |
+| `Config/item_modifiers.xml` | Upgrade kit bonuses |
+| `Config/progression.xml` | Johnson unlock entry |

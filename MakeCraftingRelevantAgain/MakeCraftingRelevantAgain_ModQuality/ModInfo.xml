@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<Name value="MakeCraftingRelevantAgain_ModQuality" />
+	<DisplayName value="Make Crafting Relevant Again - Mod Quality" />
+	<Description value="Light Crafting Overhaul, part 1 (XML only, EAC safe). Crafted weapon/tool/armor/vehicle mods are no longer stuck at quality 1: the quality you can craft follows your level in the mod's governing perk (perk 0 = Q1 ... perk 5 = Q6; with several perks the highest one counts). Higher quality costs more: cost = Q1 cost + a x (quality - 1)." />
+	<Author value="Guillermo" />
+	<Version value="1.0.0" />
+	<Website value="" />
+</xml>

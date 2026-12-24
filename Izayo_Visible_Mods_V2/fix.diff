@@ -1,0 +1,12 @@
+--- /mnt/data/Projects/7DaysModFixes/Izayo_Visible_Mods_V2/original/sounds.xml	2026-11-01 10:38:53.246882671 -0500
++++ /mnt/data/Projects/7DaysModFixes/Izayo_Visible_Mods_V2/Config/sounds.xml	2026-11-01 10:39:15.059108227 -0500
+@@ -2,6 +2,9 @@
+ 
+ <configs>
+ 
++<!-- Vanilla now defines ui_denied too; drop it so the silent replacement below doesn't collide (duplicate key crashes sounds.xml) -->
++<remove xpath="/Sounds/SoundDataNode[@name='ui_denied']" />
++
+ <append xpath="/Sounds">
+ 
+ 			<!--================================================================================================================================= -->	

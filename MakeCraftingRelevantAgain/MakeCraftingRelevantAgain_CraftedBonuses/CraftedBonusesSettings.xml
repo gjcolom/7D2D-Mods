@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Make Crafting Relevant Again - Crafted Bonuses: tuning values.
+  Read once when the game starts. Edit, save, restart the game.
+  The log line "[MCRA] Settings loaded: ..." confirms what was read.
+
+  Multiplayer: every machine reads its own copy. Backpack crafting uses the crafting player's file,
+  closed workstations use the server's file. Give everyone the same file.
+
+  Fractions are 0 to 1 (0.25 = 25%). Decimal point is a dot.
+-->
+<CraftedBonuses>
+
+	<!-- Natural ("world") bonus-roll chance on crafted items, as a fraction of each item's own chance in
+	     items.xml (vanilla is 0.3 per attribute). 1 = same as loot, 0 = no natural bonus rolls on crafted items.
+	     0.3333 = one third: vanilla items get 10% per attribute. -->
+	<WorldChanceScale value="0.3333"/>
+
+	<!-- How far up the game's bonus range crafted rolls may go (natural and perk rolls alike).
+	     1 = crafted items can match the best possible loot. 0.8 = they stop at 80% of the range,
+	     e.g. Q6 damage +10..+50% becomes +10..+42% when crafted. The top of the range stays loot-only. -->
+	<CraftedCeiling value="0.8"/>
+
+	<!-- Randomness of perk rolls: they land within center +/- spread (most often near the center). -->
+	<Spread value="0.15"/>
+
+	<!-- true:  a perk roll may land on an attribute the natural roll already boosted; the two are added
+	            (never past the crafted ceiling).
+	     false: perk rolls only go to attributes the natural roll did not boost. -->
+	<StackOnNaturalBoost value="true"/>
+
+	<!-- Write one "[MCRA] craft: ..." line per crafted weapon/tool to the game log. -->
+	<Log value="true"/>
+
+	<!-- Per governing-perk level. List every level from 0 up, no gaps. Perk levels above the last entry use the last entry.
+	     guaranteed    = perk bonus rolls always given
+	     extra_chance  = chance of one more perk bonus roll
+	     center        = where perk rolls cluster, as a fraction of the crafted range (0 = bottom, 1 = crafted ceiling) -->
+	<PerkLevels>
+		<Level level="0" guaranteed="0" extra_chance="0"    center="0.50"/>
+		<Level level="1" guaranteed="1" extra_chance="0"    center="0.60"/>
+		<Level level="2" guaranteed="1" extra_chance="0.25" center="0.68"/>
+		<Level level="3" guaranteed="1" extra_chance="0.50" center="0.75"/>
+		<Level level="4" guaranteed="2" extra_chance="0.25" center="0.83"/>
+		<Level level="5" guaranteed="2" extra_chance="0.50" center="0.90"/>
+	</PerkLevels>
+
+	<!-- Governing perk(s) for specific recipes, used INSTEAD of the recipe's perkX tags.
+	     Needed for vanilla recipes that have no perk tag. Several perks: comma list, highest level counts.
+	     Perk names are progression.xml names (perkMiner69r = Miner 69'r). -->
+	<PerkOverrides>
+		<Recipe name="meleeToolPickT1IronPickaxe"   perks="perkMiner69r"/>
+		<Recipe name="meleeToolPickT2SteelPickaxe"  perks="perkMiner69r"/>
+		<Recipe name="meleeToolShovelT0StoneShovel" perks="perkMiner69r"/>
+		<Recipe name="meleeToolShovelT1IronShovel"  perks="perkMiner69r"/>
+		<Recipe name="meleeToolShovelT2SteelShovel" perks="perkMiner69r"/>
+		<Recipe name="meleeToolRepairT0StoneAxe"    perks="perkMiner69r"/>
+		<Recipe name="meleeToolRepairT3Nailgun"     perks="perkMiner69r"/> <!-- the claw hammer's perk -->
+	</PerkOverrides>
+
+</CraftedBonuses>

@@ -1,0 +1,425 @@
+# 00 — CLAUDE: START HERE — 7 Days To Die mod maintenance handoff
+
+> **Audience:** a future Claude (or other LLM) session asked to fix this user's 7 Days To Die mods after a game update.
+> **Purpose:** everything needed to diagnose, fix, verify and back up without re-deriving it.
+> **Last verified working:** 2026-11-01, game **V 3.4.0 (b9)**, Steam build **26237568**, Unity 2022.3.62f2, TFP_Harmony 1.1.0.4. Clean world load: no mod errors.
+
+---
+
+## 0. TL;DR for the next session
+
+1. Read the **newest game log** first (path in §1). Grep for ` ERR `, ` EXC `, and `WRN XML patch`.
+2. Map each error to a mod using §4 (known mods) and §5 (error signatures).
+3. For a DLL mod: decompile it (or use the backed-up `src/`), rebuild against the **current** game DLLs, and fix compile errors by looking up the new game API (§6).
+4. **Watch for silent breakage:** a compile can succeed while overrides have silently become `virtual` (§7, pitfall #1).
+5. Before replacing anything in the game's `Mods/` folder, back up the original. Then install, ask the user to launch, and re-read the log to confirm (§8).
+6. Update this file and `README.md` with what changed.
+
+The user streams the game. They care about: (a) the on-screen death counter, and (b) no red error spam in the console. The console opens over gameplay and can effectively soft-lock them mid-stream.
+
+### 0.1 Current status and open items (session of 2026-11-13). Read this first.
+
+**User preferences learned this session:**
+- **Prefer standalone patch mods** for third-party mods: a separate folder of XPath ops (or a Harmony DLL) that loads after the target. Don't edit or copy the original mod folder; a standalone patch is easier to pass on to friends.
+- **Analysis first, then decisions.** The user made the balance calls and gave explicit go-aheads before anything was installed.
+- The user has a **second PC** with a similar mod list, plus AEC (a boss-quest pack) that this PC doesn't have yet.
+  - `ZZ_ModPatch_3.4` was written there.
+  - Builds there may lag behind this folder: the other PC still has ZZ_ModPatch v1.2.0.
+
+**2026-12-24:** new own mod pair "Make Crafting Relevant Again" built and installed (§4.9). The game is now **V 3.5.0 (b16)**; both mods work on it.
+- **User-tested 2026-12-24:**
+  - ModQuality: crafted mod quality follows unlocked perks. Confirmed.
+  - CraftedBonuses v1.1.0: the new probabilities (world chance ×1/3, crafted ceiling 0.8) are "better". Balance tuning continues via `CraftedBonusesSettings.xml`.
+  - Izayo zPatch 1.1.0: Becker reload/F and the SKS warning are now "tolerable" (improved, not necessarily perfect; revisit if the user raises them). The duplicate-arms fix has not been reported on.
+- Release zips: `MakeCraftingRelevantAgain/releases/`.
+
+**Load-verified 2026-11-13** (2.5 h session, log `output_log_client__2026-11-13__12-38-55.txt`):
+- Both mods loaded; `[ModPatch34] v1.2.1 active`. No zPatch XML warnings and no EXC.
+- No "Prevented zombie pathfinding crash" line yet: the trigger didn't occur this session.
+- New ERRs that session look vanilla and unrelated to our patches. They appeared while exploring new chunks:
+  - 9× `[MultiBlockManager] TryAddPOIMultiBlock failed: target block is not a parent`
+  - 1× `DecorateChunkOverlapping` NRE in `Prefab.CopyIntoLocal`
+  - Watch for them recurring.
+- The gameplay checks below are still unconfirmed.
+
+**Installed this session.** The user is testing manually.
+1. `Mods/7D3.0_Izayo_WeaponPack_zPatch/` is the XML patch for Izzy's weapon pack. Source of truth: `Izayo_WeaponPack/patch/`.
+   - Full findings and the user's decisions: `Izayo_WeaponPack/ANALYSIS.md`. Summary in §4.7.
+2. `Mods/ZZ_ModPatch_3.4/` is the user's own DLL (three vanilla 3.4 crash fixes), updated here to v1.2.1. See §4.8.
+   - Distributable: `ZZ_ModPatch_3.4_v1.2.1.zip`. The original v1.2.0 zip is kept next to it.
+
+**Next session, first thing:** read the newest log and confirm:
+- `[ModPatch34] v1.2.1 active` is present, and `[ModPatch34] Failed to initialize` is absent.
+- No `WRN XML patch ... from mod "IZY_EWP_762packV2_zPatch" did not apply`.
+- No new ` ERR `/` EXC `.
+- `[ModPatch34] Prevented zombie pathfinding crash` lines are good news: the fix fired. Report them to the user.
+- Then ask the user about the in-game checks:
+  - Desert Eagle .50 (single) gets Magnum Enforcer book damage.
+  - Lever Action with a T3 kit gets about +32 damage.
+  - New containers show the new weapon mix.
+
+**zPatch 1.1.0 installed 2026-12-04, NOT yet tested in game.** Adds the SKS/Johnson/Lever aim-message fix, Becker F-after-reload fix and duplicate-arms fix. Details: `Izayo_WeaponPack/ANALYSIS.md` §G. Next session: check the newest log for `IZY_EWP_762packV2_zPatch (1.1.0)` and no zPatch XML warnings, then ask the user about those three. Roll back with `Izayo_WeaponPack/patch_backups/zPatch_1.0.0/`. Not chosen by the user: clearer Becker text/hint, automatic chambering.
+
+**Deferred by the user (don't do unless asked):**
+- Upgrade kits working on **vanilla** guns. Research is in ANALYSIS.md §F; the stat numbers are still to be designed.
+- Upgrade-kit loot weight: about 18% of T2/T3 weapon rolls. Revisit if they feel too common.
+- Quest T2 group giving the UK3 kit; trader stage templates; cosmetic `T#` tags; M1911 description text.
+- If AEC gets installed on this PC: have the user run one boss quest to its reward. ZZ_ModPatch's analytics fix should cover it.
+
+---
+
+## 1. Environment (Linux host, Windows game build under Proton)
+
+| Thing | Path / value |
+|---|---|
+| Game install | `/mnt/data/Steam/steamapps/common/7 Days To Die` |
+| Game managed DLLs (compile references) | `<game>/7DaysToDie_Data/Managed/` (`Assembly-CSharp.dll`, `UnityEngine.CoreModule.dll`, `LogLibrary.dll`, `Newtonsoft.Json.dll`, …) |
+| Harmony | `<game>/Mods/0_TFP_Harmony/0Harmony.dll` |
+| Vanilla XML config | `<game>/Data/Config/` (`XUi_InGame/`, `XUi_Menu/`, `sounds.xml`, …). Note: XUi is split into `XUi_Common`, `XUi_InGame`, `XUi_Menu`. There is **no** `Data/Config/XUi/`. |
+| Mods folder | `<game>/Mods/` |
+| **Game logs** | `/mnt/data/Steam/steamapps/compatdata/251570/pfx/drive_c/users/steamuser/AppData/Roaming/7DaysToDie/logs/output_log_client__YYYY-MM-DD__HH-MM-SS.txt` (newest = `ls -t | head`) |
+| Steam manifest (build id) | `/mnt/data/Steam/steamapps/appmanifest_251570.acf` → `"buildid"` |
+| Game version string | in log: `grep -m1 "INF Version:"` |
+| EAC | Off (the user runs DLL mods). DLL mods are fine. |
+| .NET | SDK 8.0.x at `/usr/share/dotnet`. Only runtime 8 is installed. |
+| Decompiler | `ilspycmd` **8.2.0.7535**. Newer versions refuse to install on SDK 8. It targets net6, so run it with **`DOTNET_ROLL_FORWARD=Major`**. |
+
+Install the decompiler into a scratch dir, not globally:
+
+```bash
+dotnet tool install ilspycmd --version 8.2.0.7535 --tool-path <scratch>/tools
+export DOTNET_ROLL_FORWARD=Major
+<scratch>/tools/ilspycmd -t <TypeName> "<game>/7DaysToDie_Data/Managed/Assembly-CSharp.dll"   # one game type
+<scratch>/tools/ilspycmd -p -o <outdir> -r "<game>/7DaysToDie_Data/Managed" -r "<game>/Mods/0_TFP_Harmony" <mod.dll>   # full mod project
+```
+
+Ignore the "You are not using the latest version" nag.
+
+---
+
+## 2. Project folders
+
+| Folder | What |
+|---|---|
+| `/mnt/data/Projects/7DaysDeathCounter` | **Our own** mod: HUD death counter (C# + XML). Has `build.sh`. |
+| `/mnt/data/Projects/7DaysToPrivacy` | **Our own** XML-only mod: hides profile name/ID on the main menu. `dist/` holds the zip. |
+| `/mnt/data/Projects/7DaysModFixes` | **This folder.** Unofficial fixes of *other authors'* mods: fixed source, originals, diffs. |
+
+Layout of each fixed mod in `7DaysModFixes/<Mod>/`:
+
+- `src/`: buildable project (ILSpy-decompiled + fixes). DLL mods only.
+- `original/`: shipped DLL/pdb plus untouched decompiled copies of every file we changed.
+- `fix.diff`: exact changes.
+- `Config/`: fixed XML (XML-only fixes).
+
+Exceptions to that layout, added 2026-11-13:
+
+- `Izayo_WeaponPack/` holds a standalone patch, not a modified copy:
+  - `ANALYSIS.md` has the findings and user decisions.
+  - `patch/7D3.0_Izayo_WeaponPack_zPatch/` is the patch mod, ready to copy into `Mods/`. It has its own `README.md` for other players.
+- `ZZ_ModPatch_3.4_v1.2.0.zip` is the user's own DLL mod as copied from their other PC.
+- `ZZ_ModPatch_3.4_v1.2.1.zip` is our update of it (log line added).
+  - Its live source is in `<game>/Mods/ZZ_ModPatch_3.4/Source/`, which is built in place.
+  - The zip is the backup copy, so re-zip it after any change.
+
+The `.csproj` files use **absolute** HintPaths into the game folder. Building: `cd <Mod>/src && dotnet build -c Release`, then `rm -rf bin obj` to keep the backup clean. Output goes to `bin/Release/<tfm>/`.
+
+The scratchpad used originally is gone. Treat `7DaysModFixes` as the source of truth.
+
+---
+
+## 3. Mod list (load order, as of last verified run)
+
+```
+TFP_Harmony 1.1.0.4            IZY_FPV_GLOVESv2 1.1.0.4        IZY_20MMVMV2_R 1.1.0.4 (folder 0-7D3.0_Izayo_Visible_Mods_V2_mod)  ← XML fixed
+Alter_Soundoverride 1.1.0.4    AsylumBlockTriggerFix 1.0.0     Izayo_WeaponFixes 1.1
+IZY_EWP_762packV2 1.1.0.4      Izayo_WeaponRotationAndMoveFix  7DaysDeathCounter 1.0.0   ← OURS
+7DaysToPrivacy 1.0.0  ← OURS   AutoFarmAndWater 3.4.1          ForgeFromContainers 1.0.2 ← DLL ported
+LMST_OrganicRWG 1.1.0.0        ShynxisInventorySorter 1.8.1    SimpleTransistors 0.1.0   ← DLL ported
+Stallionsdens_DoorTriggerVolumes 3.2.3.2   Stallionsdens_RwgTileBiomeTags 1.1.0   RoadShapeFix 1.0.0   Zzzzxcp_CP_Classic_All_In_One 3.3.3.3
+Added 2026-11-13, not yet verified in game:
+IZY_EWP_762packV2_zPatch 1.0.0 (folder 7D3.0_Izayo_WeaponPack_zPatch) ← OURS, XML patch   ZZ_ModPatch_34 1.2.1 (folder ZZ_ModPatch_3.4) ← user's own DLL
+```
+
+DLL mods present: AutoFarming, ForgeFromContainers, SimpleTransistors, ShynxisInventorySorter, LMST.OrganicRWG, OverrideSounds, AsylumBlockTriggerFix, RoadShapeFix, StallionsdensDoorTriggerVolumes, StallionsdensRwgTileBiomeTags, TestTinyMod (Izayo rotation fix). After an update, **any** of these could break, not just the ones we already fixed.
+
+Find a mod's folder from a log name: `grep -l '<Name value="X"' <game>/Mods/*/ModInfo.xml`.
+
+---
+
+## 4. Per-mod knowledge
+
+### 4.1 7DaysDeathCounter (OURS)
+
+- **What:** label `Deaths: N` at the top-left of the HUD, shown with the toolbelt HUD group. The user asked to move it from the top-right, where it collided with the console's version text.
+- **Files:**
+  - `ModInfo.xml`
+  - `Config/XUi_InGame/windows.xml`: `<append xpath="/windows">` window `deathCounter`, `anchor="TopLeft" pos="12,-12"`, label text `{deathstitle}: {deaths}`, `controller="DeathCounter, 7DaysDeathCounter"`.
+  - `Config/XUi_InGame/xui.xml`: `<append xpath="/xui/window_group[@name='toolbelt']">`. The vanilla root is `<xui>` directly; there is **no** `ruleset` element.
+  - `src/XUiC_DeathCounter.cs`, `src/7DaysDeathCounter.csproj` (net48, `Microsoft.NETFramework.ReferenceAssemblies`, output to the mod root).
+  - `build.sh`: builds and zips to `dist/7DaysDeathCounter-<ver>.zip`. `--install` copies to `<game>/Mods/`.
+- **Why a DLL:** vanilla `{playerdeaths}` is only bound by `XUiC_CharacterFrameWindow` (the character stats tab). No HUD controller exposes it, so XML alone can't show it.
+- **Game APIs relied on:**
+  - `XUiController`: `OnOpen`, `Update(float)`, `IsDirty`, `RefreshBindings()`, `public override bool GetBindingValueInternal(ref string, string)`. These are "publicized" in the game DLL, so overrides must be `public`.
+  - `xui.playerUI.entityPlayer`, `XUiM_Player.GetDeaths(EntityPlayer)` (returns `EntityAlive.Died`), `CachedStringFormatterInt`, `Localization.Get("xuiDeaths")`, `[UnityEngine.Scripting.Preserve]`.
+- **Controller lookup:** `ReflectionHelpers.GetTypeWithPrefix("XUiC_", name)` turns `"DeathCounter, 7DaysDeathCounter"` into type `XUiC_DeathCounter` in assembly `7DaysDeathCounter`. Renaming the class or assembly breaks the XML link.
+- **Likely break points on update:** the members above get renamed, or `toolbelt` window group / `windows` root changes. Check for `deathCounter`/`XUiC_DeathCounter` in the log.
+
+### 4.2 7DaysToPrivacy (OURS, XML only)
+
+`Config/XUi_Menu/windows.xml` sets `visible=false` on two labels:
+
+- `/windows/window[@name='mainMenuPlayerName']/label[@name='mainMenuPlayerNameLabel']`
+- `/windows/window[@name='mainMenuDiscordButton']/rect[@name='discordButtonWrapper']/label[@name='profileName']`
+
+If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPrivacy" did not apply`. Find the new names in `<game>/Data/Config/XUi_Menu/windows.xml`.
+
+### 4.3 ForgeFromContainers 1.0.2 (author demo7up). DLL, ported by us.
+
+- **Was:** thousands of `EXC Field not found: ItemValue .ItemStack.itemValue` from a Harmony postfix on `XUiC_RecipeCraftCount.calcMaxCraftable`, whenever the crafting window updated.
+- **Changes for V3.4 (see `ForgeFromContainers/fix.diff`):**
+  - `ItemStack.itemValue` is a field → property (backing `itemValueField`). Recompiling fixes this; no code change.
+  - `ITileEntityLootable` (removed) → `TEFeatureStorage`, via `TileEntityComposite.GetFeature<TEFeatureStorage>()`.
+  - `lootable.items` → `storage.ItemGrid.items` (`ItemStackGrid.items` is the live `ItemStack[]`, safe to mutate in place).
+  - `Bag.GetSlots()` (removed) → `bag.ItemGrid.items`.
+  - `TEFeatureStorage.bPlayerStorage` (removed) → `tEFeatureStorage.ItemGrid.PlayerOwned`. It's set in `TEFeatureStorage.OnAdded` for player-placed containers, so the meaning is the same.
+  - Change notifications kept as before: `((ITileEntity)storage).SetModified()` (from `TEFeatureAbs`) and `Bag.onBackpackChanged()`.
+- **Project details:** target `netstandard2.1`. References Assembly-CSharp, UnityEngine.CoreModule, 0Harmony, UnityEngine.InputLegacyModule, UnityEngine.ImageConversionModule, Newtonsoft.Json. The decompiler artifact `[module: RefSafetyRules(11)]` had to be deleted from `Properties/AssemblyInfo.cs`.
+- **Patches (attribute `[HarmonyPatch(typeof(X), "Method")]`):**
+  - `XUiM_Recipes.HasIngredientsForRecipe`
+  - `XUiC_RecipeCraftCount.calcMaxCraftable`
+  - `XUiM_PlayerInventory.HasItems` / `RemoveItems`
+  - `XUiC_WorkstationMaterialInputGrid.GetWeight`
+  - `ItemActionEntryCraft.OnActivated` / `RefreshEnabled`
+  - `XUiC_WorkstationWindowGroup.Update`
+- **Runtime config:** `<game>/Mods/ForgeFromContainers/ForgeFromContainers/config.json` (user settings, don't overwrite).
+- **Installed backup:** `<game>/Mods/ForgeFromContainers/ForgeFromContainers.dll.v1.0.2-original`.
+
+### 4.4 SimpleTransistors 0.1.0 (author botikacode). DLL, ported by us.
+
+- **Was:** at startup, `Parent class vtable failed to initialize ... TileEntityTransistorBase`, so `InitMod` failed and the **entire mod was dead**: no blocks working, no Harmony patches.
+- **Root cause:** the old DLL referenced `StreamModeRead`/`StreamModeWrite` from the **`LogLibrary`** assembly. The game moved them into `Assembly-CSharp`, so the `read`/`write` overrides on `TileEntityPoweredTrigger` no longer matched.
+- **Changes (see `SimpleTransistors/fix.diff`):**
+  - `TileEntityTransistorBase.write`/`read`: the decompiler emitted `public virtual` (a silent new slot) → changed to **`public override`**.
+  - `(int)_eStreamMode == 2` → `StreamModeWrite.ToClient`.
+  - `(int)_eStreamMode == 1` → `StreamModeRead.FromServer` (in both the base class and `TileEntity_InstantiateFromRead_Patch`).
+  - Enums in V3.4: `StreamModeWrite { Persistency, ToServer, ToClient }`, `StreamModeRead { Persistency, FromServer, FromClient }`.
+- **Project details:** target `net48`. References Assembly-CSharp, 0Harmony, UnityEngine.CoreModule, LogLibrary. Deleted `RefSafetyRules` from AssemblyInfo.
+- **Design notes for future debugging:**
+  - Transistors are `TileEntityPoweredTrigger` subclasses with `TriggerType = Switch`.
+  - Block classes are referenced from `Config/blocks.xml` as `SimpleTransistors.BlockTransistorOr, SimpleTransistors`, etc.
+  - `TileEntity_InstantiateFromRead_Patch` (postfix on `TileEntity.InstantiateFromRead(_br, _eStreamMode, _type, _chunk, ...)`) replaces the vanilla trigger with the transistor subclass by copying fields one by one, then reads 2 extra `Vector3i` on `FromServer`.
+  - If vanilla adds fields that `read()` populates on `TileEntity`/`TileEntityPowered`/`TileEntityPoweredTrigger`, that copy list may need updating. Compare it against those three `read()` bodies.
+  - Not copied, deliberately: `TriggerType` (default Switch is correct) and `heapMapUpdateTime` (self-resetting).
+- **Patches and current signatures** (all verified in V3.4):
+  - `TileEntityPowered.RemoveWires()`, `.DrawWires()`, `.SetParentWithWireTool(IPowered newParentTE, int wiringEntityID)`
+  - `PowerManager.LoadPowerManager()`, `.SavePowerManager()`, `.AddPowerNode(PowerItem node, PowerItem parent = null)`, `.RemovePowerNode(PowerItem node)`
+  - `NetPackageWireActions.ProcessPackage(World _world, GameManager _callbacks)`
+  - `TileEntity.InstantiateFromRead(...)`
+- **Healthy log line:** `INF [SimpleTransistors] loaded correctly`.
+- **Installed backups:** `SimpleTransistors.dll.v0.1.0-original` and `SimpleTransistors.pdb.v0.1.0-original` in the mod folder. The stale pdb was moved aside so it doesn't mislead.
+- **User-verified:** wiring works, survives save/reload.
+
+### 4.5 0-7D3.0_Izayo_Visible_Mods_V2_mod (IZY_20MMVMV2_R 1.1.0.4, author IZY). XML fix by us.
+
+- **Was:** at world load, `ERR XML loader: Loading and parsing 'sounds.xml' failed` / `EXC An item with the same key has already been added. Key: ui_denied`. Sound loading aborted from that point.
+- **Cause:** the mod `<append xpath="/Sounds">`s a silent `ui_denied` (`#@modfolder:Resources/modded_silent_denied.unity3d?modded_silent_denied`). Vanilla now also defines `ui_denied`.
+- **Fix:** before the append in `Config/sounds.xml`, added:
+  ```xml
+  <remove xpath="/Sounds/SoundDataNode[@name='ui_denied']" />
+  ```
+  The mod's silent version still applies, as the author intended.
+- **Copies:** fixed and original in `7DaysModFixes/Izayo_Visible_Mods_V2/`.
+- **If it recurs with another name:** the mod appends 77 sounds, so diff its `SoundDataNode` names against vanilla (§6.4) and add one `<remove>` per collision.
+
+### 4.7 7D3.0_Izayo_WeaponPack (IZY_EWP_762packV2 1.1.0.4, author IZY). Standalone XML patch mod by us.
+
+- **Approach:** the user prefers fixes as a **separate patch mod**, so they can be shared. Don't edit the original mod folder.
+- **Patch location:** `7DaysModFixes/Izayo_WeaponPack/patch/7D3.0_Izayo_WeaponPack_zPatch/`.
+  - Installed by copying it into `<game>/Mods/`.
+  - The folder name sorts right after `7D3.0_Izayo_WeaponPack`, so it loads after the pack.
+- **Docs:** `Izayo_WeaponPack/ANALYSIS.md` has the full findings and user decisions.
+- **What it does:**
+  - Tag fixes: DE .50 single → `44enforcer`; `.50 cal` gets `ammo`.
+  - Share-preserving weapon loot: `IZYP_groupWeaponsT{1,2,3}_{Class}` pickers replace the vanilla `*_Ranged` class entries.
+  - `.50 cal` gated at `ProbT2Cap`.
+  - Red-bag rare drop: `IZYP_ProbT4RareBoss`, 3% from loot stage 146, for the M2 and Rock Launcher.
+  - T3 upgrade-kit bonus fixes (Lever Action `LVAR`, M1911, M590 via tag `IZYP_M590`, AKM).
+  - The kits are defined in `0-7D3.0_Izayo_Visible_Mods_V2_mod/Config/item_modifiers.xml`.
+- **Engine facts (verified by decompiling):**
+  - A lootgroup **must be defined before it is referenced**. `LootFromXml` throws "has not been defined before being reference".
+  - A lootgroup with no `count` picks 1 entry.
+  - `force_prob="true"` in a `count="all"` group rolls against the prob template.
+  - `<csv op="add|remove" delim=",">` edits single tags in an attribute.
+- **Offline check without launching the game:**
+  - A .NET patch-chain simulator applies vanilla plus all mods in load order and reports any op that matches nothing.
+  - Source is saved in `7DaysModFixes/tools/patchsim/` (see its README).
+  - Python `lxml` and pip aren't available on this machine.
+- **If it breaks after an update:** look for `WRN XML patch ... from mod "IZY_EWP_762packV2_zPatch" did not apply`. The pack's group or item names probably changed.
+- **Deferred (user's call):**
+  - Upgrade kits on vanilla guns.
+  - Kit loot weight (they take ~18% of T2/T3 weapon rolls).
+  - Quest T2 group giving the UK3 kit.
+  - Trader stage templates.
+
+### 4.8 ZZ_ModPatch_3.4 (ZZ_ModPatch_34 1.2.1, author: the user). Harmony DLL with source.
+
+- **Origin:** written on the user's other PC and copied over. Installed here on 2026-11-13 as `<game>/Mods/ZZ_ModPatch_3.4/`.
+  - Source is in `Source/`. The zip is `7DaysModFixes/ZZ_ModPatch_3.4_v1.2.0.zip`.
+  - The `.csproj` uses paths relative to `Mods/ZZ_ModPatch_3.4/Source`, so build it in place: `dotnet build -c Release`.
+- **It fixes three vanilla V3.4.0 null-reference bugs**, each confirmed in this machine's Assembly-CSharp:
+  - `ObjectiveEntityKill.InternalToParametersDictionary`: `entityNames.Clone()` is null for `target_tags` kill objectives, which stalls the quest. A safety-net finalizer also covers `BaseObjective.ToParametersDictionary`.
+    - Dormant on this PC: no quest here uses kill objectives. It matters for AEC on the other PC.
+  - `BlockShapeModelEntity.IsObstructionForDamageState`: `damageStates` is null for porta-potties and manhole hatches at 1 HP. The crash kills the pathfinding thread, so all zombies freeze.
+    - Safety-net prefixes on `GamePath.TraversalProvider(NoBreak).CanTraverse(Path, GraphNode node, int)` treat null nodes as blocked.
+  - `PrefabInstance.ResetBlocksAndRebuild` (iterator): `chunkSync.ResetStability()` has no null check, so an unloaded chunk on a big POI leaves the quest owner stuck at the rally point.
+    - The transpiler swaps the single call for a null-safe helper.
+    - It logs a warning if the call count is ever not 1.
+- **v1.2.1 (2026-11-13, built here):**
+  - Logs `[ModPatch34] Prevented zombie pathfinding crash: '<block>' ...` (INF, once per block type per session) when the door-check fix fires. This gives positive evidence the fix prevented a freeze.
+  - The v1.2.0 DLL is backed up as `ModPatch34.dll.v1.2.0-original`.
+  - The distributable zip is `7DaysModFixes/ZZ_ModPatch_3.4_v1.2.1.zip`. The other PC still has v1.2.0 until the user copies it over.
+  - After building in place, `rm -rf Source/obj Source/bin` so no stray DLLs remain.
+- **Healthy log line:** `[ModPatch34] v1.2.1 active ...`, plus `[ModPatch34] POI reset fix applied` when the transpiler first runs.
+- **After a game update:** re-check all 5 targets (§6.3). The transpiler is IL-sensitive. Check whether vanilla fixed these bugs, which would make the patch unnecessary.
+
+### 4.9 Make Crafting Relevant Again (OURS, two sibling mods, built and user-tested 2026-12-24 on V 3.5.0)
+
+- **Project folder:** `7DaysModFixes/MakeCraftingRelevantAgain/`. `DESIGN.md` has every rule and decision.
+  - Installed copies in `Mods/` are identical to the project folders.
+- **`MakeCraftingRelevantAgain_ModQuality`** (XML only, EAC safe).
+  - Crafted item-mod quality = 1 + the highest governing perk level. Cost = b + a·(q−1).
+  - Generated from `MOD_PERK_TABLE_Modified.ods` (the user's source of truth) by `tools/gen_modquality.py`. Never hand-edit the Config files.
+  - After a game update, re-run the generator: it aborts if a vanilla mod recipe changed.
+  - Quality steps live on the hidden `skillGeneralPerks` skill (OR requirements via `compare_type="or"`). Recipe effect groups get no entity, so they can't check perks.
+- **`MakeCraftingRelevantAgain_CraftedBonuses`** (Harmony DLL `MCRACraftedBonuses.dll`, EAC off, everyone installs).
+  - Crafted stat items get the loot roll (crafter's game stage) plus perk bonuses.
+  - Transpilers on `XUiC_RecipeStack.outputStack` and `TileEntityWorkstation.HandleRecipeQueue`, after `newobj ItemValue(int,int,int,bool,string[],float)`.
+  - **Tuning:** every value lives in `CraftedBonusesSettings.xml` in the mod folder (v1.1.0): world chance ×1/3, crafted ceiling 0.8, per-level table, perk overrides. Don't hardcode new values; add them there.
+  - **Healthy log:** `[MCRA] Settings loaded: ...` and `[MCRA] Crafted Bonuses v1.1.0 active`, then one `[MCRA] craft: ...` / `[MCRA] workstation: ...` line per crafted weapon or tool.
+  - **Broken after update:** `[MCRA] ... injection point not found`.
+  - Build in `Source/` with `dotnet build -c Release`, then `rm -rf Source/obj Source/bin`.
+
+### 4.6 Known harmless noise (do NOT chase unless the user asks)
+
+- `ERR [Discord][Log] Unable to write first value to registry`: Wine/Proton.
+- `ERR [HResult] FAILED (0x89235208 = E_XBL_NOT_INITIALIZED)`: Xbox Live on shutdown.
+- `WRN [Discord]...` RPC chatter, `WRN [EOS]...` cache.
+- `WRN [PlayerModOptions] Main menu btnModOptions not found`: from AutoFarmAndWater's options UI.
+- `WRN XML patch for "XUi_InGame/templates.xml" from mod "AutoFarmAndWater" did not apply` ×2: `ingredient_row` label `overflow`/`max_line_count`. Cosmetic only. A possible future fix is to find the new path in vanilla `XUi_InGame/templates.xml`.
+- `WRN Type:ItemClassWildChicken ... missing the UnityEngine.Scripting.Preserve attribute`: vanilla.
+
+---
+
+## 5. Error signature → meaning → fix
+
+| Log signature | Meaning | Fix |
+|---|---|---|
+| `EXC Field not found: T .Class.member` | Mod DLL compiled when `member` was a field; it's now a property or renamed. | Recompile against current game; if renamed, find the new name in decompiled game type. |
+| `EXC Method not found: ...` / `MissingMethodException` | Game method signature changed or removed. | Recompile; fix call sites from compile errors. |
+| `Parent class vtable failed to initialize ... type:X` / `TypeLoadException` / `ReflectionTypeLoadException` | A mod type overrides or implements a game member whose signature or types moved assemblies. The whole mod fails to load. | Recompile **and** make sure overrides are `override` (§7 #1). |
+| `Failed initializing ModAPI instance on mod 'X'` | Exception inside `IModApi.InitMod`, usually `Harmony.PatchAll()` failing (patch target renamed or param names changed) or one of the above. | Read the stack trace under it. Check every `[HarmonyPatch]` target (§6.3). |
+| Harmony: `Patching exception in method null` / `Undefined target method` / `Parameter "x" not found` | Patch target renamed, or the injected param names (e.g. `_itemStacks`) no longer match the game method's. | Rename target or parameters to match the current signature. |
+| `Stack trace ... (wrapper dynamic-method) Class.DMD<...>` | Error happening inside a Harmony-patched method. The patch body is the culprit. | `strings -a <mod.dll> \| grep <MethodName>` across `Mods/*/*.dll` finds which mod patches it. |
+| `XML loader: Loading and parsing 'X.xml' failed` + `same key has already been added. Key: K` | Two definitions of `K` (vanilla plus a mod, or two mods). | `<remove>` the duplicate before the mod's append, or drop it from the mod. |
+| `WRN XML patch for "F" from mod "M" did not apply: <op xpath="...">` | XPath no longer matches vanilla. | Find the element's new location in `<game>/Data/Config/F`, then update the xpath. |
+| Console shows tons of red repeated lines when opening a UI | Usually a per-frame UI patch failing. | As above; count with `grep -c`. |
+
+---
+
+## 6. Playbook / commands
+
+Let `G="/mnt/data/Steam/steamapps/common/7 Days To Die"` and `LD=/mnt/data/Steam/steamapps/compatdata/251570/pfx/drive_c/users/steamuser/AppData/Roaming/7DaysToDie/logs`.
+
+### 6.1 Triage the newest log
+
+```bash
+L=$LD/$(ls -t $LD | grep output_log | head -1)
+grep -m1 "INF Version:" "$L"
+grep -n " ERR \| EXC " "$L" | cut -c1-220
+grep -o "EXC [^:]*: [^ ]* [^ ]* [^ ]*" "$L" | sort | uniq -c       # collapse spam
+grep -n "WRN XML patch" "$L"
+grep -n "Loaded Mod:\|Failed\|loaded correctly" "$L"
+grep -n -m1 -A25 "<signature>" "$L"                                # full stack trace
+```
+
+### 6.2 Port a DLL mod
+
+```bash
+cd /mnt/data/Projects/7DaysModFixes/<Mod>/src     # or decompile fresh into a new dir (§1)
+dotnet build -c Release 2>&1 | grep -E "error CS|warning CS" | sed -E 's#^[^(]*\(([0-9]+),[0-9]+\): #\1: #; s# \[/.*##' | sort -u
+```
+
+- Fix each error by decompiling the relevant game type (`ilspycmd -t Type`) and finding the replacement member. Grep for related names: `ilspycmd -l ic Assembly-CSharp.dll | grep -i <word>` lists classes and interfaces.
+- For a fresh decompile:
+  - fix the HintPaths, which ILSpy makes relative (`sed -i 's#\(\.\./\)\+mnt/data#/mnt/data#g' *.csproj`),
+  - delete `[module: RefSafetyRules(...)]` from AssemblyInfo,
+  - look for `//IL_...: Unknown result type` comments (they flag types that didn't resolve, often the exact break).
+- Rebuild with `--no-incremental` so you see **all** warnings. Then **back up** the installed DLL (`cp --update=none X.dll X.dll.v<ver>-original`) and copy the new DLL in.
+
+### 6.3 Verify Harmony patch targets still match
+
+```bash
+grep -rh -A3 "\[HarmonyPatch" src/ | grep -v "^--"            # targets
+grep -rh "static .* \(Prefix\|Postfix\|Transpiler\)(" src/       # injected param names
+# then for each target: ilspycmd -t <Type> ... | grep -E "<Method>\("
+```
+
+Parameter names in a Prefix/Postfix (other than `__instance`, `__result`, `___field`) must equal the game method's parameter names. Transpilers (none in our fixed mods) need IL review.
+
+### 6.4 Find XML collisions
+
+```bash
+grep -oh 'SoundDataNode name="[^"]*"' "$G/Data/Config/sounds.xml" | sort -u > /tmp/v.txt
+grep -oh 'SoundDataNode name="[^"]*"' "$G/Mods/<mod>/Config/sounds.xml" | sort -u | comm -12 - /tmp/v.txt
+```
+
+The same pattern works for `item name=`, `block name=`, `buff name=`, etc. Better still: simulate the patch chain in Python with `ElementTree` (vanilla, then each mod's ops in folder-sort order), then count duplicate names.
+
+### 6.5 Rebuild our death counter
+
+```bash
+cd /mnt/data/Projects/7DaysDeathCounter && ./build.sh --install
+```
+
+---
+
+## 7. Pitfalls learned the hard way
+
+1. **Silent override loss.** When a base-class signature changed, ILSpy emits the mod's method as `public virtual`, not `override`. It compiles (warning CS0114) but the game never calls it. Example: SimpleTransistors `read`/`write`, which would have lost transistor wiring on save. **Always grep decompiled mod source for `public virtual` / `public new` and build with `--no-incremental` to catch CS0114/CS0108.**
+2. **"Compiles" ≠ "fixed".** Harmony targets are strings, and param names are matched at runtime. Verify them (§6.3). Check the log after launch.
+3. **A crash in one XML load can hide later errors.** Re-check after each fix; one duplicate in `sounds.xml` aborted the whole file.
+4. **Game types are "publicized".** Members show `[PublicizedFrom(EAccessModifier.Private/Protected)]` but are `public` in the DLL. Overrides must be declared `public`.
+5. **Never leave extra `.dll` files in a mod folder.** The loader loads every `*.dll`. Name backups `*.dll.v<ver>-original`, so the name doesn't end in `.dll`.
+6. **Don't run anything from decompiled third-party code.** Only build it. Use `python3 -I` for any scripts touching mod files.
+7. **ilspycmd** needs `DOTNET_ROLL_FORWARD=Major` here. A tiny `dotnet run` metadata-reader console app hung for 5 minutes on first-run setup; `strings -a mod.dll | grep -x <AssemblyName>` was enough to list assembly refs.
+8. In-place `Edit` of files under `<game>/Mods/` is fine, but **copy the original into `7DaysModFixes/<Mod>/original/` first**.
+
+---
+
+## 8. Verification checklist (do all, report honestly)
+
+- [ ] Newest log: no ` EXC `; ` ERR ` limited to §4.6 noise.
+- [ ] `Loaded Mod:` present for every mod in §3; no `Failed initializing ModAPI`.
+- [ ] `INF [SimpleTransistors] loaded correctly`.
+- [ ] `[ModPatch34] v1.2.1 active` and no `[ModPatch34] Failed to initialize`.
+- [ ] No `WRN XML patch ... from mod "IZY_EWP_762packV2_zPatch" did not apply`.
+- [ ] `Loaded (local): sounds` with no duplicate-key error.
+- [ ] `grep -c "Field not found"` = 0 after the user opens the crafting window (Tab).
+- [ ] Ask the user to confirm in-game:
+  - death counter visible top-left and increments on death,
+  - forge pulls from nearby boxes,
+  - transistor wiring survives save/reload.
+- [ ] Back up: update `src/`, `original/`, `fix.diff`, `README.md`, and **this file** (bump "Last verified working" at the top).
+
+## 9. Rollback
+
+- **DLL mods:** delete the installed `X.dll`, then rename `X.dll.v<ver>-original` → `X.dll`. Copies are also in `7DaysModFixes/<Mod>/original/`.
+- **Izayo sounds:** copy `7DaysModFixes/Izayo_Visible_Mods_V2/original/sounds.xml` back over `<game>/Mods/0-7D3.0_Izayo_Visible_Mods_V2_mod/Config/sounds.xml`.
+- **Death counter:** `rm -rf "<game>/Mods/7DaysDeathCounter"`.
+- **Izayo weapon pack patch:** `rm -rf "<game>/Mods/7D3.0_Izayo_WeaponPack_zPatch"`.
+- **ZZ_ModPatch:** `rm -rf "<game>/Mods/ZZ_ModPatch_3.4"`.
+
+## 10. If the original authors release updates
+
+Prefer the official update. Install it, and if it works, our port is obsolete; note that here. If an official update overwrites our fixed file but is still broken, re-apply `fix.diff` (or redo the port) against the new version.

@@ -1,0 +1,54 @@
+--- /mnt/data/Projects/7DaysModFixes/SimpleTransistors/original/TileEntityTransistorBase.cs	2026-11-01 10:37:45.299129254 -0500
++++ /mnt/data/Projects/7DaysModFixes/SimpleTransistors/src/SimpleTransistors/TileEntityTransistorBase.cs	2026-11-01 10:34:06.375564339 -0500
+@@ -33,13 +33,10 @@
+ 	{
+ 	}
+ 
+-	public virtual void write(PooledBinaryWriter _bw, StreamModeWrite _eStreamMode)
++	public override void write(PooledBinaryWriter _bw, StreamModeWrite _eStreamMode)
+ 	{
+-		//IL_0002: Unknown result type (might be due to invalid IL or missing references)
+-		//IL_0008: Unknown result type (might be due to invalid IL or missing references)
+-		//IL_000a: Invalid comparison between Unknown and I4
+ 		base.write(_bw, _eStreamMode);
+-		if ((int)_eStreamMode == 2)
++		if (_eStreamMode == StreamModeWrite.ToClient)
+ 		{
+ 			TransistorBase transistorBase = GetPowerItem() as TransistorBase;
+ 			Vector3i v = ((transistorBase != null && transistorBase.ConditionalSourceA != null) ? transistorBase.ConditionalSourceA.Position : EmptySlot);
+@@ -49,13 +46,10 @@
+ 		}
+ 	}
+ 
+-	public virtual void read(PooledBinaryReader _br, StreamModeRead _eStreamMode)
++	public override void read(PooledBinaryReader _br, StreamModeRead _eStreamMode)
+ 	{
+-		//IL_0002: Unknown result type (might be due to invalid IL or missing references)
+-		//IL_0008: Unknown result type (might be due to invalid IL or missing references)
+-		//IL_000a: Invalid comparison between Unknown and I4
+ 		base.read(_br, _eStreamMode);
+-		if ((int)_eStreamMode == 1)
++		if (_eStreamMode == StreamModeRead.FromServer)
+ 		{
+ 			cachedConditionalSourceAPos = StreamUtils.ReadVector3i(_br);
+ 			cachedConditionalSourceBPos = StreamUtils.ReadVector3i(_br);
+--- /mnt/data/Projects/7DaysModFixes/SimpleTransistors/original/TileEntity_InstantiateFromRead_Patch.cs	2026-11-01 10:37:45.297798144 -0500
++++ /mnt/data/Projects/7DaysModFixes/SimpleTransistors/src/SimpleTransistors/TileEntity_InstantiateFromRead_Patch.cs	2026-11-01 10:34:06.377649106 -0500
+@@ -33,8 +33,6 @@
+ 
+ 	private static void Postfix(ref TileEntity __result, PooledBinaryReader _br, StreamModeRead _eStreamMode, TileEntityType _type, Chunk _chunk)
+ 	{
+-		//IL_00d8: Unknown result type (might be due to invalid IL or missing references)
+-		//IL_00da: Invalid comparison between Unknown and I4
+ 		if (_type == TileEntityType.Trigger && __result is TileEntityPoweredTrigger tileEntityPoweredTrigger && !(tileEntityPoweredTrigger.GetType() != typeof(TileEntityPoweredTrigger)) && tileEntityPoweredTrigger.block != null && VariantFactories.TryGetValue(tileEntityPoweredTrigger.block.GetType(), out var value))
+ 		{
+ 			TileEntityTransistorBase tileEntityTransistorBase = value(_chunk);
+@@ -49,7 +47,7 @@
+ 			tileEntityTransistorBase.wiresDirty = tileEntityPoweredTrigger.wiresDirty;
+ 			tileEntityTransistorBase.CenteredPitch = tileEntityPoweredTrigger.CenteredPitch;
+ 			tileEntityTransistorBase.CenteredYaw = tileEntityPoweredTrigger.CenteredYaw;
+-			if ((int)_eStreamMode == 1)
++			if (_eStreamMode == StreamModeRead.FromServer)
+ 			{
+ 				Vector3i posA = StreamUtils.ReadVector3i(_br);
+ 				Vector3i posB = StreamUtils.ReadVector3i(_br);

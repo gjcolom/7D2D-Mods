@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xml>
+	<Name value="IZY_EWP_762packV2_zPatch" />
+	<DisplayName value="Izayo Weapon Pack - Loot and Tag Patch" />
+	<Description value="Unofficial XML-only patch for IZY_EWP_762packV2 (7D3.0_Izayo_WeaponPack) and its upgrade kits (IZY_20MMVMV2_R). Fixes perk and book tags, tier loot balance, .50 cal ammo gating, and upgrade-kit bonuses. Must load after the weapon pack (keep this folder name)." />
+	<Author value="Unofficial patch" />
+	<Version value="1.0.0" />
+	<Website value="" />
+	<SkipWithAntiCheat value="true" />
+</xml>

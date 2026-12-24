@@ -1,0 +1,171 @@
+<configs>
+	<!-- Unofficial patch for IZY_EWP_762packV2 loot.
+	     Note: a lootgroup must be defined BEFORE anything references it (the game throws otherwise),
+	     so new groups are inserted before the groups that use them. -->
+
+	<!-- ============================================================================ -->
+	<!-- 1. "T4" probability template: 0 below loot stage 146 (T3), then a flat 3%. Used for red bags. -->
+	<!-- ============================================================================ -->
+	<append xpath="/lootcontainers/lootprobtemplates">
+		<lootprobtemplate name="IZYP_ProbT4RareBoss">
+			<loot level="0,145" prob="0"/>
+			<loot level="146,999999" prob="0.03"/>
+		</lootprobtemplate>
+	</append>
+
+	<!-- ============================================================================ -->
+	<!-- 2. .50 cal ammo: gate it like vanilla premium (AP) ammo.
+	     The pack gated by stack size, which left the Small stack (ProbT0) dropping from day one.
+	     Size groups now have no internal gate; the references in groupAmmo* use ProbT2Cap (loot stage 88+, same as AP).
+	     tags="ammo762mm" lets the Machine Gunner / Dead Eye loot perks boost it, as they do 7.62. -->
+	<!-- ============================================================================ -->
+	<removeattribute xpath="//lootgroup[@name='group50CALammoSmall' or @name='group50CALammoMedium' or @name='group50CALammoLarge']/item/@loot_prob_template"/>
+	<setattribute xpath="//lootgroup[starts-with(@name,'groupAmmo')]/item[starts-with(@group,'group50CALammo')]" name="loot_prob_template">ProbT2Cap</setattribute>
+	<setattribute xpath="//lootgroup[starts-with(@name,'groupAmmo')]/item[starts-with(@group,'group50CALammo')]" name="tags">ammo762mm</setattribute>
+
+	<!-- ============================================================================ -->
+	<!-- 3. Weapon loot: keep each weapon class's vanilla share of tier drops.
+	     The pack added every gun as its own equal-weight entry in groupWeaponsT*_Ranged (T2/T3 went from 7 to 22 entries).
+	     Instead, each class/tier gets a picker = vanilla gun(s) + the pack's guns of that class/tier, and the vanilla
+	     *_Ranged entry (with its perk loot tag, e.g. handgunSkill) is repointed to the picker.
+	     Upgrade-kit entries (UK2/UK3) are intentionally left in *_Ranged as the pack has them (revisit if too common). -->
+	<!-- ============================================================================ -->
+
+	<!-- 3a. Remove the pack's direct gun entries from the tier groups -->
+	<remove xpath="//lootgroup[@name='groupWeaponsT1_Ranged']/item[@group='groupWeaponsT2_SNIPER_Remi22']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT1_Ranged']/item[@group='groupWeaponsT1_SG_BeckerSG']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT1_Ranged']/item[@group='groupWeaponsT1_MG_AKM']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT1_Ranged']/item[@group='groupWeaponsT1_MG_M16A1']"/>
+
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_MG_CAR15']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_PISTOL_Webley357']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_PISTOL_VP70']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_PISTOL_M1911']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_SMG_MP5']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_SMG_M1THOMPSON']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_SG_M590Chrome']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_SG_WaltherSG']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_SG_M1897']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_SNIPER_SKS']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_SNIPER_MINI14']"/>
+
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_MG_G36C']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_MG_M240']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT4_MG_STINGER']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_PISTOL_DE50']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_DWP_DE50']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_PISTOL_FN57']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_SMG_AR57']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_SNIPER_PSG1']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_SNIPER_JSR1941']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_SG_M4M1014']"/>
+	<remove xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_SG_AA12']"/>
+
+	<!-- 3b. Class pickers (no count = pick one, equal weight). Placed before groupWeaponsT0_Ranged,
+	     after both the vanilla class groups and the pack's per-gun groups. -->
+	<insertBefore xpath="//lootgroup[@name='groupWeaponsT0_Ranged']">
+		<!-- T1 -->
+		<lootgroup name="IZYP_groupWeaponsT1_Boomstick">
+			<item group="groupWeaponsT1_Boomstick"/>
+			<item group="groupWeaponsT1_SG_BeckerSG"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupWeaponsT1_Machinegunner">
+			<item group="groupWeaponsT1_Machinegunner"/>
+			<item group="groupWeaponsT1_MG_M16A1"/>
+			<item group="groupWeaponsT1_MG_AKM"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupWeaponsT1_DeadEye">
+			<item group="groupWeaponsT1_DeadEye"/>
+			<item group="groupWeaponsT2_SNIPER_Remi22"/> <!-- pack's group name says T2, but it is the T1 Remi 22 with QLTemplateT1 -->
+		</lootgroup>
+
+		<!-- T2 -->
+		<lootgroup name="IZYP_groupWeaponsT2_Gunslinger">
+			<item group="groupWeaponsT2_Gunslinger"/>
+			<item group="groupWeaponsT2_PISTOL_Webley357"/>
+			<item group="groupWeaponsT2_PISTOL_M1911"/>
+			<item group="groupWeaponsT2_PISTOL_VP70"/>
+			<item group="groupWeaponsT2_SMG_MP5"/>
+			<item group="groupWeaponsT2_SMG_M1THOMPSON"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupWeaponsT2_Boomstick">
+			<item group="groupWeaponsT2_Boomstick"/>
+			<item group="groupWeaponsT2_SG_M590Chrome"/>
+			<item group="groupWeaponsT2_SG_WaltherSG"/>
+			<item group="groupWeaponsT2_SG_M1897"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupWeaponsT2_Machinegunner">
+			<item group="groupWeaponsT2_Machinegunner"/>
+			<item group="groupWeaponsT2_MG_CAR15"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupWeaponsT2_DeadEye">
+			<item group="groupWeaponsT2_DeadEye"/>
+			<item group="groupWeaponsT2_SNIPER_SKS"/>
+			<item group="groupWeaponsT2_SNIPER_MINI14"/>
+		</lootgroup>
+
+		<!-- T3 (vanilla T3 Gunslinger is itself a picker of 01/02; list both so each vanilla gun has an equal share) -->
+		<lootgroup name="IZYP_groupWeaponsT3_Gunslinger">
+			<item group="groupWeaponsT3_Gunslinger01"/>
+			<item group="groupWeaponsT3_Gunslinger02"/>
+			<item group="groupWeaponsT3_PISTOL_DE50"/>
+			<item group="groupWeaponsT3_DWP_DE50"/>
+			<item group="groupWeaponsT3_PISTOL_FN57"/>
+			<item group="groupWeaponsT3_SMG_AR57"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupWeaponsT3_Boomstick">
+			<item group="groupWeaponsT3_Boomstick"/>
+			<item group="groupWeaponsT3_SG_M4M1014"/>
+			<item group="groupWeaponsT3_SG_AA12"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupWeaponsT3_Machinegunner">
+			<item group="groupWeaponsT3_Machinegunner"/>
+			<item group="groupWeaponsT3_MG_G36C"/>
+			<item group="groupWeaponsT3_MG_M240"/>
+			<item group="groupWeaponsT4_MG_STINGER"/> <!-- "T4" Stinger: vanilla has no T4 loot, keep it in T3 as the pack intended -->
+		</lootgroup>
+		<lootgroup name="IZYP_groupWeaponsT3_DeadEye">
+			<item group="groupWeaponsT3_DeadEye"/>
+			<item group="groupWeaponsT3_SNIPER_PSG1"/>
+			<item group="groupWeaponsT3_SNIPER_JSR1941"/>
+		</lootgroup>
+	</insertBefore>
+
+	<!-- 3c. Repoint the vanilla tier entries to the pickers (their perk loot tags stay) -->
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT1_Ranged']/item[@group='groupWeaponsT1_Boomstick']" name="group">IZYP_groupWeaponsT1_Boomstick</setattribute>
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT1_Ranged']/item[@group='groupWeaponsT1_Machinegunner']" name="group">IZYP_groupWeaponsT1_Machinegunner</setattribute>
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT1_Ranged']/item[@group='groupWeaponsT1_DeadEye']" name="group">IZYP_groupWeaponsT1_DeadEye</setattribute>
+
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_Gunslinger']" name="group">IZYP_groupWeaponsT2_Gunslinger</setattribute>
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_Boomstick']" name="group">IZYP_groupWeaponsT2_Boomstick</setattribute>
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_Machinegunner']" name="group">IZYP_groupWeaponsT2_Machinegunner</setattribute>
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT2_Ranged']/item[@group='groupWeaponsT2_DeadEye']" name="group">IZYP_groupWeaponsT2_DeadEye</setattribute>
+
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_Gunslinger']" name="group">IZYP_groupWeaponsT3_Gunslinger</setattribute>
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_Boomstick']" name="group">IZYP_groupWeaponsT3_Boomstick</setattribute>
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_Machinegunner']" name="group">IZYP_groupWeaponsT3_Machinegunner</setattribute>
+	<setattribute xpath="//lootgroup[@name='groupWeaponsT3_Ranged']/item[@group='groupWeaponsT3_DeadEye']" name="group">IZYP_groupWeaponsT3_DeadEye</setattribute>
+
+	<!-- ============================================================================ -->
+	<!-- 4. Red bags (boss loot bags: Demolisher, zombie bear, dire wolf, mutated boar, Grace):
+	     3% chance per bag, from loot stage 146, to contain the M2 Browning or the Rock Launcher (with some ammo).
+	     groupZpackBoss is count="all"; force_prob makes the entry a real roll against IZYP_ProbT4RareBoss. -->
+	<!-- ============================================================================ -->
+	<insertBefore xpath="//lootgroup[@name='groupZpackBoss']">
+		<lootgroup name="IZYP_groupRareM2Browning" count="all" loot_quality_template="QLTemplateT3">
+			<item name="IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal"/>
+			<item name="ammo50caliberBullet" count="20,40"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupRareRockLauncher" count="all" loot_quality_template="QLTemplateT3">
+			<item name="IZYgunRangedMiscHeavyWeaponT0RockLauncherTrebuchet"/>
+			<item name="ammoRockprojectileTrebuchet" count="2,4"/>
+		</lootgroup>
+		<lootgroup name="IZYP_groupRedBagRareWeapons">
+			<item group="IZYP_groupRareM2Browning"/>
+			<item group="IZYP_groupRareRockLauncher"/>
+		</lootgroup>
+	</insertBefore>
+	<append xpath="//lootgroup[@name='groupZpackBoss']">
+		<item group="IZYP_groupRedBagRareWeapons" loot_prob_template="IZYP_ProbT4RareBoss" force_prob="true"/>
+	</append>
+</configs>

@@ -1,0 +1,17 @@
+<configs>
+	<!-- Unofficial patch for IZY_EWP_762packV2. Tag edits use <csv>, so only single tags change and re-adding is a no-op. -->
+
+	<!-- A1: single Desert Eagle .50 fires .44 Magnum but was tagged 9mmGun, so it got Pistol Pete instead of Magnum Enforcer.
+	     Tag it like the vanilla Desert Vulture: Enforcer books, Enforcer armor reload, T3. -->
+	<csv xpath="/items/item[@name='IZYgunT3MagnumPistolDesertEagle50AE']/property[@name='Tags']/@value" delim="," op="remove">9mmGun</csv>
+	<csv xpath="/items/item[@name='IZYgunT3MagnumPistolDesertEagle50AE']/property[@name='Tags']/@value" delim="," op="add">T3,revolver,44enforcer,enforcerReload</csv>
+
+	<!-- A2: .50 cal ammo had its Tags replaced, dropping "ammo", so Lucky Looter "Ammunition" (+20% quantity) didn't apply. -->
+	<csv xpath="/items/item[@name='ammo50caliberBullet']/property[@name='Tags']/@value" delim="," op="add">ammo</csv>
+
+	<!-- Kit fix: the T3 upgrade kit's Lever Action bonus requires tag LVAR, but the pack's Lever Action is tagged IZY1895. -->
+	<csv xpath="/items/item[@name='gunRifleT2LeverActionRifle']/property[@name='Tags']/@value" delim="," op="add">LVAR</csv>
+
+	<!-- Kit fix: the M590 Chrome has no unique tag to key a T3 kit bonus on (see item_modifiers.xml). -->
+	<csv xpath="/items/item[@name='IZYgunT2BoomstickChromePumpShotgun']/property[@name='Tags']/@value" delim="," op="add">IZYP_M590</csv>
+</configs>

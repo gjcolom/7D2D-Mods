@@ -1,0 +1,115 @@
+--- /mnt/data/Projects/7DaysModFixes/ForgeFromContainers/original/ForgeFromContainers.cs	2026-11-01 10:37:45.247926187 -0500
++++ /mnt/data/Projects/7DaysModFixes/ForgeFromContainers/src/ForgeFromContainers/ForgeFromContainers.cs	2026-11-01 10:23:56.964601622 -0500
+@@ -380,8 +380,8 @@
+ 		foreach (KeyValuePair<Vector3i, object> item in currentStorageDict)
+ 		{
+ 			object value = item.Value;
+-			object obj = ((value is ITileEntityLootable) ? value : null);
+-			ItemStack[] array = ((obj != null) ? ((ITileEntityLootable)obj).items : null) ?? (item.Value as Bag)?.GetSlots();
++			object obj = ((value is TEFeatureStorage) ? value : null);
++			ItemStack[] array = ((obj != null) ? ((TEFeatureStorage)obj).ItemGrid.items : null) ?? (item.Value as Bag)?.ItemGrid.items;
+ 			if (array == null)
+ 			{
+ 				continue;
+@@ -403,8 +403,8 @@
+ 		foreach (KeyValuePair<Vector3i, object> item in currentStorageDict)
+ 		{
+ 			object value = item.Value;
+-			object obj = ((value is ITileEntityLootable) ? value : null);
+-			ItemStack[] array = ((obj != null) ? ((ITileEntityLootable)obj).items : null) ?? (item.Value as Bag)?.GetSlots();
++			object obj = ((value is TEFeatureStorage) ? value : null);
++			ItemStack[] array = ((obj != null) ? ((TEFeatureStorage)obj).ItemGrid.items : null) ?? (item.Value as Bag)?.ItemGrid.items;
+ 			if (array == null)
+ 			{
+ 				continue;
+@@ -435,7 +435,7 @@
+ 			if (flag)
+ 			{
+ 				object value2 = item.Value;
+-				((ITileEntity)((value2 is ITileEntityLootable) ? value2 : null))?.SetModified();
++				((ITileEntity)((value2 is TEFeatureStorage) ? value2 : null))?.SetModified();
+ 				(item.Value as Bag)?.onBackpackChanged();
+ 			}
+ 			if (num <= 0)
+@@ -475,10 +475,10 @@
+ 		foreach (KeyValuePair<Vector3i, object> item in currentStorageDict)
+ 		{
+ 			object value = item.Value;
+-			ITileEntityLootable val = (ITileEntityLootable)((value is ITileEntityLootable) ? value : null);
++			TEFeatureStorage val = (TEFeatureStorage)((value is TEFeatureStorage) ? value : null);
+ 			if (val != null)
+ 			{
+-				ItemStack[] items = val.items;
++				ItemStack[] items = val.ItemGrid.items;
+ 				if (items != null)
+ 				{
+ 					list.AddRange(items);
+@@ -486,7 +486,7 @@
+ 			}
+ 			else if (item.Value is Bag bag)
+ 			{
+-				ItemStack[] slots = bag.GetSlots();
++				ItemStack[] slots = bag.ItemGrid.items;
+ 				if (slots != null)
+ 				{
+ 					list.AddRange(slots);
+@@ -542,8 +542,8 @@
+ 		foreach (KeyValuePair<Vector3i, object> item in currentStorageDict)
+ 		{
+ 			object value = item.Value;
+-			object obj = ((value is ITileEntityLootable) ? value : null);
+-			ItemStack[] array = ((obj != null) ? ((ITileEntityLootable)obj).items : null) ?? (item.Value as Bag)?.GetSlots();
++			object obj = ((value is TEFeatureStorage) ? value : null);
++			ItemStack[] array = ((obj != null) ? ((TEFeatureStorage)obj).ItemGrid.items : null) ?? (item.Value as Bag)?.ItemGrid.items;
+ 			if (array == null)
+ 			{
+ 				continue;
+@@ -612,7 +612,7 @@
+ 					continue;
+ 				}
+ 				Dbgl($"got tec {value.block.blockName} at {vector3i}");
+-				if (!(tileEntityComposite.GetFeature<ITileEntityLootable>() is TEFeatureStorage tEFeatureStorage) || !tEFeatureStorage.bPlayerStorage)
++				if (!(tileEntityComposite.GetFeature<TEFeatureStorage>() is TEFeatureStorage tEFeatureStorage) || !tEFeatureStorage.ItemGrid.PlayerOwned)
+ 				{
+ 					continue;
+ 				}
+@@ -763,8 +763,8 @@
+ 		foreach (KeyValuePair<Vector3i, object> item in currentStorageDict)
+ 		{
+ 			object value = item.Value;
+-			object obj = ((value is ITileEntityLootable) ? value : null);
+-			ItemStack[] array = ((obj != null) ? ((ITileEntityLootable)obj).items : null) ?? (item.Value as Bag)?.GetSlots();
++			object obj = ((value is TEFeatureStorage) ? value : null);
++			ItemStack[] array = ((obj != null) ? ((TEFeatureStorage)obj).ItemGrid.items : null) ?? (item.Value as Bag)?.ItemGrid.items;
+ 			if (array == null)
+ 			{
+ 				continue;
+@@ -829,7 +829,7 @@
+ 			if (flag)
+ 			{
+ 				object value2 = item.Value;
+-				((ITileEntity)((value2 is ITileEntityLootable) ? value2 : null))?.SetModified();
++				((ITileEntity)((value2 is TEFeatureStorage) ? value2 : null))?.SetModified();
+ 				(item.Value as Bag)?.onBackpackChanged();
+ 			}
+ 			if (num >= want)
+@@ -862,8 +862,8 @@
+ 		foreach (KeyValuePair<Vector3i, object> item in currentStorageDict)
+ 		{
+ 			object value = item.Value;
+-			object obj = ((value is ITileEntityLootable) ? value : null);
+-			ItemStack[] array = ((obj != null) ? ((ITileEntityLootable)obj).items : null) ?? (item.Value as Bag)?.GetSlots();
++			object obj = ((value is TEFeatureStorage) ? value : null);
++			ItemStack[] array = ((obj != null) ? ((TEFeatureStorage)obj).ItemGrid.items : null) ?? (item.Value as Bag)?.ItemGrid.items;
+ 			if (array == null)
+ 			{
+ 				continue;
+@@ -886,7 +886,7 @@
+ 						itemStack.Clear();
+ 					}
+ 					object value2 = item.Value;
+-					((ITileEntity)((value2 is ITileEntityLootable) ? value2 : null))?.SetModified();
++					((ITileEntity)((value2 is TEFeatureStorage) ? value2 : null))?.SetModified();
+ 					(item.Value as Bag)?.onBackpackChanged();
+ 					fuelWindow.SetSlots(slots);
+ 					Dbgl("Auto-fuel: added " + num + " " + itemClass.GetItemName() + " to the forge");

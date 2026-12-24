@@ -1,0 +1,18 @@
+<configs>
+	<!-- Duplicate arms: when a gun is put away or rebuilt (swap, mod installed), the pack's IZYholster_refresh_hands chain
+	     shows the vanilla arms again a moment later. It can finish after the next pack gun has already hidden them.
+	     This buff (added in items.xml) hides them once more after the chain is done, only if a pack gun is still held. -->
+	<append xpath="/buffs">
+		<buff name="IZYP_RehideVanillaArms" hidden="true">
+			<stack_type value="ignore"/>
+			<duration value=".5"/>
+			<effect_group tiered="false">
+				<requirement name="IsFPV"/>
+				<requirement name="HoldingItemHasTags" tags="IZYG"/>
+				<triggered_effect trigger="onSelfBuffRemove" action="SetTransformActive" active="false" transform_path="hands"/>
+				<triggered_effect trigger="onSelfBuffRemove" action="SetTransformActive" active="false" transform_path="hands_A"/>
+				<triggered_effect trigger="onSelfBuffRemove" action="SetTransformActive" active="false" transform_path="body"/>
+			</effect_group>
+		</buff>
+	</append>
+</configs>

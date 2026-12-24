@@ -1,0 +1,32 @@
+<configs>
+	<!-- Kit fixes: these guns accept the T3 Upgrade Kit (tag Upgradable3) but only got its generic -20% hip spread.
+	     Bonuses bring each close to its T3 sibling, following the kit's "almost T3 stats" description.
+	     The kit is defined in 0-7D3.0_Izayo_Visible_Mods_V2_mod, which loads before this patch. -->
+	<append xpath="/item_modifiers/item_modifier[@name='IZYmodTier3UpgradeKitUK3']">
+
+		<!-- M1911 (T2): +17 dmg, 7 rds becomes +29 dmg, 10 rds (FN-57 T3 is +32) -->
+		<effect_group tiered="false">
+			<requirement name="HoldingItemHasTags" tags="IZY1911"/>
+				<passive_effect name="EntityDamage" operation="base_add" value="12"/>
+				<passive_effect name="MagazineSize" operation="base_add" value="3"/>
+				<passive_effect name="DegradationPerUse" operation="base_add" value="-.5"/>
+		</effect_group>
+
+		<!-- M590 Chrome pump (T2): +6 dmg/pellet, 62 RPM becomes +14 dmg/pellet, 77 RPM (M1014 T3 is +16) -->
+		<effect_group tiered="false">
+			<requirement name="HoldingItemHasTags" tags="IZYP_M590"/>
+				<passive_effect name="EntityDamage" operation="base_add" value="8"/>
+				<passive_effect name="RoundsPerMinute" operation="base_add" value="15"/>
+				<passive_effect name="DegradationPerUse" operation="base_add" value="-.5"/>
+		</effect_group>
+
+		<!-- AKM (T1): -6 dmg becomes +14 dmg (G36C T3 is +15). Its T2 kit gives +14; secondary stats mirror the M16A1's T3 kit. -->
+		<effect_group tiered="false">
+			<requirement name="HoldingItemHasTags" tags="AKMrail"/>
+				<passive_effect name="EntityDamage" operation="base_add" value="20"/>
+				<passive_effect name="DegradationPerUse" operation="base_add" value="-.5"/>
+				<passive_effect name="IncrementalSpreadMultiplier" operation="base_add" value="-.3"/>
+				<passive_effect name="WeaponHandling" operation="base_add" value=".5"/>
+		</effect_group>
+	</append>
+</configs>

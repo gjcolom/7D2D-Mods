@@ -1,0 +1,42 @@
+<configs>
+	<!-- Unofficial patch for IZY_EWP_762packV2. Tag edits use <csv>, so only single tags change and re-adding is a no-op. -->
+
+	<!-- A1: single Desert Eagle .50 fires .44 Magnum but was tagged 9mmGun, so it got Pistol Pete instead of Magnum Enforcer.
+	     Tag it like the vanilla Desert Vulture: Enforcer books, Enforcer armor reload, T3. -->
+	<csv xpath="/items/item[@name='IZYgunT3MagnumPistolDesertEagle50AE']/property[@name='Tags']/@value" delim="," op="remove">9mmGun</csv>
+	<csv xpath="/items/item[@name='IZYgunT3MagnumPistolDesertEagle50AE']/property[@name='Tags']/@value" delim="," op="add">T3,revolver,44enforcer,enforcerReload</csv>
+
+	<!-- A2: .50 cal ammo had its Tags replaced, dropping "ammo", so Lucky Looter "Ammunition" (+20% quantity) didn't apply. -->
+	<csv xpath="/items/item[@name='ammo50caliberBullet']/property[@name='Tags']/@value" delim="," op="add">ammo</csv>
+
+	<!-- Kit fix: the T3 upgrade kit's Lever Action bonus requires tag LVAR, but the pack's Lever Action is tagged IZY1895. -->
+	<csv xpath="/items/item[@name='gunRifleT2LeverActionRifle']/property[@name='Tags']/@value" delim="," op="add">LVAR</csv>
+
+	<!-- Kit fix: the M590 Chrome has no unique tag to key a T3 kit bonus on (see item_modifiers.xml). -->
+	<csv xpath="/items/item[@name='IZYgunT2BoomstickChromePumpShotgun']/property[@name='Tags']/@value" delim="," op="add">IZYP_M590</csv>
+
+	<!-- Aim message: each shot blocked aiming for 0.8 s. Holding aim retried it every frame and showed
+	     "You cannot use that at this time" (firing itself was never blocked). Drop that rule from the aim action. -->
+	<remove xpath="/items/item[@name='IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle']/property[@class='Action1']/requirement[@name='!HasBuff' and @buff='IZY_Firing']"/>
+	<remove xpath="/items/item[@name='IZYgunT3SniperRifleMarksmanRifleJohnsonRifleM1941']/property[@class='Action1']/requirement[@name='!HasBuff' and @buff='IZY_Firing']"/>
+	<remove xpath="/items/item[@name='gunRifleT2LeverActionRifle']/property[@class='Action1']/requirement[@name='!HasBuff' and @buff='IZY_Firing']"/>
+
+	<!-- Becker: starting a reload blocks F-to-chamber for 5 s, which outlasts the reload. Clear the block on the next shot.
+	     Not on onReloadStop: an F press late in the reload would then start a stray chambering animation. -->
+	<append xpath="/items/item[@name='IZYgunT1ShotgunRevolvershotgunBeckerRevolvingshotgun']">
+		<effect_group tiered="false">
+			<triggered_effect trigger="onSelfPrimaryActionRayHit" action="RemoveBuff" buff="IZYBecker_Eject_01,IZYBeckerEject_Cancel"/>
+			<triggered_effect trigger="onSelfPrimaryActionRayMiss" action="RemoveBuff" buff="IZYBecker_Eject_01,IZYBeckerEject_Cancel"/>
+		</effect_group>
+	</append>
+
+	<!-- Duplicate arms: see buffs.xml. Applies to every pack item that uses the pack's own arms (tag IZYG). -->
+	<append xpath="/items/item[property[@name='Tags' and contains(concat(',',@value,','),',IZYG,')]]">
+		<effect_group tiered="false">
+			<triggered_effect trigger="onSelfHoldingItemCreated" action="AddBuff" buff="IZYP_RehideVanillaArms">
+				<requirement name="IsFPV"/>
+			</triggered_effect>
+			<triggered_effect trigger="onSelfEquipStop" action="RemoveBuff" buff="IZYP_RehideVanillaArms"/>
+		</effect_group>
+	</append>
+</configs>

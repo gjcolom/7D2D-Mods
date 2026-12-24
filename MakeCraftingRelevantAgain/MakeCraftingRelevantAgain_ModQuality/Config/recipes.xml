@@ -1,0 +1,249 @@
+<configs>
+	<!-- Make Crafting Relevant Again: ingredient cost = b + a*(quality-1).
+	     b = vanilla Q1 amount, a from MOD_PERK_TABLE_Modified.ods. Generated; do not hand-edit. -->
+	<append xpath="/recipes/recipe[@name='modGunMagazineExtender']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modGunDrumMagazineExtender']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="4,20" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceScrapPolymers"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceOil"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modGunShotgunTubeExtenderMagazine']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modGunCrippleEm']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modGunBowPolymerString']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="10,50" tags="resourceScrapPolymers"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modGunBowArrowRest']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modGunMeleeTheHunter']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modGunMeleeRadRemover']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeTemperedBlade']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeSerratedBlade']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeWeightedHead']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeStructuralBrace']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeErgonomicGrip']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeFortifyingGrip']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeClubBarbedWire']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeClubMetalSpikes']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeClubMetalChain']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeClubBurningShaft']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceOil"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="10,50" tags="ammoGasCan"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeFiremansAxeMod']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeGraveDigger']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeBunkerBuster']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeIronBreaker']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeWoodSplitter']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedIron"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceSpring"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modMeleeDiamondTip']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceRawDiamond"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modFuelTankSmall']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceScrapPolymers"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceDuctTape"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="ammoGasCan"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modFuelTankLarge']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceScrapPolymers"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceDuctTape"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="ammoGasCan"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modArmorBandolier']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="20,100" tags="resourceCloth"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceScrapPolymers"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="3,15" tags="resourceLeather"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceGlue"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modArmorCigar']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="50,250" tags="resourceYuccaFibers"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modVehicleFuelSaver']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceScrapPolymers"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceAcid"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modVehicleReserveFuelTank']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceDuctTape"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceScrapPolymers"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+		</effect_group>
+	</append>
+	<append xpath="/recipes/recipe[@name='modRoboticDroneStunWeaponMod']">
+		<effect_group>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceForgedSteel"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="2,10" tags="resourceScrapPolymers"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceElectricParts"/>
+			<passive_effect name="CraftingIngredientCount" level="2,6" operation="base_add" value="1,5" tags="resourceMechanicalParts"/>
+		</effect_group>
+	</append>
+</configs>
