@@ -1,0 +1,12 @@
+<configs>
+	<!-- Better Drone Behavior: "the player is using a weapon or tool" marker.
+	     Added on every shot, swing, power attack and aim (see entityclasses.xml); each one restarts the timer.
+	     duration = how many seconds after your last action the drone keeps repositioning (the "3-5 s").
+	     The DLL looks for this buff name (CombatBuff in BetterDroneBehaviorSettings.xml must match). -->
+	<append xpath="/buffs">
+		<buff name="buffBDBCombatActivity" hidden="true" remove_on_death="true">
+			<stack_type value="replace"/>
+			<duration value="4"/>
+		</buff>
+	</append>
+</configs>

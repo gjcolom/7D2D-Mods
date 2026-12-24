@@ -1,0 +1,21 @@
+<configs>
+	<!-- Better Drone Behavior: mark the player as "in action" when using a weapon or tool.
+	     playerFemale extends playerMale, so this covers both. These events fire on the player's own
+	     machine; the buff is synced to the server, where the drone AI runs. -->
+	<append xpath="/entity_classes/entity_class[@name='playerMale']">
+		<effect_group name="BDB combat activity">
+			<!-- melee weapons and tools: swing / harvest -->
+			<triggered_effect trigger="onSelfPrimaryActionStart" action="AddBuff" buff="buffBDBCombatActivity">
+				<requirement name="HoldingItemHasTags" tags="weapon,tool,melee"/>
+			</triggered_effect>
+			<!-- melee power attack -->
+			<triggered_effect trigger="onSelfSecondaryActionStart" action="AddBuff" buff="buffBDBCombatActivity">
+				<requirement name="HoldingItemHasTags" tags="weapon,tool,melee"/>
+			</triggered_effect>
+			<!-- guns and bows: every shot / burst -->
+			<triggered_effect trigger="onSelfRangedBurstShotStart" action="AddBuff" buff="buffBDBCombatActivity"/>
+			<!-- aiming down sights -->
+			<triggered_effect trigger="onSelfAimingGunStart" action="AddBuff" buff="buffBDBCombatActivity"/>
+		</effect_group>
+	</append>
+</configs>

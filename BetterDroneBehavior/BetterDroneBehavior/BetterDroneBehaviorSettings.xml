@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Better Drone Behavior: tuning values.
+  Read once when the game starts. Edit, save, restart the game.
+  The log line "[BDB] Settings loaded: ..." confirms what was read.
+
+  The drone's AI runs on the host/server, so in multiplayer the HOST's copy of this file is the one that counts.
+
+  How long the drone keeps repositioning after your last shot/swing/aim is the buff duration in
+  Config/buffs.xml (buffBDBCombatActivity, default 4 seconds).
+-->
+<BetterDroneBehavior>
+
+	<!-- Name of the "player is using a weapon or tool" buff from Config/buffs.xml. -->
+	<CombatBuff value="buffBDBCombatActivity"/>
+
+	<!-- Also count holding aim (ADS) as action, even without shooting. -->
+	<CountAiming value="true"/>
+
+	<!-- In combat: wake the drone from idle when it is in front of you, so it moves to a spot behind you. -->
+	<WakeWhenInTheWay value="true"/>
+
+	<!-- In combat: don't let the drone stop just because it is within the stop distance while still in front of you.
+	     (Vanilla parks it as soon as it is within 5 m, wherever that is.) -->
+	<NoEarlyStopInTheWay value="true"/>
+
+	<!-- In combat: ignore "you are looking at the drone" (vanilla parks the drone when it's in your crosshair,
+	     which is exactly when it blocks your shot). Out of combat this works as normal so you can interact. -->
+	<IgnoreLookAtInCombat value="true"/>
+
+	<!-- "In front of you" = within this many degrees of where you look (horizontal). 90 = anywhere in your front half. -->
+	<InTheWayAngle value="70"/>
+
+	<!-- Follow distance hysteresis. The drone stops at the vanilla follow distance (5 m, or 10 m when enemies are near)
+	     and starts following again when you are farther than stop distance + this gap.
+	     5 = stop at 5 m, resume above 10 m (vanilla gap is 2: resume above 7 m). -->
+	<ResumeGap value="5"/>
+
+	<!-- Write a log line whenever this mod changes what the drone does (for testing; spammy in combat). -->
+	<Log value="false"/>
+
+</BetterDroneBehavior>

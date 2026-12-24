@@ -32,6 +32,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
   - CraftedBonuses v1.1.0: the new probabilities (world chance ×1/3, crafted ceiling 0.8) are "better". Balance tuning continues via `CraftedBonusesSettings.xml`.
   - Izayo zPatch 1.1.0: Becker reload/F and the SKS warning are now "tolerable" (improved, not necessarily perfect; revisit if the user raises them). The duplicate-arms fix has not been reported on.
 - Release zips: `MakeCraftingRelevantAgain/releases/`.
+- **New, 2026-12-24:** Better Drone Behavior v1.0.0 (§4.10) is user-tested OK in single player. Release zip: `BetterDroneBehavior/releases/`.
 
 **Load-verified 2026-11-13** (2.5 h session, log `output_log_client__2026-11-13__12-38-55.txt`):
 - Both mods loaded; `[ModPatch34] v1.2.1 active`. No zPatch XML warnings and no EXC.
@@ -299,6 +300,17 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
   - **Healthy log:** `[MCRA] Settings loaded: ...` and `[MCRA] Crafted Bonuses v1.1.0 active`, then one `[MCRA] craft: ...` / `[MCRA] workstation: ...` line per crafted weapon or tool.
   - **Broken after update:** `[MCRA] ... injection point not found`.
   - Build in `Source/` with `dotnet build -c Release`, then `rm -rf Source/obj Source/bin`.
+
+### 4.10 Better Drone Behavior (OURS, built and user-tested 2026-12-24: "massive improvement"; multiplayer untested)
+
+- **Project folder:** `7DaysModFixes/BetterDroneBehavior/`. `DESIGN.md` has the vanilla analysis and the decisions.
+- **What it does:** Harmony patches on `EntityDrone` `idleState` (prefix, plus a transpiler for `FollowDistance + 2`), `followState` (postfix) and `onInterruptState` (prefix).
+  - While the owner has the combat buff (`buffBDBCombatActivity`, from player triggered effects) and the drone is in front, it repositions behind the owner, using vanilla's rear follow spots.
+  - Hysteresis: stop at 5 m, resume above 10 m.
+- **Where it runs:** the AI runs on the host/server only. The host-only install is unverified.
+- **Settings:** `BetterDroneBehaviorSettings.xml`; buff duration in `Config/buffs.xml`.
+- **Healthy log:** `[BDB] Settings loaded` and `[BDB] Better Drone Behavior v1.0.0 active`.
+- **User's fallback if it plays badly:** keep only the "nudge" (wake from idle).
 
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)
 

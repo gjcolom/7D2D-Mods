@@ -90,3 +90,7 @@ Two sibling mods. The rules are in `MakeCraftingRelevantAgain/DESIGN.md`.
 - **`MakeCraftingRelevantAgain_CraftedBonuses`** (Harmony DLL, EAC off, everyone installs): crafted weapons and tools roll bonus attributes like loot, plus guaranteed extras from the governing perk.
 
 **Install:** copy either folder or both into `Mods/`. **Uninstall:** delete the folder. Items that were already crafted keep their quality and attributes.
+
+## Better Drone Behavior (author: the user)
+
+The drone moves out of your line of fire while you use a weapon or tool, and holds still a few seconds after you stop so you can interact with it. Follow distance: stops at 5 m, resumes above 10 m. Harmony DLL, EAC off. The host needs it. Details: `BetterDroneBehavior/DESIGN.md`.
