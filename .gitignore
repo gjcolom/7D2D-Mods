@@ -1,5 +1,8 @@
-# Release packages (built from the folders in this repo)
+# Zip files are ignored, except release packages of our wholly original mods
 *.zip
+!MakeCraftingRelevantAgain/releases/*.zip
+!BetterDroneBehavior/releases/*.zip
+!ZZ_ModPatch_3.4_v*.zip
 
 # Claude Code project instructions (local only)
 CLAUDE.md
