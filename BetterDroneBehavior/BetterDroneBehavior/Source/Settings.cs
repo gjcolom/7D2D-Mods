@@ -20,6 +20,10 @@ namespace BDB
         public static bool IgnoreLookAtInCombat = true;
         public static float InTheWayAngle = 70f;
         public static float ResumeGap = 5f;
+        public static bool DigMode = true;
+        public static string DigBuff = "buffBDBDigging";
+        public static float DigHoverHeight = 8f;
+        public static float DigSpeed = 8f;
         public static bool Log = false;
 
         public static void Load(string modPath)
@@ -40,15 +44,19 @@ namespace BDB
                 IgnoreLookAtInCombat = B(root, "IgnoreLookAtInCombat", IgnoreLookAtInCombat);
                 InTheWayAngle = Math.Max(0f, Math.Min(180f, F(root, "InTheWayAngle", InTheWayAngle)));
                 ResumeGap = Math.Max(0f, F(root, "ResumeGap", ResumeGap));
+                DigMode = B(root, "DigMode", DigMode);
+                DigBuff = S(root, "DigBuff", DigBuff);
+                DigHoverHeight = Math.Max(2f, Math.Min(30f, F(root, "DigHoverHeight", DigHoverHeight)));
+                DigSpeed = Math.Max(1f, Math.Min(15f, F(root, "DigSpeed", DigSpeed)));
                 Log = B(root, "Log", Log);
                 global::Log.Out($"[BDB] Settings loaded: buff '{CombatBuff}', aiming {CountAiming}, wake {WakeWhenInTheWay}, " +
-                                $"no early stop {NoEarlyStopInTheWay}, ignore look-at {IgnoreLookAtInCombat}, angle {InTheWayAngle}, resume gap {ResumeGap} m");
+                                $"no early stop {NoEarlyStopInTheWay}, ignore look-at {IgnoreLookAtInCombat}, angle {InTheWayAngle}, resume gap {ResumeGap} m, dig mode {DigMode} (buff '{DigBuff}', height {DigHoverHeight} m, speed {DigSpeed} m/s)");
             }
             catch (Exception ex)
             {
                 global::Log.Error($"[BDB] Could not read {path}: {ex.Message}. Using built-in defaults.");
                 CombatBuff = "buffBDBCombatActivity"; CountAiming = true; WakeWhenInTheWay = true; NoEarlyStopInTheWay = true;
-                IgnoreLookAtInCombat = true; InTheWayAngle = 70f; ResumeGap = 5f; Log = false;
+                IgnoreLookAtInCombat = true; InTheWayAngle = 70f; ResumeGap = 5f; DigMode = true; DigBuff = "buffBDBDigging"; DigHoverHeight = 8f; DigSpeed = 8f; Log = false;
             }
         }
 

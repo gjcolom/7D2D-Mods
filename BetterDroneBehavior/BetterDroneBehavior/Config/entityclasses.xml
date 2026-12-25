@@ -17,5 +17,17 @@
 			<!-- aiming down sights -->
 			<triggered_effect trigger="onSelfAimingGunStart" action="AddBuff" buff="buffBDBCombatActivity"/>
 		</effect_group>
+		<effect_group name="BDB digging activity">
+			<!-- Dig mode tools, matched by tag (any of): pickaxes and auger = miningTool, axes = axe,
+			     shovels = shovel, chainsaw = chainsaw. Claw hammer and nailgun are deliberately not included.
+			     Pickaxe, axe, shovel: primary swing. -->
+			<triggered_effect trigger="onSelfPrimaryActionStart" action="AddBuff" buff="buffBDBDigging">
+				<requirement name="HoldingItemHasTags" tags="miningTool,axe,shovel,chainsaw"/>
+			</triggered_effect>
+			<!-- Auger and chainsaw are "ranged" actions: every burst while held. -->
+			<triggered_effect trigger="onSelfRangedBurstShotStart" action="AddBuff" buff="buffBDBDigging">
+				<requirement name="HoldingItemHasTags" tags="miningTool,axe,shovel,chainsaw"/>
+			</triggered_effect>
+		</effect_group>
 	</append>
 </configs>

@@ -22,6 +22,17 @@ Use what vanilla already has, plus the smallest changes on top:
 ## Status
 v1.0.0 is built and installed 2026-12-24. **User-tested in single player on 2026-12-24: "a massive improvement".** The full version is kept, not the nudge-only fallback. Release zip: `releases/BetterDroneBehavior_v1.0.0.zip`.
 
+**v1.1.0 (2026-12-25): dig mode.** User report: digging straight down in a small hole, the drone gets behind but still causes "null" swings.
+- Cause: `ItemActionDynamic.GetExecuteActionTarget` sweeps for an entity first; if one is touched it becomes the target and the block behind is never checked. The drone's root `BoxCollider` (the E-interaction box) is 2.5 × 2 × 2 m (`EntityDrone.PostInit`), so in a 1×1 shaft it covers the swing path. Allied drones take no damage, so the swing does nothing. (Vanilla lets bullets pass allied drones in `ItemActionRanged`, not melee.)
+- **First attempt, rejected by the user's test:** swing-through (allied drones moved to layer 2 during the melee hit check). With a shovel some swings were still nullified; cause not identified (logging was off). Removed.
+- **User's design, built instead:** like vehicle mode, while using a pickaxe, axe, auger, shovel or chainsaw the drone goes up until the player stops.
+  - Trigger: `buffBDBDigging` (3 s), added on `onSelfPrimaryActionStart` and `onSelfRangedBurstShotStart` (auger and chainsaw are Ranged actions) when holding any of `miningTool,axe,shovel,chainsaw`. Claw hammer and nailgun share `perkMiner69r` but are excluded on purpose.
+  - Movement: prefix on `updateState`; target = owner position + 8 m up; `move(..., ignoreObsticles: true)` as vehicle mode does (`move` only ignores blocks when `ownerIsOnVehicle` or that flag is set). Vanilla's `onVehicleState` itself is not reused because its exit teleports to a rear follow spot, which can be inside rock.
+  - No-clip is forced on during dig mode and the previous value restored on exit (vanilla drones are normally no-clip already).
+  - Exit: if the drone is inside a solid block, teleport to the first open spot next to the owner (behind 1–3 m, above, sides), checked by block and line of sight; fallback the chest.
+  - Only in Follow orders and Idle/Follow state; heal, stun, Stay and vehicles keep priority. Host-only again.
+- Status: **user-tested 2026-12-25 on the Linux PC: "dig mode works".** Release zip `releases/BetterDroneBehavior_v1.1.0.zip`. Not yet on the Windows PC (no rush, per the user).
+
 Not yet checked:
 - the host-only multiplayer path (a client's buff reaching the server);
 - how the drone handles walls behind you.

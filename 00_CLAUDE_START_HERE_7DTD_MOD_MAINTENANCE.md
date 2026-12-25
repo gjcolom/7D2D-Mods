@@ -33,6 +33,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
   - Izayo zPatch 1.1.0: Becker reload/F and the SKS warning are now "tolerable" (improved, not necessarily perfect; revisit if the user raises them). The duplicate-arms fix has not been reported on.
 - Release zips: `MakeCraftingRelevantAgain/releases/`.
 - **New, 2026-12-25: ModQuality v1.0.1** fixes a co-op bug (selector showed Q2 instead of Q6, Craft refused until the workbench was reopened; never seen solo). Cause and fix in §4.9. Installed on the Linux PC; **not yet tested in game.** The user will copy `releases/MakeCraftingRelevantAgain_ModQuality_v1.0.1.zip` to their Windows PC and test in co-op with their brother (both max level, every perk). Ask how it went.
+- **New, 2026-12-25: Better Drone Behavior v1.1.0** adds **dig mode** (while using a pickaxe/axe/auger/shovel/chainsaw the drone hovers 8 m up, through rock, like vehicle mode; fixes "null" swings when digging straight down). A swing-through attempt failed the user's test and was removed. **User-tested 2026-12-25 on the Linux PC: works.** Release zip `BetterDroneBehavior/releases/BetterDroneBehavior_v1.1.0.zip`; not yet on the Windows PC. Details: `BetterDroneBehavior/DESIGN.md`. Healthy log: `[BDB] Better Drone Behavior v1.1.0 active`. Rollback: `releases/BetterDroneBehavior_v1.0.0.zip`.
 - **New, 2026-12-24:** Better Drone Behavior v1.0.0 (§4.10) is user-tested OK in single player. Release zip: `BetterDroneBehavior/releases/`.
 
 **Load-verified 2026-11-13** (2.5 h session, log `output_log_client__2026-11-13__12-38-55.txt`):
@@ -311,7 +312,8 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
   - Hysteresis: stop at 5 m, resume above 10 m.
 - **Where it runs:** the AI runs on the host/server only. The host-only install is unverified.
 - **Settings:** `BetterDroneBehaviorSettings.xml`; buff duration in `Config/buffs.xml`.
-- **Healthy log:** `[BDB] Settings loaded` and `[BDB] Better Drone Behavior v1.0.0 active`.
+- **Healthy log:** `[BDB] Settings loaded` and `[BDB] Better Drone Behavior v1.1.0 active`.
+- **v1.1.0 dig mode:** prefix on `EntityDrone.updateState`, triggered by `buffBDBDigging` (XML). Host-only like the rest.
 - **User's fallback if it plays badly:** keep only the "nudge" (wake from idle).
 
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)

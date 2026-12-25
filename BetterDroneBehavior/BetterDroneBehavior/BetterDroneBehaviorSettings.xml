@@ -36,6 +36,21 @@
 	     5 = stop at 5 m, resume above 10 m (vanilla gap is 2: resume above 7 m). -->
 	<ResumeGap value="5"/>
 
+	<!-- Dig mode: while you use a pickaxe, axe, auger, shovel or chainsaw, the drone flies straight up and hovers
+	     high above you (through rock if needed, like when you drive a vehicle), so it can't block your swings.
+	     When you stop (buffBDBDigging in Config/buffs.xml runs out, 3 s), it comes back; if it ended up inside
+	     rock it is put back at an open spot next to you. Which tools count: Config/entityclasses.xml. -->
+	<DigMode value="true"/>
+
+	<!-- Name of the "player is digging/chopping" buff from Config/buffs.xml. -->
+	<DigBuff value="buffBDBDigging"/>
+
+	<!-- How high above your feet the drone hovers in dig mode, in metres (2-30). -->
+	<DigHoverHeight value="8"/>
+
+	<!-- How fast it gets there, in metres per second (1-15; the drone's normal speed is 3). -->
+	<DigSpeed value="8"/>
+
 	<!-- Write a log line whenever this mod changes what the drone does (for testing; spammy in combat). -->
 	<Log value="false"/>
 

@@ -8,5 +8,13 @@
 			<stack_type value="replace"/>
 			<duration value="4"/>
 		</buff>
+		<!-- "The player is digging or chopping" marker (pickaxe, axe, auger, shovel, chainsaw).
+		     While it is active the drone hovers high above you (dig mode), like it does when you drive.
+		     duration = how many seconds after your last swing/cut the drone stays up.
+		     DigBuff in BetterDroneBehaviorSettings.xml must match this name. -->
+		<buff name="buffBDBDigging" hidden="true" remove_on_death="true">
+			<stack_type value="replace"/>
+			<duration value="3"/>
+		</buff>
 	</append>
 </configs>
