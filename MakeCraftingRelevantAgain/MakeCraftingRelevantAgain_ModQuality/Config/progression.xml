@@ -141,4 +141,6 @@
 		<effect_group name="MCRA mod quality step 4: toolAnvil"><passive_effect name="CraftingTier" operation="base_add" value="1" tags="toolAnvil,toolBellows" compare_type="or"><requirement name="ProgressionLevel" progression_name="perkAdvancedEngineering" operation="GTE" value="4"/></passive_effect></effect_group>
 		<effect_group name="MCRA mod quality step 5: toolAnvil"><passive_effect name="CraftingTier" operation="base_add" value="1" tags="toolAnvil,toolBellows" compare_type="or"><requirement name="ProgressionLevel" progression_name="perkAdvancedEngineering" operation="GTE" value="5"/></passive_effect></effect_group>
 	</append>
+	<!-- recipes.xml removes the perk tag from these recipes; keep the perk's crafting speed bonus. -->
+	<csv xpath="/progression/perks/perk[@name='perkAdvancedEngineering']/effect_group/passive_effect[@name='CraftingTime' and @tags='perkAdvancedEngineering']/@tags" op="add">toolCookingGrill,toolCookingPot,toolAnvil</csv>
 </configs>

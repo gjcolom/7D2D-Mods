@@ -6,6 +6,10 @@
 	<remove xpath="/recipes/recipe[@name='toolCookingGrill']/effect_group"/>
 	<remove xpath="/recipes/recipe[@name='toolCookingPot']/effect_group"/>
 	<remove xpath="/recipes/recipe[@name='toolAnvil']/effect_group"/>
+	<!-- The perk behind this tag sets CraftingTier to its own level (max 5), overwriting our steps. -->
+	<csv xpath="/recipes/recipe[@name='toolCookingGrill']/@tags" op="remove">perkAdvancedEngineering</csv>
+	<csv xpath="/recipes/recipe[@name='toolCookingPot']/@tags" op="remove">perkAdvancedEngineering</csv>
+	<csv xpath="/recipes/recipe[@name='toolAnvil']/@tags" op="remove">perkAdvancedEngineering</csv>
 	<set xpath="/recipes/recipe[@name='toolCookingGrill']/ingredient[@name='unit_iron']/@count">31</set>
 	<set xpath="/recipes/recipe[@name='toolCookingGrill']/ingredient[@name='resourceScrapIron']/@count">31</set>
 	<set xpath="/recipes/recipe[@name='toolCookingPot']/ingredient[@name='unit_iron']/@count">31</set>

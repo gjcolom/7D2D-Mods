@@ -20,7 +20,7 @@ Use what vanilla already has, plus the smallest changes on top:
 - **Configurable:** every value is in `BetterDroneBehaviorSettings.xml` and `Config/buffs.xml` (user rule: no hardcoding).
 
 ## Status
-v1.0.0 is built and installed 2026-12-24. **User-tested in single player on 2026-12-24: "a massive improvement".** The full version is kept, not the nudge-only fallback. Release zip: `releases/BetterDroneBehavior_v1.0.0.zip`.
+v1.0.0 is built and installed 2026-12-24. **User-tested in single player on 2026-12-24: "a massive improvement".** The full version is kept, not the nudge-only fallback. Release zip: `archive/BetterDroneBehavior_v1.0.0.zip` (repo root).
 
 **v1.1.0 (2026-12-25): dig mode.** User report: digging straight down in a small hole, the drone gets behind but still causes "null" swings.
 - Cause: `ItemActionDynamic.GetExecuteActionTarget` sweeps for an entity first; if one is touched it becomes the target and the block behind is never checked. The drone's root `BoxCollider` (the E-interaction box) is 2.5 × 2 × 2 m (`EntityDrone.PostInit`), so in a 1×1 shaft it covers the swing path. Allied drones take no damage, so the swing does nothing. (Vanilla lets bullets pass allied drones in `ItemActionRanged`, not melee.)

@@ -31,10 +31,11 @@ The user streams the game. They care about: (a) the on-screen death counter, and
   - ModQuality: crafted mod quality follows unlocked perks. Confirmed.
   - CraftedBonuses v1.1.0: the new probabilities (world chance ×1/3, crafted ceiling 0.8) are "better". Balance tuning continues via `CraftedBonusesSettings.xml`.
   - Izayo zPatch 1.1.0: Becker reload/F and the SKS warning are now "tolerable" (improved, not necessarily perfect; revisit if the user raises them). The duplicate-arms fix has not been reported on.
-- Release zips: `MakeCraftingRelevantAgain/releases/`.
-- **New, 2026-12-25: ModQuality v1.1.0** adds the workstation tools (grill/pot via Master Chef 1/2/3 = Q2/Q4/Q6; anvil/bellows via Advanced Engineering). Installed on the Linux PC and committed with release zip; **awaiting the user's test (user IOU, 2026-12-25).** Details: `MakeCraftingRelevantAgain/DESIGN.md` ("Workstation tools").
-- **New, 2026-12-25: ModQuality v1.0.1** fixes a co-op bug (selector showed Q2 instead of Q6, Craft refused until the workbench was reopened; never seen solo). Cause and fix in §4.9. Installed on the Linux PC; **not yet tested in game.** The user will copy `releases/MakeCraftingRelevantAgain_ModQuality_v1.0.1.zip` to their Windows PC and test in co-op with their brother (both max level, every perk). Ask how it went.
-- **New, 2026-12-25: Better Drone Behavior v1.1.0** adds **dig mode** (while using a pickaxe/axe/auger/shovel/chainsaw the drone hovers 8 m up, through rock, like vehicle mode; fixes "null" swings when digging straight down). A swing-through attempt failed the user's test and was removed. **User-tested 2026-12-25 on the Linux PC: works.** Release zip `BetterDroneBehavior/releases/BetterDroneBehavior_v1.1.0.zip`; not yet on the Windows PC. Details: `BetterDroneBehavior/DESIGN.md`. Healthy log: `[BDB] Better Drone Behavior v1.1.0 active`. Rollback: `releases/BetterDroneBehavior_v1.0.0.zip`.
+- Release zips: `MakeCraftingRelevantAgain/releases/`. Superseded zips of all our mods are in `archive/`; move the old zip there with each new release.
+- **New, 2026-12-25: ModQuality v1.1.1** fixes grill/pot/anvil stopping at Q5 (found in the user's v1.1.0 test on the Windows PC; bellows were fine). **User-tested 2026-12-25 on the Windows PC: works.** Not yet on the Linux PC. Cause and fix in `MakeCraftingRelevantAgain/DESIGN.md` ("Workstation tools"). To do on the Linux PC: re-run the generator and confirm it reproduces the hand-edited Config.
+- **New, 2026-12-25: ModQuality v1.1.0** adds the workstation tools (grill/pot via Master Chef 1/2/3 = Q2/Q4/Q6; anvil/bellows via Advanced Engineering). Installed on the Linux PC and committed with release zip; the user's test found the Q5 bug fixed in v1.1.1. Details: `MakeCraftingRelevantAgain/DESIGN.md` ("Workstation tools").
+- **New, 2026-12-25: ModQuality v1.0.1** fixes a co-op bug (selector showed Q2 instead of Q6, Craft refused until the workbench was reopened; never seen solo). Cause and fix in §4.9. Installed on the Linux PC; **not yet tested in game.** The user will copy `archive/MakeCraftingRelevantAgain_ModQuality_v1.0.1.zip` to their Windows PC and test in co-op with their brother (both max level, every perk). Ask how it went.
+- **New, 2026-12-25: Better Drone Behavior v1.1.0** adds **dig mode** (while using a pickaxe/axe/auger/shovel/chainsaw the drone hovers 8 m up, through rock, like vehicle mode; fixes "null" swings when digging straight down). A swing-through attempt failed the user's test and was removed. **User-tested 2026-12-25 on the Linux PC: works.** Release zip `BetterDroneBehavior/releases/BetterDroneBehavior_v1.1.0.zip`; not yet on the Windows PC. Details: `BetterDroneBehavior/DESIGN.md`. Healthy log: `[BDB] Better Drone Behavior v1.1.0 active`. Rollback: `archive/BetterDroneBehavior_v1.0.0.zip`.
 - **New, 2026-12-24:** Better Drone Behavior v1.0.0 (§4.10) is user-tested OK in single player. Release zip: `BetterDroneBehavior/releases/`.
 
 **Load-verified 2026-11-13** (2.5 h session, log `output_log_client__2026-11-13__12-38-55.txt`):
@@ -50,7 +51,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
 1. `Mods/7D3.0_Izayo_WeaponPack_zPatch/` is the XML patch for Izzy's weapon pack. Source of truth: `Izayo_WeaponPack/patch/`.
    - Full findings and the user's decisions: `Izayo_WeaponPack/ANALYSIS.md`. Summary in §4.7.
 2. `Mods/ZZ_ModPatch_3.4/` is the user's own DLL (three vanilla 3.4 crash fixes), updated here to v1.2.1. See §4.8.
-   - Distributable: `ZZ_ModPatch_3.4_v1.2.1.zip`. The original v1.2.0 zip is kept next to it.
+   - Distributable: `ZZ_ModPatch_3.4_v1.2.1.zip`. The original v1.2.0 zip is in `archive/`.
 
 **Next session, first thing:** read the newest log and confirm:
 - `[ModPatch34] v1.2.1 active` is present, and `[ModPatch34] Failed to initialize` is absent.
@@ -121,7 +122,7 @@ Exceptions to that layout, added 2026-11-13:
 - `Izayo_WeaponPack/` holds a standalone patch, not a modified copy:
   - `ANALYSIS.md` has the findings and user decisions.
   - `patch/7D3.0_Izayo_WeaponPack_zPatch/` is the patch mod, ready to copy into `Mods/`. It has its own `README.md` for other players.
-- `ZZ_ModPatch_3.4_v1.2.0.zip` is the user's own DLL mod as copied from their other PC.
+- `archive/ZZ_ModPatch_3.4_v1.2.0.zip` is the user's own DLL mod as copied from their other PC.
 - `ZZ_ModPatch_3.4_v1.2.1.zip` is our update of it (log line added).
   - Its live source is in `<game>/Mods/ZZ_ModPatch_3.4/Source/`, which is built in place.
   - The zip is the backup copy, so re-zip it after any change.
@@ -269,7 +270,7 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
 ### 4.8 ZZ_ModPatch_3.4 (ZZ_ModPatch_34 1.2.1, author: the user). Harmony DLL with source.
 
 - **Origin:** written on the user's other PC and copied over. Installed here on 2026-11-13 as `<game>/Mods/ZZ_ModPatch_3.4/`.
-  - Source is in `Source/`. The zip is `7DaysModFixes/ZZ_ModPatch_3.4_v1.2.0.zip`.
+  - Source is in `Source/`. The zip is `7DaysModFixes/archive/ZZ_ModPatch_3.4_v1.2.0.zip`.
   - The `.csproj` uses paths relative to `Mods/ZZ_ModPatch_3.4/Source`, so build it in place: `dotnet build -c Release`.
 - **It fixes three vanilla V3.4.0 null-reference bugs**, each confirmed in this machine's Assembly-CSharp:
   - `ObjectiveEntityKill.InternalToParametersDictionary`: `entityNames.Clone()` is null for `target_tags` kill objectives, which stalls the quest. A safety-net finalizer also covers `BaseObjective.ToParametersDictionary`.

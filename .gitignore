@@ -3,6 +3,7 @@
 !MakeCraftingRelevantAgain/releases/*.zip
 !BetterDroneBehavior/releases/*.zip
 !ZZ_ModPatch_3.4_v*.zip
+!archive/*.zip
 
 # Claude Code project instructions (local only)
 CLAUDE.md

@@ -78,7 +78,7 @@ Fixes three crashes in vanilla V3.4.0 code:
 - The quest owner stays stuck at the rally point on big POIs.
 
 **Versions:**
-- `ZZ_ModPatch_3.4_v1.2.0.zip` is the version from the other PC.
+- `archive/ZZ_ModPatch_3.4_v1.2.0.zip` is the version from the other PC.
 - `ZZ_ModPatch_3.4_v1.2.1.zip` adds the log line `[ModPatch34] Prevented zombie pathfinding crash: ...` whenever the freeze fix fires.
 
 **Install:** copy the `ZZ_ModPatch_3.4` folder from the zip into `Mods/`.

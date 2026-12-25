@@ -169,6 +169,28 @@ def main():
                         sets.append((mod, ing, b))
                 else:
                     problems.append(f"{mod}: {ing} vanilla count {count} (really charged: {real}) != table b {b}")
+    # Some perks carry CraftingTier base_set (= the perk's own level) for recipes tagged with the perk.
+    # That runs after our steps and overwrites them (v1.1.0 bug: grill, pot and anvil stopped at Q5).
+    # Drop the tag from our recipes; the perk's CraftingTime bonus is kept by naming the recipes there.
+    tag_removals = OrderedDict()  # tag -> [mod ids]
+    time_bonuses = []             # (perk id, CraftingTime tags attribute, [mod ids])
+    perk_defs = ET.parse(vanilla / "progression.xml").getroot().findall("perks/perk")
+    tier_tags = {t for pk in perk_defs for pe in pk.findall("effect_group/passive_effect")
+                 if pe.get("name") == "CraftingTier" and pe.get("operation") == "base_set"
+                 for t in pe.get("tags", "").split(",") if t}
+    for mod in mods:
+        used = {t.strip() for r in recipes.get(mod, []) for t in r.get("tags", "").split(",")}
+        for tag in sorted(used & tier_tags):
+            tag_removals.setdefault(tag, []).append(mod)
+    for tag, modlist in tag_removals.items():
+        for pk in perk_defs:
+            for pe in pk.findall("effect_group/passive_effect"):
+                if tag not in pe.get("tags", "").split(",") or pe.get("name") == "CraftingTier":
+                    continue
+                if pe.get("name") == "CraftingTime":
+                    time_bonuses.append((pk.get("name"), pe.get("tags"), modlist))
+                else:
+                    problems.append(f"{modlist}: removing tag {tag} would lose {pk.get('name')}'s {pe.get('name')}")
     if problems:
         sys.exit("Table does not match vanilla:\n  " + "\n  ".join(problems))
 
@@ -205,7 +227,13 @@ def main():
                 for pk in perks)
             p.append(f'\t\t<effect_group name="MCRA mod quality step {k}: {modlist[0]}"><passive_effect name="CraftingTier" operation="base_add" value="{step}" '
                      f'tags="{tags}" compare_type="or">{reqs}</passive_effect></effect_group>')
-    p += ['\t</append>', '</configs>', '']
+    p.append('\t</append>')
+    if time_bonuses:
+        p.append('\t<!-- recipes.xml removes the perk tag from these recipes; keep the perk\'s crafting speed bonus. -->')
+    for perk, tags, modlist in time_bonuses:
+        p.append(f'\t<csv xpath="/progression/perks/perk[@name=\'{perk}\']/effect_group/passive_effect'
+                 f'[@name=\'CraftingTime\' and @tags=\'{tags}\']/@tags" op="add">{",".join(modlist)}</csv>')
+    p += ['</configs>', '']
 
     # ---- recipes.xml: cost scaling ----
     r = ['<configs>',
@@ -216,6 +244,11 @@ def main():
         r.append('\t     +25% cost modifier; b (what vanilla really charged) becomes the base count instead. -->')
     for mod in conflicts:
         r.append(f'\t<remove xpath="/recipes/recipe[@name=\'{mod}\']/effect_group"/>')
+    if tag_removals:
+        r.append('\t<!-- The perk behind this tag sets CraftingTier to its own level (max 5), overwriting our steps. -->')
+    for tag, modlist in tag_removals.items():
+        for mod in modlist:
+            r.append(f'\t<csv xpath="/recipes/recipe[@name=\'{mod}\']/@tags" op="remove">{tag}</csv>')
     for mod, ing, b in sets:
         r.append(f'\t<set xpath="/recipes/recipe[@name=\'{mod}\']/ingredient[@name=\'{ing}\']/@count">{b}</set>')
     for mod, m in mods.items():
