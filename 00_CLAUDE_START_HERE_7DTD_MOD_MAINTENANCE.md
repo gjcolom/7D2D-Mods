@@ -32,6 +32,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
   - CraftedBonuses v1.1.0: the new probabilities (world chance ×1/3, crafted ceiling 0.8) are "better". Balance tuning continues via `CraftedBonusesSettings.xml`.
   - Izayo zPatch 1.1.0: Becker reload/F and the SKS warning are now "tolerable" (improved, not necessarily perfect; revisit if the user raises them). The duplicate-arms fix has not been reported on.
 - Release zips: `MakeCraftingRelevantAgain/releases/`.
+- **New, 2026-12-25: ModQuality v1.0.1** fixes a co-op bug (selector showed Q2 instead of Q6, Craft refused until the workbench was reopened; never seen solo). Cause and fix in §4.9. Installed on the Linux PC; **not yet tested in game.** The user will copy `releases/MakeCraftingRelevantAgain_ModQuality_v1.0.1.zip` to their Windows PC and test in co-op with their brother (both max level, every perk). Ask how it went.
 - **New, 2026-12-24:** Better Drone Behavior v1.0.0 (§4.10) is user-tested OK in single player. Release zip: `BetterDroneBehavior/releases/`.
 
 **Load-verified 2026-11-13** (2.5 h session, log `output_log_client__2026-11-13__12-38-55.txt`):
@@ -293,6 +294,7 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
   - Generated from `MOD_PERK_TABLE_Modified.ods` (the user's source of truth) by `tools/gen_modquality.py`. Never hand-edit the Config files.
   - After a game update, re-run the generator: it aborts if a vanilla mod recipe changed.
   - Quality steps live on the hidden `skillGeneralPerks` skill (OR requirements via `compare_type="or"`). Recipe effect groups get no entity, so they can't check perks.
+  - **One passive per effect_group, on purpose (v1.0.1).** Evaluating a `ProgressionLevel` requirement can run a nested `PerkLevel`/`AttributeLevel` lookup that overwrites the player's shared `MinEventContext.Tags`. This only happens when a buff or item changes attribute or perk levels (e.g. the Charismatic Nature party buff in co-op) and the level isn't cached yet this frame. The game re-applies the tags only per effect_group (`MinEffectController.ModifyValue`). In v1.0.0 all 100 passives shared one group, so the later steps failed their tag check: Q2 instead of Q6, intermittently. Never merge them back into one group.
 - **`MakeCraftingRelevantAgain_CraftedBonuses`** (Harmony DLL `MCRACraftedBonuses.dll`, EAC off, everyone installs).
   - Crafted stat items get the loot roll (crafter's game stage) plus perk bonuses.
   - Transpilers on `XUiC_RecipeStack.outputStack` and `TileEntityWorkstation.HandleRecipeQueue`, after `newobj ItemValue(int,int,int,bool,string[],float)`.
