@@ -13,6 +13,14 @@ The user's rule for perks: *a mod fitting on an item does not make that item's p
 
 Only one drone mod (Stun) has quality levels. The other six drone mods have none, so they're out of scope.
 
+**Workstation tools (ModQuality v1.1.0, 2026-12-25, user's request).** The four tools that have quality get the same treatment: cooking grill, cooking pot, bellows, anvil. They are extra rows in the ODS. User decisions:
+- Anvil and bellows: **Advanced Engineering**, perk 0–5 = Q1–Q6.
+- Grill and pot: **Master Chef**, which has only 3 levels costing 1/2/3 skill points. User rule: perk 0 = Q1, 1 = **Q2**, 2 = **Q4**, 3 = **Q6** (6 points for Q6, about what a 5-level perk costs). Q3/Q5 come from loot/traders. Steps are +1/+2/+2 (`PERK_QUALITY` in the generator).
+- Vanilla forces the grill, pot and anvil recipes to tier 1 (`CraftingTier base_set 1` in the recipe, applied after our passive, so it would cancel it) and adds an old `CraftingIngredientCount perc_add` (+25% at tier 1). Both are removed. **b = what vanilla really charged** (e.g. grill 31 iron, anvil 1250 iron / 125 clay) and is written as the recipe's base count. Exception: the pot's scrap recipe, whose vanilla +25% targets `unit_iron` by mistake and never applied, keeps b = 25.
+- `a` ≈ b/5 (Q6 ≈ 2× Q1), proposed by me, editable in the ODS.
+- Grill, pot and anvil are crafted at the forge (both the forge-units and no-smelter variants share a recipe name; ingredients tell them apart). The forge uses the same crafting panel with quality arrows. The bellows is a backpack recipe.
+- Status: built and installed 2026-12-25, **awaiting the user's test.**
+
 ## Build status (2026-12-24)
 
 Both mods are built and installed in the game's `Mods` folder. **User-tested in game on V 3.5.0 (b16):** mod quality follows perks; the v1.1.0 bonus probabilities are better. Release zips are in `releases/`.
