@@ -146,6 +146,7 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 4. **Vanilla-missions toggle and Chunk Reset protection.**
 
 ## Still to check or test
+- **See `OPEN_QUESTIONS.md`** for the issues to settle before and during M2 (failed Claims, legendary parts, party failures).
 - Party sharing of a quest that started from a contract. Vanilla shares quests accepted at a trader; ours are offered from an item.
 - Stamp metadata reaching clients in multiplayer trader stock.
 - Which `trader_info` IDs belong to the 5 vanilla traders. Modded traders get no contracts unless added.
