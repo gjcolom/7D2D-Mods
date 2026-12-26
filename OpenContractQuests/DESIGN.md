@@ -1,0 +1,148 @@
+# Open Contract Quests: design notes
+
+Own mod, planned 2026-12-26 on V 3.5.0 (b16). **Status: design agreed, nothing built yet.**
+
+The starting write-up is `ORIGINAL_PROPOSAL.md`, written by ChatGPT for the user. Where the two differ, this file wins: the user changed several points while we discussed it.
+
+## Goal
+Traders sell **contracts** for a mission type. The player picks the POI and with it the difficulty. Rewards and trader progress follow the mission's tier. POIs cleared through a mission stay clear until someone deliberately reclaims them.
+
+> The trader provides the work. The player chooses the challenge. The game determines the compensation. The world remembers the accomplishment.
+
+## Decisions (user, 2026-12-26)
+
+### Contracts
+- **Contract types:** Clear, Fetch/Clear, Infested Clear, Restore Power.
+  - Not Fetch: it lets players skip the fighting.
+  - Not Buried Supplies: it isn't POI-based. It stays as a normal vanilla mission.
+- **Claim and Reclaim are separate items,** 4 + 4 = 8 items.
+  - **Claim** works only on a *wild* POI.
+  - **Reclaim** works only on a *claimed* POI.
+  - Purpose: a player can't repeatedly run cheap Claims on the same cleared POI. Reclaims are special and rarer.
+- **Bought from traders, as items.**
+  - About 15 Claim contracts per restock, spread over the 4 types: "a little bit random but fairly consistent".
+  - 1–2 Reclaim contracts per restock, at a high price.
+  - All numbers are to be tuned.
+- **Not stackable (stack size 1).** Each contract appears in the trader's stock as its own entry. Players should buy only what they need, and it discourages co-op players hoarding contracts.
+- **Can't be sold back** (`SellableToTrader="false"`), so they can't be bought and resold for profit.
+- **Pays out only at the trader who sold it.** That trader's turn-in, rewards and trader-tier points.
+
+### Using a contract
+- While holding a contract, **hold R** to open a wheel with **"Start Claim"** and **"Check Eligibility"**.
+- The target is the POI the player is **standing in**.
+- **Check Eligibility** shows:
+  - the POI name and tier,
+  - the effective mission tier,
+  - Wild or Claimed,
+  - and if not eligible, the reason.
+- **Start Claim** on an ineligible POI plays vanilla's denied buzz and shows "This contract cannot be used at this site" plus the reason.
+- **Start Claim** on an eligible POI opens vanilla's quest offer window (Accept/Decline) with that tier's quest and rewards.
+  - Accept uses up the contract; Decline keeps it.
+  - From then on it is a normal vanilla quest: rally point, POI reset, objectives, return to the trader.
+
+### Eligibility (a real check, vanilla's where possible)
+- The POI must carry **all** of the mission's quest tags (vanilla `Prefab.GetQuestTag` = `Test_AllSet`). So Fetch/Clear and Restore Power only work on POIs that support them. Infested works on almost every POI.
+- **Tier-0 POIs** (traders and a few others) are refused: they have no mission tier.
+- **Wild or claimed:** Claim needs wild, Reclaim needs claimed.
+- **Vanilla lockouts**, each reported with its reason:
+  - a quest lock (another active mission),
+  - another player inside who isn't in your party,
+  - a bedroll (inside the POI plus the bedroll dead zone): "A bedroll is too close to this site",
+  - a land claim whose area overlaps the POI: "A land claim is too close to this site".
+
+### Effective tier and rewards
+- The quest built is vanilla's own quest for that tier, so rewards and trader-tier points are vanilla.
+- There is no cap from the player's level or trader tier. A low-level player who clears a Tier 5 POI "deserves the win".
+
+| Contract | Quest used | POI tiers |
+|---|---|---|
+| Clear | `tierT_clear` | 1–5 |
+| Fetch/Clear | `tierT_fetch_clear` (**adds `tier1_fetch_clear`**) | 1–5 |
+| Infested Clear | `tier(T+1)_clear_infested`, vanilla's own +1 | 1–5 → mission tier 2–6 |
+| Restore Power | `tierT_restore_power` (**adds `tier1_` and `tier5_restore_power`**) | 1–5 |
+
+- The added quests are built in XML from the vanilla templates, with rewards taken from the neighbouring tiers. The user agreed (2026-12-26).
+- POIs per tag and tier in vanilla 3.5 (T1/T2/T3/T4/T5):
+  - clear 147/138/107/66/26
+  - fetch 111/137/105/66/26
+  - infested 132/131/102/64/25
+  - restore_power 10/20/25/45/23
+- **Restore Power at night:** the vanilla rally point only activates 22:00–01:00 (`allowed_start_hour`/`allowed_end_hour`). Claiming isn't the rally point, so you can claim in daylight and return at night.
+
+### Wild and claimed POIs
+- The mod keeps a **claimed-POI list**:
+  - on the server, saved per world in the save folder,
+  - keyed by the POI's bounding-box position.
+- **Which missions claim a POI:** any mission that requires clearing, completed: contract or vanilla Clear, Fetch/Clear, Infested or Restore Power. Vanilla Fetch doesn't count, because it doesn't make you clear the building.
+- **Clearing a POI without a mission does not claim it.** Its sleepers can come back on vanilla's timer.
+- **On a claimed POI, cleared sleeper volumes never respawn.** XML toggle (user request).
+  - Wandering zombies, hordes, screamers and blood moons are unaffected: they aren't sleeper volumes.
+- **Vanilla missions may target claimed POIs** (user: "fine").
+- **Any mission on a claimed POI that fails or is abandoned makes it wild again.** That includes Reclaims and vanilla missions, and leaving the POI, which vanilla counts as failure.
+  - **A completed vanilla Fetch on a claimed POI also makes it wild** (user, 2026-12-26). Its rally point resets the POI and brings the sleepers back, but Fetch doesn't require clearing them.
+  - A failed Claim on a wild POI simply stays wild.
+  - Abuse check: failing a Reclaim on purpose costs a Reclaim plus a later Claim, so there is nothing to gain.
+- **Chunk Reset protection:** on servers with Chunk Reset Time turned on, claimed POIs are protected from chunk resets, the same way vanilla protects bedrolls and land claims. Separate XML toggle.
+
+### Vanilla missions
+- Kept by default. An XML toggle removes POI-based vanilla missions from the trader's list; Buried Supplies stays.
+- With it off there is no Fetch mission at all. User: "I can live with that".
+
+## Game code findings (vanilla 3.5)
+- **Using a preset POI:**
+  - `ObjectiveRandomPOIGoto.GetPosition` skips its random search when the quest already has `POIPosition` set.
+  - The trader path (`EntityTrader.PopulateQuestList`) does `CreateQuest`, then sets `QuestGiverID`, `QuestFaction`, and `QuestGiver`/`TraderPosition`, then calls `SetupTags`/`SetupPosition`. We do the same, but set the POI ourselves.
+- **Offering a quest from an item:** `XUiC_QuestOfferWindow` with `OfferTypes.Item` (used by treasure maps) takes the item on Accept.
+- **Trader-tier points:** `QuestJournal.AddQuestFactionPoint(faction, DifficultyTier)` when the quest completes, so the tier of the quest we hand out decides it.
+- **Turn-in:** `Quest` accepts either `QuestGiverID` or someone within 3 m of the saved `QuestGiver` position.
+- **POI check:**
+  - `DynamicPrefabDecorator.ValidPrefabForQuest`: quest tags plus has sleeper volumes.
+  - `QuestEventManager.CheckForPOILockouts`: quest lock, player inside, bedroll, land claim.
+  - `GameUtils.CheckForAnyPlayerHome`: bedroll inside the POI plus `BedrollDeadZoneSize`; land-claim area overlaps the POI.
+  - Vanilla messages: `poiLockoutBedroll`, `poiLockoutLandClaim`, `poiLockoutPlayerInside`, `poiLockoutQuestActiveQuesters`, `poiLockoutQuestLock`.
+- **Hold-R wheel:** override `ItemAction.HasRadial`/`SetupRadial` (example: `ItemActionReplaceBlock`). `PlayerMoveController` opens it.
+- **Respawn:**
+  - `SleeperVolume.ClearedUpdate` sets `respawnTime` from `LootRespawnDays`; 0 or less means never.
+  - `wasCleared` and `respawnTime` are saved with the chunk.
+  - `UpdatePlayerTouched` resets the volume once the timer has passed.
+  - A quest's POI reset (`World.ResetPOIS`, then `DespawnAndReset`) clears both, so quest spawning still works.
+- **"Cleared" signal:** `Quest.CloseQuest` calls `HandleUnlockPOI` on *every* ending, failures included, so it can't be used. Use `QuestActionUnlockPOI.PerformAction` instead: the phase-4 action, which only runs after every objective is done.
+  - Quests run on the owning player's machine, so a client sends the server a message.
+- **Failure signal:** `Quest.CloseQuest` with Failed or Cancelled, when the quest's POI is on the claimed list.
+- **Trader stock:** `TraderInfo.SpawnItem` clamps the count to the item's max stack, so a non-stackable item listed with `count="3,4"` spawns only **1**.
+  - Use groups instead: each group pick (`SpawnLootItemsFromList`, with replacement unless `unique_only`) spawns one item.
+  - Plan: one single-item group per Claim type with `count="3,4"`, giving 12–16 Claims total with a steady mix, plus one 4-item Reclaim group with `count="1,2"`.
+- **Stacking:** `ItemStack.CanStackWith` compares only the item type, not metadata. That's another reason for stack size 1: different traders' stamps can never merge.
+- **Stamping the trader:** restock runs on the server and the stock is in `TraderData.PrimaryInventory`. The stamp goes into the item's metadata while it is in stock, and `ItemActionEntryPurchase` copies the `ItemValue` along with it.
+  - Check in testing: metadata reaches clients through `NetPackageTraderData`.
+- **Chunk Reset:**
+  - `RegionFileManager` builds the protected chunks from position lists (bedrolls, land claims, active quests, vehicles…) in a local function inside `EvaluateSingleChunkProtectionLevels`.
+  - Adding claimed POIs means patching around that local function. It's the most fragile part, so it's built last.
+
+## Shape
+- Harmony DLL plus XML, so **EAC off, and every player installs it** (custom items, wheel, network messages). Same as Crafted Bonuses.
+- Settings in `OpenContractQuestsSettings.xml` in the mod folder:
+  - keep claimed POIs clear,
+  - vanilla POI missions on/off,
+  - Chunk Reset protection,
+  - tier mapping.
+- Stock counts and prices go in `Config/traders.xml` and `Config/items.xml`, where modders expect them.
+- **Multiplayer:** the server decides everything.
+  - The client sends "check" or "claim"; the server checks and answers.
+  - The client opens the offer window.
+  - The server marks a POI cleared or wild when the client reports it.
+
+## Build order
+1. **Claimed-POI list plus respawn suppression** (toggle). Completed vanilla clear-type missions mark POIs, so this can be tested with normal missions before contracts exist. Failure makes POIs wild.
+2. **Claim contracts:**
+   - the 4 items, trader stock and stamp, the wheel, the eligibility check and its messages, building the quest, the offer window,
+   - the added quest tiers.
+3. **Reclaim contracts:** the 4 items, rare stock, claimed-only.
+4. **Vanilla-missions toggle and Chunk Reset protection.**
+
+## Still to check or test
+- Party sharing of a quest that started from a contract. Vanilla shares quests accepted at a trader; ours are offered from an item.
+- Stamp metadata reaching clients in multiplayer trader stock.
+- Which `trader_info` IDs belong to the 5 vanilla traders. Modded traders get no contracts unless added.
+- **AEC** (boss-quest pack, Windows PC only): check for conflicts with quests and trader lists before installing there.
+- Starting prices: Claim about the value of a Tier 1–2 reward, Reclaim 5–10× that. To be tuned.

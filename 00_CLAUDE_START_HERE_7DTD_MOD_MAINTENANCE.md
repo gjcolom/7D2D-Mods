@@ -32,6 +32,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
   - CraftedBonuses v1.1.0: the new probabilities (world chance ×1/3, crafted ceiling 0.8) are "better". Balance tuning continues via `CraftedBonusesSettings.xml`.
   - Izayo zPatch 1.1.0: Becker reload/F and the SKS warning are now "tolerable" (improved, not necessarily perfect; revisit if the user raises them). The duplicate-arms fix has not been reported on.
 - Release zips: `MakeCraftingRelevantAgain/releases/`. Superseded zips of all our mods are in `archive/`; move the old zip there with each new release.
+- **New, 2026-12-26: Open Contract Quests** (own mod, repo root `OpenContractQuests/`): **design agreed with the user, nothing built yet.** Traders sell Claim/Reclaim contract items; the player picks the POI (tier sets rewards); POIs cleared via a mission stay clear until reclaimed. Every decision, the game-code findings and the build order are in `OpenContractQuests/DESIGN.md` (§4.11). The user asked to discuss before any implementation.
 - **New, 2026-12-26: ModQuality v1.3.0:** Q6 also costs 1 legendary part (vanilla's Q6 rule), on all 32 workbench/backpack recipes; forge tools (anvil, grill, pot) excluded. ODS column "Legendary parts at Q6". **User-tested 2026-12-26 on the Linux PC: works.** Installed on the Windows PC and **user-tested there 2026-12-26: works.** Details: DESIGN.md ("Legendary parts").
 - **New, 2026-12-26: SkillUnlockPager v1.0.0** (own XUi-only mod, repo root `SkillUnlockPager/`): shows the hidden page buttons on crafting-skill pages (5 rows per page). Needed because Auto Farm And Water's 10 Workstations rows had pushed vanilla T3–T5 out of reach, and ModQuality v1.2.0 adds anvil/bellows rows there. Every player installs it (UI). Quirk: blank pages past the last row (page count comes from the skill's max level; fixing it needs code). **User-tested 2026-12-26 on the Linux PC: page buttons visible, works.** The Windows PC also has only the bundled copy (every player needs one or the other). **Bundled into ModQuality v1.2.0** too (`Config/XUi_InGame/windows.xml`, identical, hand-written); the standalone stays for people without ModQuality (user decision 2026-12-26). The Linux game install has only the bundled copy (standalone removed from Mods). Blank-pages quirk: fixed in **CraftedBonuses v1.2.0** (Harmony postfix on `XUiC_SkillCraftingInfoWindow.SkillChanged`; healthy log line ends "skill-page pager counts real rows"). **User-tested 2026-12-26: works** (both PCs). User note: in vanilla only a modded tree (Workstations with Auto Farm + ours) needs more than one page.
 - **New, 2026-12-26: ModQuality v1.2.0** (user's redesign): the anvil, bellows, grill and pot get their quality from **magazines**, not perks. Workstations (Forged Ahead) for anvil/bellows, Food for grill/pot (now locked until Food 1). Q1 at the unlock level, Q6 at the skill max, evenly spaced. User-tested 2026-12-26: quality follows magazines (grill/pot Q1, Q3 at Food 23; anvil/bellows Q6 at Workstations 75). Then added skill-page quality rows (bellows/anvil in Workstations, "Cooking Grill & Pot" in Food); **rows user-tested 2026-12-26: as expected.** On the Windows PC as part of v1.3.0. Zero-cost creative crafting of these tools is broken in vanilla (won't queue, quality 65535); the user confirmed it without the mod, so ignore it. Details: `MakeCraftingRelevantAgain/DESIGN.md` ("Workstation tools").
@@ -321,6 +322,19 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
 - **Healthy log:** `[BDB] Settings loaded` and `[BDB] Better Drone Behavior v1.1.0 active`.
 - **v1.1.0 dig mode:** prefix on `EntityDrone.updateState`, triggered by `buffBDBDigging` (XML). Host-only like the rest.
 - **User's fallback if it plays badly:** keep only the "nudge" (wake from idle).
+
+### 4.11 Open Contract Quests (OURS, design only as of 2026-12-26)
+
+- **Project folder:** `7DaysModFixes/OpenContractQuests/`.
+  - `DESIGN.md` has all the user's decisions, the vanilla code findings, the build order and the open checks.
+  - `ORIGINAL_PROPOSAL.md` is the starting write-up; DESIGN.md wins where they differ.
+- **Planned shape:** Harmony DLL plus XML, EAC off, every player installs it. Settings in `OpenContractQuestsSettings.xml`, with these toggles: keep claimed POIs clear, vanilla POI missions, Chunk Reset protection.
+- **Build order:**
+  1. claimed-POI list plus respawn suppression,
+  2. Claim contracts,
+  3. Reclaim contracts,
+  4. vanilla-missions toggle and Chunk Reset protection.
+- **Don't start building without the user's go-ahead.**
 
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)
 
