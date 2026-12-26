@@ -2,6 +2,11 @@
 
 **Design goal:** reward build investment and resource gathering instead of RNG. Top quality takes the full perk or magazine series, more materials and a legendary part, not luck with loot. Costs and odds are configurable.
 
+**Every play style stays viable.** The mod adds a crafting path and takes nothing away:
+- **Quest runners** get parts easily, and crafting fills the gaps their reward rolls leave.
+- **Scavengers and builders, even with quests off**, still reach Q6: legendary parts drop from armor-parts loot (rare, more common later in the game). Perks, books and materials do most of the work, and the parts reward exploring.
+- **Mixed play** feeds everything into the same progression.
+
 XML only, works with EAC on. For the gameplay, only the host/server strictly needs it (the game sends these configs to clients). **Every player should install it anyway:** the skill-page buttons are a UI change, which each player's game loads locally.
 
 ## What it does
