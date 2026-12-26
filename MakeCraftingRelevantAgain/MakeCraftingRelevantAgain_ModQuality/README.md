@@ -1,5 +1,7 @@
 # Make Crafting Relevant Again – Mod Quality (part 1)
 
+**Design goal:** reward build investment and resource gathering instead of RNG. Top quality takes the full perk or magazine series and more materials, not luck with loot. Costs and odds are configurable.
+
 XML only, works with EAC on. For the gameplay, only the host/server strictly needs it (the game sends these configs to clients). **Every player should install it anyway:** the skill-page buttons are a UI change, which each player's game loads locally.
 
 ## What it does
