@@ -5,7 +5,7 @@ namespace OCQ
 {
     public sealed class ModApi : IModApi
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
 
         public void InitMod(Mod modInstance)
         {
@@ -13,7 +13,9 @@ namespace OCQ
             {
                 Settings.Load(modInstance?.Path);
                 new Harmony("com.ocq.opencontractquests").PatchAll();
-                Log.Out($"[OCQ] Open Contract Quests v{Version} active (M0 skeleton: 'ocq' console command only)");
+                ModEvents.GameStartDone.RegisterHandler((ref ModEvents.SGameStartDoneData _) => ClaimStore.Load());
+                ModEvents.WorldShuttingDown.RegisterHandler((ref ModEvents.SWorldShuttingDownData _) => ClaimStore.Unload());
+                Log.Out($"[OCQ] Open Contract Quests v{Version} active (M1: missions claim POIs; claimed POIs stay clear)");
             }
             catch (Exception ex)
             {

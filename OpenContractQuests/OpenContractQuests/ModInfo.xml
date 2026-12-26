@@ -2,8 +2,8 @@
 <xml>
 	<Name value="OpenContractQuests" />
 	<DisplayName value="Open Contract Quests" />
-	<Description value="Work in progress (M0 skeleton). Traders will sell mission contracts; you pick the POI, its tier sets the rewards, and POIs you clear through a mission stay clear until reclaimed. For now it only adds the 'ocq' console command. Harmony DLL, EAC off; every player installs it." />
+	<Description value="Work in progress (M1: POIs cleared through a mission stay clear). Traders will sell mission contracts; you pick the POI, its tier sets the rewards, and POIs you clear through a mission stay clear until reclaimed. For now: missions claim the POIs they clear, and cleared rooms in claimed POIs never respawn; 'ocq' console command shows the POI you stand in. Harmony DLL, EAC off; every player installs it." />
 	<Author value="Guillermo" />
-	<Version value="0.1.0" />
+	<Version value="0.2.0" />
 	<Website value="" />
 </xml>

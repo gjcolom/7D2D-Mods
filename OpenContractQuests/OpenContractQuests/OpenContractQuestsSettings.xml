@@ -9,6 +9,12 @@
 -->
 <OpenContractQuests>
 
+	<!-- POIs cleared through a mission (Clear, Fetch/Clear, Infested, Restore Power) are "claimed".
+	     true: cleared rooms in claimed POIs never respawn. Wandering zombies, hordes, screamers and
+	     blood moons are not affected. POIs you clear without a mission respawn as in vanilla.
+	     false: vanilla respawning everywhere (claimed POIs are still tracked). -->
+	<KeepClaimedPOIsClear value="true"/>
+
 	<!-- Extra log lines for testing. -->
 	<Log value="false"/>
 

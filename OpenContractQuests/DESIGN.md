@@ -79,6 +79,11 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
   - Wandering zombies, hordes, screamers and blood moons are unaffected: they aren't sleeper volumes.
 - **Vanilla missions may target claimed POIs** (user: "fine").
 - **Any mission on a claimed POI that fails or is abandoned makes it wild again.** That includes Reclaims and vanilla missions, and leaving the POI, which vanilla counts as failure.
+  - **Refinement found while building M1:** this only applies once the mission's rally point has **reset** the POI. A third state, **Contested**, covers it:
+    - A rally point resetting a claimed POI makes it Contested (server patch on `QuestEventManager.QuestLockPOI`).
+    - Clearing it makes it Claimed again.
+    - A failed or abandoned mission makes a Contested POI wild.
+  - So dropping a mission you never started leaves a claimed POI claimed (nothing was reset), and abandoning after the POI is cleared keeps it claimed. Respawn suppression covers both Claimed and Contested.
   - **A completed vanilla Fetch on a claimed POI also makes it wild** (user, 2026-12-26). Its rally point resets the POI and brings the sleepers back, but Fetch doesn't require clearing them.
   - A failed Claim on a wild POI simply stays wild.
   - Abuse check: failing a Reclaim on purpose costs a Reclaim plus a later Claim, so there is nothing to gain.

@@ -44,6 +44,18 @@ Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`,
   6. Save, quit and reload: claimed POIs are still claimed.
   7. Toggle off: vanilla behavior.
 - **Risk:** low. The patch points are clear in the code.
+- **Status:** v0.2.0 built and installed on the Linux PC 2026-12-26. **User-tested 2026-12-26 (results read from the log):**
+  - Respawn suppression after a jump to day 15: the claimed Motel Seven stayed empty; the wild Fats Foods respawned.
+  - A vanilla Clear mission claimed Mercy Point Camp.
+  - The claimed list survived save, quit and reload.
+  - Abandoning before the rally point left the POI Claimed.
+  - Rally point → Contested; cancel → Wild.
+  - A Fetch on a wild POI didn't claim it.
+  - **Deferred (user):** a completed Fetch on a *claimed* POI should make it Wild. Test it later: `ocq claim` before the rally point, activate (Contested), complete (Wild).
+  - States: Wild / Claimed / Contested (see DESIGN.md).
+  - `ocq` now shows the claim state and, for each volume, "respawn: never (claimed)" or the vanilla timer.
+  - Testing subcommands: `ocq list`, `ocq claim`, `ocq wild`.
+  - The list is saved to `OpenContractQuests.xml` in the world's save folder.
 
 ## M2: Claim contracts (largest, done in 3 parts, each tested)
 **M2a: items and trader stock**
