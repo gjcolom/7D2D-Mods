@@ -31,7 +31,7 @@ v1.0.0 is built and installed 2026-12-24. **User-tested in single player on 2026
   - No-clip is forced on during dig mode and the previous value restored on exit (vanilla drones are normally no-clip already).
   - Exit: if the drone is inside a solid block, teleport to the first open spot next to the owner (behind 1–3 m, above, sides), checked by block and line of sight; fallback the chest.
   - Only in Follow orders and Idle/Follow state; heal, stun, Stay and vehicles keep priority. Host-only again.
-- Status: **user-tested 2026-12-25 on the Linux PC: "dig mode works".** Release zip `releases/BetterDroneBehavior_v1.1.0.zip`. Not yet on the Windows PC (no rush, per the user).
+- Status: **user-tested 2026-12-25 on the Linux PC: "dig mode works".** Release zip `releases/BetterDroneBehavior_v1.1.0.zip`. Also installed on the Windows PC (seen 2026-12-26).
 
 Not yet checked:
 - the host-only multiplayer path (a client's buff reaching the server);
