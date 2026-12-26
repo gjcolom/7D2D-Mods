@@ -11,6 +11,7 @@ UTF-8, quoted text). Columns (by header text, order doesn't matter):
     a (added per quality step)
     mod id (don't edit)
     ingredient id (don't edit)
+    Legendary parts at Q6               (optional; only on the first row of each mod; blank = 0)
 
 Rules (see DESIGN.md, part 1):
   * Crafted quality = 1 + highest level among the mod's governing perks (perk 0 = Q1 ... perk 5 = Q6).
@@ -23,6 +24,9 @@ Rules (see DESIGN.md, part 1):
   * Workstation tools (grill, pot, anvil, bellows) are rows too. Vanilla forces their recipes to tier 1
     (CraftingTier base_set) and adds an old +25% cost; both are removed and b = what vanilla really
     charged, written as the recipe's base count.
+  * Legendary parts (user rule 2026-12-26): Q6 also costs N legendary parts (column, normally 1),
+    vanilla's own Q6 pattern for guns/armor/tools (ingredient count 0, +N at crafting tier 6).
+    Forge recipes can't take them (the forge only takes smelted materials), so they must be 0.
   * Ingredient cost at quality q = b + a*(q-1). Vanilla recipe effect_group pattern:
     CraftingIngredientCount level="2,6" value="a,5a" (linear in between, nothing at Q1).
 """
@@ -100,6 +104,8 @@ def vanilla_names(vanilla):
     return out
 
 
+LP = "resourceLegendaryParts"
+
 HOST_XPATH = "/progression/skills/skill[@name='skillGeneralPerks']"
 
 
@@ -133,13 +139,16 @@ def main():
     c_a = col(header, "a (")
     c_mod = col(header, "mod id")
     c_ing = col(header, "ingredient id")
+    c_lp = next((i for i, h in enumerate(header) if h.strip().lower().startswith("legendary parts")), None)
 
-    mods = OrderedDict()  # mod id -> {"perks": [...], "ings": [(ing, b, a)]}
+    mods = OrderedDict()  # mod id -> {"perks": [...], "ings": [(ing, b, a)], "lp": legendary parts at Q6}
     for r in rows:
         if not any(x.strip() for x in r):
             continue
         mod = r[c_mod].strip()
-        m = mods.setdefault(mod, {"perks": None, "ings": []})
+        m = mods.setdefault(mod, {"perks": None, "ings": [], "lp": 0})
+        if c_lp is not None and len(r) > c_lp and r[c_lp].strip():
+            m["lp"] = num(r[c_lp], f"{mod} legendary parts")
         if r[c_perk].strip():
             names = [p.strip() for p in r[c_perk].split(",") if p.strip()]
             skills = [p for p in names if p in SKILL_IDS]
@@ -167,6 +176,11 @@ def main():
         if not variants:
             problems.append(f"{mod}: no vanilla recipe")
             continue
+        if m["lp"] > 0:
+            if any(r.get("craft_area") == "forge" for r in variants):
+                problems.append(f"{mod}: forge recipes can't take legendary parts; set its column to 0")
+            if any(i.get("name") == LP for r in variants for i in r.findall("ingredient")):
+                problems.append(f"{mod}: vanilla recipe already uses legendary parts")
         has_conflicts = any(vanilla_conflicts(r) for r in variants)
         if has_conflicts:
             conflicts.append(mod)
@@ -355,6 +369,16 @@ def main():
                      f'value="{a},{5 * a}" tags="{ing}"/>')
         r.append('\t\t</effect_group>')
         r.append('\t</append>')
+    lp_mods = [(mod, m["lp"]) for mod, m in mods.items() if m["lp"] > 0]
+    if lp_mods:
+        r.append('\t<!-- ===== Legendary parts at Q6 (delete this whole section to turn it off) =====')
+        r.append('\t     Same pattern vanilla uses for Q6 guns, armor and tools: listed with count 0, +N only at Q6.')
+        r.append('\t     Forge recipes are excluded (the forge only takes smelted materials). -->')
+        for mod, n in lp_mods:
+            r.append(f'\t<append xpath="/recipes/recipe[@name=\'{mod}\']"><ingredient name="{LP}" count="0"/>'
+                     f'<effect_group><passive_effect name="CraftingIngredientCount" level="6" operation="base_add" '
+                     f'value="{n}" tags="{LP}"/></effect_group></append>')
+        r.append('\t<!-- ===== end of legendary parts section ===== -->')
     r += ['</configs>', '']
 
     cfg = out / "Config"
@@ -372,6 +396,7 @@ def main():
     for mod, m in mods.items():
         if m.get("skill"):
             print(f"  {mod}: {m['skill']} levels Q1..Q6 = {m['skill_levels']}")
+    print(f"{len(lp_mods)} recipes need legendary parts at Q6")
     print(f"{len(mods)} mods, {len(groups)} perk sets, {sum(len(v) for v in skill_steps.values())} magazine level sets, "
           f"{sum(1 for m in mods.values() for i in m['ings'] if i[2] > 0)} scaled ingredients -> {cfg}")
 

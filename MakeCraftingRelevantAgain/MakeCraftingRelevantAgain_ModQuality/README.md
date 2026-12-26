@@ -1,6 +1,6 @@
 # Make Crafting Relevant Again – Mod Quality (part 1)
 
-**Design goal:** reward build investment and resource gathering instead of RNG. Top quality takes the full perk or magazine series and more materials, not luck with loot. Costs and odds are configurable.
+**Design goal:** reward build investment and resource gathering instead of RNG. Top quality takes the full perk or magazine series, more materials and a legendary part, not luck with loot. Costs and odds are configurable.
 
 XML only, works with EAC on. For the gameplay, only the host/server strictly needs it (the game sends these configs to clients). **Every player should install it anyway:** the skill-page buttons are a UI change, which each player's game loads locally.
 
@@ -9,6 +9,7 @@ XML only, works with EAC on. For the gameplay, only the host/server strictly nee
 - Max craftable quality = 1 + your level in the mod's governing perk (perk 0 = Q1 … perk 5 = Q6).
 - If a mod has several governing perks, the highest one counts. They don't add up.
 - Higher quality costs more: cost = Q1 cost + a × (quality − 1). `a` per ingredient is in the table.
+- **Q6 also costs 1 legendary part** (v1.3.0), the same rule vanilla uses for Q6 guns, armor and tools: the part shows up only when you pick Q6. Applies to every workbench/backpack recipe here, including the Advanced Bellows. The forge-crafted anvil, grill and pot are excluded (the forge only takes smelted materials). To turn it off, set the ODS column to 0 and regenerate, or delete the marked "Legendary parts" section at the end of `Config/recipes.xml`.
 - Mods without quality levels are untouched.
 - **Workstation tools** (v1.2.0): the cooking grill, cooking pot, bellows and anvil follow **magazines**, not perks (like vanilla guns). Q1 at the level where the recipe unlocks, Q6 at the skill's max, evenly spaced:
 
