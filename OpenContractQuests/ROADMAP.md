@@ -1,0 +1,113 @@
+# Open Contract Quests: roadmap
+
+The decisions and code findings are in `DESIGN.md`; this file is the order of work.
+
+Each milestone ends with:
+- a build,
+- an install on the Linux PC,
+- **your in-game test**,
+- a commit.
+
+The next one starts only after you OK the previous one.
+
+Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`, stock and prices in `Config/traders.xml` and `Config/items.xml`.
+
+---
+
+## M0: Skeleton (small)
+- **What I build:**
+  - the mod folder `OpenContractQuests/OpenContractQuests/` with `ModInfo.xml`, `Source/` (Harmony, same setup as Crafted Bonuses and BDB), and the settings file and its loader,
+  - `releases/` added to `.gitignore`'s allow-list.
+- **Debug console command `ocq`:** shows the POI you're standing in (name, tier, wild or claimed, sleeper volume states). Every later milestone uses it for testing.
+- **You test:** the mod loads, the log shows `[OCQ] Open Contract Quests vX active`, and `ocq` prints your current POI.
+
+## M1: Claimed POIs stay clear (core, medium)
+- **What I build:**
+  - **Claimed-POI list:** on the server, saved as a file in the world's save folder, loaded on world start and saved with the world.
+  - **Marking a POI claimed:** a vanilla clear-type mission's phase-4 action (`QuestActionUnlockPOI`) runs, then the server is told.
+  - **Making a POI wild:**
+    - a mission on a claimed POI fails or is abandoned (`Quest.CloseQuest`),
+    - or a vanilla Fetch on it completes.
+  - **Respawn suppression:** cleared sleeper volumes inside claimed POIs never respawn (`SleeperVolume` patches). Toggle: `KeepClaimedPOIsClear`.
+  - **A small network message** so clients can report claimed and wild changes to the server.
+- **You test:** set Loot Respawn Days to 1 to make respawns fast, then:
+  1. Finish a vanilla Clear mission. `ocq` says Claimed.
+  2. Wait more than a day and walk back in: no sleepers.
+  3. Clear a POI without a mission: it respawns as in vanilla.
+  4. Fail or abandon a mission on a claimed POI: it goes wild.
+  5. Complete a vanilla Fetch on a claimed POI: it goes wild.
+  6. Save, quit and reload: claimed POIs are still claimed.
+  7. Toggle off: vanilla behavior.
+- **Risk:** low. The patch points are clear in the code.
+
+## M2: Claim contracts (largest, done in 3 parts, each tested)
+**M2a: items and trader stock**
+- **What I build:**
+  - 4 Claim items: stack size 1, not sellable, a vanilla icon tinted per type.
+  - Trader stock: one stock group per type picked 3–4 times (12–16 per restock).
+  - The selling trader stamped on each contract at restock; the tooltip shows "Issued by: <trader>".
+- **You test:** contracts show up as separate entries, about 15 per restock with a mix of types, each stamped, can't be sold.
+
+**M2b: wheel and eligibility**
+- **What I build:**
+  - **Hold-R wheel** with "Start Claim" and "Check Eligibility".
+  - **The server check, using vanilla's:**
+    - the POI carries the mission's tags,
+    - tier 1–5,
+    - wild,
+    - quest lock,
+    - players inside,
+    - bedroll or land claim too close.
+  - **Messages:** each failed check gives its own reason, with the denied buzz.
+  - Check Eligibility shows the POI, its tier, the mission tier and wild or claimed.
+- **You test:** each refusal reason at a real POI: wrong type (Restore Power on a POI without it), bedroll, land claim, tier 0 (a trader). Then a valid POI.
+
+**M2c: the mission itself**
+- **What I build:**
+  - Start Claim builds the vanilla quest for that tier with the POI preset and the stamped trader as quest giver.
+  - Vanilla's offer window: Accept uses up the contract, Decline keeps it.
+  - XML: add `tier1_fetch_clear`, `tier1_restore_power` and `tier5_restore_power`.
+- **You test, one of each type:**
+  - Rally point, POI reset, objectives.
+  - Turn in at the selling trader only, with rewards and trader points at the right tier. Try a Tier 5 POI early to check there's no cap.
+  - Restore Power: claim by day, rally only works at night.
+  - Infested gives +1 tier.
+  - The POI becomes Claimed (ties into M1).
+- **Risk:** medium. Building a quest outside the trader's own code may show quirks, such as the map marker, quest text or POI name, that only show up in game.
+
+## M3: Reclaim contracts (small, reuses M2)
+- **What I build:**
+  - 4 Reclaim items with a high price.
+  - One stock group picked 1–2 times.
+  - Eligible only on claimed POIs; a Claim is refused on claimed POIs with "needs a Reclaim contract".
+- **You test:**
+  - Reclaim a POI with a different mission type than the first time.
+  - Finish it: the POI is still claimed.
+  - Fail one: the POI goes wild, and a Claim then works.
+
+## M4: Toggles and chunk protection
+- **Vanilla missions toggle** (`VanillaPOIMissions`): when off, POI missions are filtered out of the trader's list; Buried Supplies stays. Low risk.
+- **Chunk Reset protection** (`ProtectClaimedFromChunkReset`): claimed POIs are added to vanilla's protected-chunk list.
+  - **Risk:** highest. The code is an internal helper, so I'll verify the patch target first.
+- **You test:**
+  - The toggle on and off at a trader.
+  - Chunk Reset on a test world with a short timer: claimed POIs survive, wild ones reset.
+
+## M5: Co-op and release
+- **Test with your brother:**
+  - buying, checking and claiming as a client,
+  - party sharing of a contract quest (a known open question),
+  - turn-in,
+  - claimed state on the server,
+  - stamps reaching clients' trader stock.
+- **Release:**
+  - README, release zip, handoff and DESIGN status updated.
+  - Install on the Windows PC (every player needs it).
+  - Check **AEC** (the boss-quest pack on the Windows PC) for conflicts first.
+
+---
+
+## Order and why
+- **M1 comes before contracts:** it's the foundation, it's testable with plain vanilla missions, and it's valuable on its own.
+- **M2 is split in three** so a problem in items, stock, eligibility or the quest build is easy to pin down.
+- **M4's chunk protection is last** because it's the most fragile part and matters only on servers with Chunk Reset turned on.
