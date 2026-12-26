@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<Name value="SkillUnlockPager" />
+	<DisplayName value="Skill Unlock Pager" />
+	<Description value="Crafting skill pages (the magazine skills) show only 5 unlock rows, and vanilla hides the page buttons for mouse and keyboard. Mods that add rows (e.g. Auto Farm And Water, Make Crafting Relevant Again) push the later vanilla tiers out of reach. This shows the page buttons under the list, 5 rows per page. XML only (UI), EAC safe; every player installs it." />
+	<Author value="Guillermo" />
+	<Version value="1.0.0" />
+	<Website value="" />
+</xml>

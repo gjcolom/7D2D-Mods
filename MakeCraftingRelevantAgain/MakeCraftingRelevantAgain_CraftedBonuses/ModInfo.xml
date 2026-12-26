@@ -2,8 +2,8 @@
 <xml>
 	<Name value="MakeCraftingRelevantAgain_CraftedBonuses" />
 	<DisplayName value="Make Crafting Relevant Again - Crafted Bonuses" />
-	<Description value="Light Crafting Overhaul, part 2 (Harmony DLL, needs EAC off; install on every player and the server). Crafted weapons and tools roll bonus attributes like looted ones (crafter's game stage), and the governing perk adds guaranteed extra bonus attributes rolled toward the top of the game's own range: perk 1 = 1, 2 = 1 (+25% a 2nd), 3 = 1 (+50% a 2nd), 4 = 2 (+25% a 3rd), 5 = 2 (+50% a 3rd)." />
+	<Description value="Light Crafting Overhaul, part 2 (Harmony DLL, needs EAC off; install on every player and the server). Crafted weapons and tools roll bonus attributes like looted ones (crafter's game stage), and the governing perk adds guaranteed extra bonus attributes rolled toward the top of the game's own range: perk 1 = 1, 2 = 1 (+25% a 2nd), 3 = 1 (+50% a 2nd), 4 = 2 (+25% a 3rd), 5 = 2 (+50% a 3rd). Also fixes the crafting-skill page buttons (from Mod Quality / Skill Unlock Pager) running into blank pages." />
 	<Author value="Guillermo" />
-	<Version value="1.1.0" />
+	<Version value="1.2.0" />
 	<Website value="" />
 </xml>

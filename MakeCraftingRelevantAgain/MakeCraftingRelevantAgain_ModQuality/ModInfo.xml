@@ -2,8 +2,8 @@
 <xml>
 	<Name value="MakeCraftingRelevantAgain_ModQuality" />
 	<DisplayName value="Make Crafting Relevant Again - Mod Quality" />
-	<Description value="Light Crafting Overhaul, part 1 (XML only, EAC safe). Crafted weapon/tool/armor/vehicle mods are no longer stuck at quality 1: the quality you can craft follows your level in the mod's governing perk (perk 0 = Q1 ... perk 5 = Q6; with several perks the highest one counts). Higher quality costs more: cost = Q1 cost + a x (quality - 1). Also covers the workstation tools: anvil and bellows (Advanced Engineering), cooking grill and pot (Master Chef: 1/2/3 = Q2/Q4/Q6)." />
+	<Description value="Light Crafting Overhaul, part 1 (XML only, EAC safe). Crafted weapon/tool/armor/vehicle mods are no longer stuck at quality 1: the quality you can craft follows your level in the mod's governing perk (perk 0 = Q1 ... perk 5 = Q6; with several perks the highest one counts). Higher quality costs more: cost = Q1 cost + a x (quality - 1). Workstation tools follow magazines instead: anvil and bellows the Workstations (Forged Ahead) magazines, cooking grill and pot the Food magazines (now locked until Food level 1). Q1 at the unlock level, Q6 at the skill max; skill pages show their quality rows and get page buttons. Every player should install it (the page buttons are UI)." />
 	<Author value="Guillermo" />
-	<Version value="1.1.1" />
+	<Version value="1.2.0" />
 	<Website value="" />
 </xml>

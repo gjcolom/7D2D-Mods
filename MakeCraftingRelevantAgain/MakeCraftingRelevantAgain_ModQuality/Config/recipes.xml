@@ -10,6 +10,9 @@
 	<csv xpath="/recipes/recipe[@name='toolCookingGrill']/@tags" op="remove">perkAdvancedEngineering</csv>
 	<csv xpath="/recipes/recipe[@name='toolCookingPot']/@tags" op="remove">perkAdvancedEngineering</csv>
 	<csv xpath="/recipes/recipe[@name='toolAnvil']/@tags" op="remove">perkAdvancedEngineering</csv>
+	<!-- Vanilla never locked these; they now unlock with their magazine skill (level 1 = Q1). -->
+	<csv xpath="/recipes/recipe[@name='toolCookingGrill']/@tags" op="add">learnable</csv>
+	<csv xpath="/recipes/recipe[@name='toolCookingPot']/@tags" op="add">learnable</csv>
 	<set xpath="/recipes/recipe[@name='toolCookingGrill']/ingredient[@name='unit_iron']/@count">31</set>
 	<set xpath="/recipes/recipe[@name='toolCookingGrill']/ingredient[@name='resourceScrapIron']/@count">31</set>
 	<set xpath="/recipes/recipe[@name='toolCookingPot']/ingredient[@name='unit_iron']/@count">31</set>

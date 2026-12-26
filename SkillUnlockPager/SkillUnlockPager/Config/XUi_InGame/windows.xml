@@ -1,0 +1,11 @@
+<configs>
+	<!-- Skill Unlock Pager: the crafting skill window has a working pager, but its box is bound to {showPaging},
+	     which the game hard-codes to false, so mouse/keyboard players can't reach rows 6+.
+	     Show it just under the unlock table (the table already extends past the window's nominal height,
+	     and nothing clips), and page by 5 rows instead of 4 (vanilla's 4 repeats the last row on the next page).
+	     Known quirk: the last page number comes from the skill's max level, not the row count, so the
+	     pager can step into blank pages past the last row. -->
+	<setattribute xpath="/windows/window[@name='windowSkillCraftingInfo']" name="hidden_entries_with_paging">0</setattribute>
+	<setattribute xpath="/windows/window[@name='windowSkillCraftingInfo']/rect[@name='content']/rect[@name='pagerBox']" name="visible">true</setattribute>
+	<setattribute xpath="/windows/window[@name='windowSkillCraftingInfo']/rect[@name='content']/rect[@name='pagerBox']" name="pos">0,-733</setattribute>
+</configs>

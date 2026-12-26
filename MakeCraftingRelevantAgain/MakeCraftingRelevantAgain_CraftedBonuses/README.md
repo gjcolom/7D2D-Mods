@@ -26,6 +26,9 @@ Scrapping and repairing are not affected.
 
 **Multiplayer:** each machine reads its own file. Backpack crafting uses the crafter's file; closed workstations use the server's. Give everyone the same file.
 
+## Skill page count fix (v1.2.0)
+ModQuality (and the standalone SkillUnlockPager) show the crafting-skill page buttons. Vanilla sets the number of pages from the skill's max level, so the buttons ran into blank pages (Food: 20). This mod recounts from the skill's real rows (Food: 1, Workstations with Auto Farm: 4). Without this mod the page buttons still work; you just get the blank pages.
+
 ## Log
 Each crafted stat item writes one line to the game log, for example:
 `[MCRA] craft: gunPistolT1Pistol Q4 crafter=Name gs=37 perkGunslinger=3 bonuses=2 +EntityDamage &MagazineSize -> ...`
@@ -35,6 +38,7 @@ Each crafted stat item writes one line to the game log, for example:
 ## Hooks
 - `XUiC_RecipeStack.outputStack`: right after the new `ItemValue` is created (not reached for repairs).
 - `TileEntityWorkstation.HandleRecipeQueue`: right after the quality `ItemValue` is created.
+- `XUiC_SkillCraftingInfoWindow.SkillChanged` (postfix): page count from the skill's rows.
 
 If a game update changes either method, the log shows `[MCRA] ... injection point not found`. Crafting still works, just without bonuses.
 

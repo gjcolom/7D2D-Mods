@@ -5,7 +5,7 @@ namespace MCRA
 {
     public sealed class ModApi : IModApi
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
 
         public void InitMod(Mod modInstance)
         {
@@ -13,7 +13,7 @@ namespace MCRA
             {
                 Settings.Load(modInstance?.Path);
                 new Harmony("com.mcra.craftedbonuses").PatchAll();
-                Log.Out($"[MCRA] Crafted Bonuses v{Version} active: crafted weapons/tools roll bonus attributes (world rule + governing-perk bonuses)");
+                Log.Out($"[MCRA] Crafted Bonuses v{Version} active: crafted weapons/tools roll bonus attributes (world rule + governing-perk bonuses); skill-page pager counts real rows");
             }
             catch (Exception ex)
             {
