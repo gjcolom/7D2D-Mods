@@ -7,6 +7,31 @@ Two sibling mods. Each works on its own.
 | **Part 1: mod quality** | Crafted item-mod quality follows perk level; cost scales with quality | XML only | Safe | **Everyone, since v1.2.0.** The server sends recipes, progression and item configs to joining players, but the skill-page buttons are UI, which each player loads locally. |
 | **Part 2: crafted bonuses** | Crafted weapons and tools roll bonus attributes, better with perks | C# DLL (Harmony) | Must be off | **Everyone** (see below) |
 
+## Balance goals (user's rules, 2026-12-26)
+
+Check any balance change against these.
+
+1. **Quality 6 is end game and should be expensive.** A player who focuses can still slowly build one super weapon by mid-game, and that is fine. A full Q6 loadout by mid-game is not the intent.
+2. **Mastery beats random loot, on purpose.** It isn't free: rank 5 of a weapon perk needs the attribute at 10 (9 plus a +1 helmet mod), plus the perk points, magazines, materials and a legendary part.
+3. **Specializing early should pay off, in co-op and solo.**
+   - Co-op: rolls use the crafter's perk and stay on the item, so each player can master one weapon type and craft it for the group. Pooling magazines and legendary parts makes sense. The specialist keeps an edge, because the perk's own combat bonuses don't transfer with the weapon.
+   - Solo: specialize in one thing early and let loot cover the rest.
+4. **Loot stays relevant:** it supplies the legendary parts, covers what you didn't specialize in, and keeps the best single rolls and the rare jackpot.
+
+**Crafted vs loot** (Q6, 5 attributes, default settings). Averages come from the simulation in "Settings" below. The other loot figures are estimates that treat every attribute as equally valuable and boosted loot rolls as evenly spread over +10–50%.
+
+| | Loot | Crafted, perk 1 | Crafted, perk 3 | Crafted, perk 5 |
+|---|---|---|---|---|
+| Average total boost (stars × star value) | ~45% | ~41% | ~61% | ~105% |
+| Lowest possible total | 0% (~17% of drops) | – | – | ~68% (two stars at +34%) |
+| Best single roll | +50% | +42% | +42% | +42% |
+
+- The crafted figures already include the natural rolls (at 1/3 of loot's chance) that the perk bonuses are added to. Don't add them again.
+- At perk 5, even the unluckiest craft beats about 3 in 4 loot drops, and an average one about 19 in 20.
+- If mastery ever feels too strong: lower perk 5's `extra_chance` first (it keeps the guaranteed two bonuses). If Q6 comes too early: raise the ODS "Legendary parts at Q6" column.
+
+## Part 1: mod quality
+
 Part 1 details: **`MOD_PERK_TABLE_Modified.ods` is the source of truth** (the user's edits, 2026-12-24; one row per ingredient; build from it). `MOD_PERK_TABLE.xlsx` and `MOD_PERK_TABLE.md` are my original drafts.
 
 The user's rule for perks: *a mod fitting on an item does not make that item's perk a governing perk.* Changes from the draft: Robotics Inventor dropped from the magazine extender and weighted head; Rad Remover uses **Physician**; Brawler, Miner 69'r and Salvage Operations dropped from the blade mods (Miner 69'r stays on Diamond Tip); Pummel Pete added to Burning Shaft. No `a` values changed.
@@ -60,7 +85,7 @@ Both mods are built and installed in the game's `Mods` folder. **User-tested in 
 2. **Perk bonus on top, as independent rolls** (user decision, 2026-12-24): the governing perk adds guaranteed bonus rolls, each on a different random attribute, whether or not the world rule boosted it. If both boost the same attribute, the two are **added**, capped at the best end of the game's range for that quality and game stage. A natural roll is never replaced.
 3. **Perks are always better:** each perk level adds more guaranteed bonuses than the level below, and perk rolls are centred above the world rule's average.
 4. **Game limits:** every roll stays inside the game's own range for that quality and game stage.
-   - Since v1.1.0, crafted rolls (natural and perk) only use the bottom `CraftedCeiling` of that range (default 0.8). The top stays loot-only: crafting is the reliable floor, loot keeps the ceiling (the "Diablo" balance, user decision 2026-12-24).
+   - Since v1.1.0, crafted rolls (natural and perk) only use the bottom `CraftedCeiling` of that range (default 0.8). The top stays loot-only: loot keeps the best single rolls (the "Diablo" balance, user decision 2026-12-24). This holds per attribute only; over the whole item, mastery beats average loot (see "Balance goals").
 5. **Governing perk:** the `perkX` tag already on the recipe (e.g. `perkBoomstick`); this also covers modded weapons such as the Izayo pack. Recipes without one need a fixed choice: pickaxe, shovel and stone axe use Miner 69'r. The nailgun uses the claw hammer's perk (the user's call), which is Miner 69'r in the claw hammer's recipe.
 
 ### Settings (v1.1.0)
