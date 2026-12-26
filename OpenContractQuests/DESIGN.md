@@ -42,7 +42,7 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 
 ### Eligibility (a real check, vanilla's where possible)
 - The POI must carry **all** of the mission's quest tags (vanilla `Prefab.GetQuestTag` = `Test_AllSet`). So Fetch/Clear and Restore Power only work on POIs that support them. Infested works on almost every POI.
-- **Tier-0 POIs** (traders and a few others) are refused: they have no mission tier.
+- **Tier-0 POIs** (traders and a few others) are refused: they have no mission tier. Some tier-0 POIs still carry quest tags (seen in M0's test: Fats Foods `fastfood_04` is tier 0 with `clear, fetch`), but vanilla never sends missions to them either, because its search matches the tier exactly.
 - **Wild or claimed:** Claim needs wild, Reclaim needs claimed.
 - **Vanilla lockouts**, each reported with its reason:
   - a quest lock (another active mission),

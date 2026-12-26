@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<Name value="OpenContractQuests" />
+	<DisplayName value="Open Contract Quests" />
+	<Description value="Work in progress (M0 skeleton). Traders will sell mission contracts; you pick the POI, its tier sets the rewards, and POIs you clear through a mission stay clear until reclaimed. For now it only adds the 'ocq' console command. Harmony DLL, EAC off; every player installs it." />
+	<Author value="Guillermo" />
+	<Version value="0.1.0" />
+	<Website value="" />
+</xml>

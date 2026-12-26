@@ -20,6 +20,11 @@ Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`,
   - `releases/` added to `.gitignore`'s allow-list.
 - **Debug console command `ocq`:** shows the POI you're standing in (name, tier, wild or claimed, sleeper volume states). Every later milestone uses it for testing.
 - **You test:** the mod loads, the log shows `[OCQ] Open Contract Quests vX active`, and `ocq` prints your current POI.
+- **Status:** v0.1.0 built and installed on the Linux PC 2026-12-26. **User-tested 2026-12-26: works.**
+  - Loads cleanly.
+  - The log showed a fully cleared POI (5/5), outside a POI, and a fresh motel cleared step by step (1 → 2 → 4 → 5 of 5).
+  - `ocq` output is also written to the game log (`[OCQ] ocq:`), so test results can be read from the log.
+  - No release zip for work-in-progress versions.
 
 ## M1: Claimed POIs stay clear (core, medium)
 - **What I build:**

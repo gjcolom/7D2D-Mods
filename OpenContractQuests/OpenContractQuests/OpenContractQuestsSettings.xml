@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Open Contract Quests: settings.
+  Read once when the game starts. Edit, save, restart the game.
+  The log line "[OCQ] Settings loaded: ..." confirms what was read.
+
+  In multiplayer the SERVER's copy of this file is the one that counts.
+  More toggles arrive with later milestones (see ROADMAP.md in the project folder).
+-->
+<OpenContractQuests>
+
+	<!-- Extra log lines for testing. -->
+	<Log value="false"/>
+
+</OpenContractQuests>
