@@ -12,6 +12,7 @@ namespace MCRA
     /// 1. World rule: the loot rolls (ItemClass.AddGSStats logic) at the crafter's game stage, with each
     ///    row's chance scaled by WorldChanceScale.
     /// 2. Perk bonus: the governing perk adds guaranteed independent rolls on random attributes.
+    /// Bonuses do not depend on the crafted item's quality: every craft uses the item's top-quality rows.
     /// All crafted boosted rolls use only the CraftedCeiling fraction of the game's range, so the very
     /// best rolls stay loot-only.
     /// </summary>
@@ -25,7 +26,7 @@ namespace MCRA
             public int baseVal;
             public int added;
             public bool hasRow;
-            public ItemClass.GSStat row; // the boosted range allowed for this quality and game stage
+            public ItemClass.GSStat row; // the boosted range allowed for this game stage
         }
 
         public static void Apply(ItemValue iv, Recipe recipe, EntityAlive crafter, string source)
@@ -53,9 +54,9 @@ namespace MCRA
                         var r = new Roll { type = kv.Key };
                         ItemClass.GSStat b = ic.FindGSStat(kv.Value, 0, 0, rand); // small base roll, vanilla
                         if (b.quality >= 0) r.baseVal = (short)rand.RandomRange(b.min, b.max + 1);
-                        ItemClass.GSStat a = WorldRow(kv.Value, quality, stage, rand);
+                        ItemClass.GSStat a = WorldRow(kv.Value, stage, rand);
                         if (a.quality > 0) r.added = FromFraction(a, r.type, rand.RandomFloat);
-                        r.hasRow = PerkRow(kv.Value, quality, stage, out r.row);
+                        r.hasRow = PerkRow(kv.Value, stage, out r.row);
                         rolls.Add(r);
                     }
 
@@ -112,32 +113,54 @@ namespace MCRA
             }
         }
 
+        /// <summary>The highest quality this attribute has boosted rows for (6 in vanilla); 0 if none.</summary>
+        static int TopQuality(List<ItemClass.GSStat> list)
+        {
+            int top = 0;
+            foreach (var row in list) top = Math.Max(top, row.quality);
+            return top;
+        }
+
         /// <summary>
-        /// Same search as vanilla ItemClass.FindGSStat (boosted rows for this quality at the highest game stage
-        /// the crafter qualifies for), but each row's chance from items.xml is multiplied by WorldChanceScale.
+        /// Same search as vanilla ItemClass.FindGSStat (boosted rows at the highest game stage the crafter
+        /// qualifies for), with two differences: it always reads the top-quality rows, whatever quality was
+        /// crafted, and each row's chance from items.xml is multiplied by WorldChanceScale.
+        /// A stage below every row (or unknown) uses the lowest-stage rows.
         /// Returns quality = -1 when nothing hits.
         /// </summary>
-        static ItemClass.GSStat WorldRow(List<ItemClass.GSStat> list, int quality, int stage, GameRandom rand)
+        static ItemClass.GSStat WorldRow(List<ItemClass.GSStat> list, int stage, GameRandom rand)
         {
-            int count = list.Count;
-            if (stage < 0)
+            int quality = TopQuality(list);
+            if (quality > 0)
             {
-                for (int i = 0; i < count; i++)
-                    if (list[i].quality == quality) { stage = list[i].gameStage; break; }
+                int best = int.MinValue, lowest = int.MaxValue;
+                foreach (var row in list)
+                {
+                    if (row.quality != quality) continue;
+                    if (row.gameStage <= stage) best = Math.Max(best, row.gameStage);
+                    lowest = Math.Min(lowest, row.gameStage);
+                }
+                int use = best != int.MinValue ? best : lowest;
+                for (int i = list.Count - 1; i >= 0; i--)
+                    if (list[i].quality == quality && list[i].gameStage == use && list[i].chance * Settings.WorldChanceScale > rand.RandomFloat)
+                        return list[i];
             }
-            int locked = -1;
-            for (int i = count - 1; i >= 0; i--)
-            {
-                if (list[i].quality != quality) continue;
-                int gs = list[i].gameStage;
-                if (gs > stage) continue;
-                if (locked < 0) locked = gs;
-                else if (gs < locked) break;
-                if (list[i].chance * Settings.WorldChanceScale > rand.RandomFloat) return list[i];
-            }
-            ItemClass.GSStat none = count > 0 ? list[0] : default;
+            ItemClass.GSStat none = list.Count > 0 ? list[0] : default;
             none.quality = -1;
             return none;
+        }
+
+        /// <summary>
+        /// The recipe's tags. The game doesn't save or send them with a workstation queue (Recipe.Write), so a
+        /// queue that came from another player or from a save has none; then they come from the loaded recipes.
+        /// </summary>
+        static FastTags<TagGroup.Global> RecipeTags(Recipe recipe)
+        {
+            FastTags<TagGroup.Global> tags = recipe.tags;
+            if (tags.IsEmpty)
+                foreach (Recipe r in CraftingManager.GetNonScrapableRecipes(recipe.GetName()))
+                    tags |= r.tags;
+            return tags;
         }
 
         /// <summary>Highest level among the governing perks, capped at the highest level in the settings.</summary>
@@ -159,8 +182,9 @@ namespace MCRA
                     perkTags = list;
                 }
                 names = new List<string>();
+                FastTags<TagGroup.Global> tags = RecipeTags(recipe);
                 foreach (var kv in perkTags)
-                    if (recipe.tags.Test_AnySet(kv.Value)) names.Add(kv.Key);
+                    if (tags.Test_AnySet(kv.Value)) names.Add(kv.Key);
             }
             if (names.Count == 0) return 0;
 
@@ -177,12 +201,13 @@ namespace MCRA
         }
 
         /// <summary>
-        /// The boosted-roll row the game would use for this quality and stage, ignoring the chance.
+        /// The top-quality boosted-roll row for this stage, ignoring the chance and the crafted quality.
         /// If the stage is below every row (or unknown) the lowest-stage row is used, which is what traders do.
         /// </summary>
-        static bool PerkRow(List<ItemClass.GSStat> list, int quality, int stage, out ItemClass.GSStat row)
+        static bool PerkRow(List<ItemClass.GSStat> list, int stage, out ItemClass.GSStat row)
         {
             row = default;
+            int quality = TopQuality(list);
             if (quality <= 0) return false;
             int best = int.MinValue, lowest = int.MaxValue, bestIdx = -1, lowIdx = -1;
             for (int i = list.Count - 1; i >= 0; i--)

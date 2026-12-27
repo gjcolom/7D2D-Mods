@@ -18,7 +18,7 @@ Check any balance change against these.
    - Solo: specialize in one thing early and let loot cover the rest.
 4. **Loot stays relevant:** it supplies the legendary parts, covers what you didn't specialize in, and keeps the best single rolls and the rare jackpot.
 
-**Crafted vs loot** (Q6, 5 attributes, default settings). Averages come from the simulation in "Settings" below. The other loot figures are estimates that treat every attribute as equally valuable and boosted loot rolls as evenly spread over +10–50%.
+**Crafted vs loot** (5 attributes, default settings; **only valid at game stage 16–19**, see the v1.3.0 note in part 2). Averages come from the simulation in "Settings" below. The other loot figures are estimates that treat every attribute as equally valuable and boosted loot rolls as evenly spread over +10–50%.
 
 | | Loot | Crafted, perk 1 | Crafted, perk 3 | Crafted, perk 5 |
 |---|---|---|---|---|
@@ -76,17 +76,27 @@ Both mods are built and installed in the game's `Mods` folder. **User-tested in 
 - Each weapon and tool lists its attributes in `items.xml` `<stats>`, usually 5 (3 on simple guns).
 - Loot and traders call `ItemClass.AddGSStats`, which applies two rolls to each attribute:
   - **Small roll:** always, +0–10%.
-  - **Bonus roll:** a 30% chance per attribute, independently. The range depends on item quality and game stage, e.g. Q6 damage +10–50%. These are the highlighted "bonus attributes".
+  - **Bonus roll:** a 30% chance per attribute, independently. The range depends on item quality and game stage, e.g. damage +10–50% at Q1–Q5, and +50–70% on most weapons at Q6 from game stage 20. These are the highlighted "bonus attributes".
 - Crafting (`XUiC_RecipeStack.outputStack`, `TileEntityWorkstation.HandleRecipeQueue`) never calls it, so crafted items get no rolls at all.
 
 ### Agreed rules
 
 1. **World rule:** every crafted weapon or tool gets the loot rolls, using the crafter's game stage. The bonus-roll chance is **1/3 of the item's own `items.xml` chance** (vanilla 30% → 10% per attribute), so spam-crafting at perk 0 isn't a cheap way to farm stars (user decision 2026-12-24, after an in-game test where 4 of 8 perk-0 bows got stars). The small +0–10% base roll is unchanged.
-2. **Perk bonus on top, as independent rolls** (user decision, 2026-12-24): the governing perk adds guaranteed bonus rolls, each on a different random attribute, whether or not the world rule boosted it. If both boost the same attribute, the two are **added**, capped at the best end of the game's range for that quality and game stage. A natural roll is never replaced.
+2. **Perk bonus on top, as independent rolls** (user decision, 2026-12-24): the governing perk adds guaranteed bonus rolls, each on a different random attribute, whether or not the world rule boosted it. If both boost the same attribute, the two are **added**, capped at the best end of the game's range for that game stage. A natural roll is never replaced.
 3. **Perks are always better:** each perk level adds more guaranteed bonuses than the level below, and perk rolls are centred above the world rule's average.
-4. **Game limits:** every roll stays inside the game's own range for that quality and game stage.
+4. **Game limits:** every roll stays inside the game's own Q6 range for that game stage, whatever quality is crafted (v1.3.0).
    - Since v1.1.0, crafted rolls (natural and perk) only use the bottom `CraftedCeiling` of that range (default 0.8). The top stays loot-only: loot keeps the best single rolls (the "Diablo" balance, user decision 2026-12-24). This holds per attribute only; over the whole item, mastery beats average loot (see "Balance goals").
 5. **Governing perk:** the `perkX` tag already on the recipe (e.g. `perkBoomstick`); this also covers modded weapons such as the Izayo pack. Recipes without one need a fixed choice: pickaxe, shovel and stone axe use Miner 69'r. The nailgun uses the claw hammer's perk (the user's call), which is Miner 69'r in the claw hammer's recipe.
+
+6. **Quality doesn't matter** (v1.3.0, user's rule, 2026-12-27): "The attribute bonuses are a reward for leveling up your perks and have nothing to do with weapon quality." Every craft uses the item's Q6 ranges. Cheap Q1 crafts with great bonuses are intended; Q6 keeps its better base stats. Game stage still picks the range.
+
+### v1.3.0 (2026-12-27)
+
+- **Quality:** up to v1.2.0 the range came from the crafted quality. From game stage 20 the Q6 rows are much richer on most weapons (damage 50–70% vs 10–50%, magazine 50–100% vs 10–50%), so Q1–Q5 crafts got smaller bonuses. A few vanilla Q6 rows are lower than Q1's (e.g. stamina on some melee items); those now apply to every quality too.
+- **Below the lowest Q6 stage (16):** the lowest-stage Q6 row is used, for natural and perk rolls alike.
+- **Lost perk:** `Recipe.Write` leaves out the tags, so a queue received from a client or loaded from a save had no governing perk when a closed workstation finished it. Seen in the log as `workstation: IZYgunT3ARCabineM4Carbine Q1 ... no perk=0 bonuses=0`, though the recipe has `perkMachineGunner`. `CraftRoller.RecipeTags` now takes them from the loaded recipes. Perk overrides were never affected (they go by name).
+- **Outdated numbers:** the simulations in this file assumed +10–50% rows. From game stage 20 both crafted and Q6 loot values are higher (crafted damage tops out at +66%, plus the small roll). Not re-simulated.
+- Status: installed on the Windows PC 2026-12-27. **Quality fix user-tested** (Q1 stone axe rolled BlockDamage +74.5%; the old Q1 maximum was about 52%). **Lost perk fix not tested in game yet:** let a closed workstation finish a gun after a save and reload, or one queued by another player; the `[MCRA] workstation:` log line should name the perk. No release zip until then.
 
 ### Settings (v1.1.0)
 

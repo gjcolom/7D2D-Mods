@@ -9,6 +9,8 @@ Crafted weapons and tools (anything with `<stats>` in items.xml) get bonus attri
    - If a perk roll lands on an attribute the world rule already boosted, the two are added.
 3. **Crafted ceiling:** crafted rolls use only part of the game's range, so the very best rolls stay loot-only.
 
+**Bonuses do not depend on the crafted quality (v1.3.0).** Every craft rolls from the item's Q6 ranges, so a Q1 and a Q6 made by the same crafter get equally good bonuses. The perk level sets how many and how high; the crafter's game stage still picks the range (below stage 20 most are +10–50%, from 20 most are +50–70%).
+
 Scrapping and repairing are not affected.
 
 ## Settings: `CraftedBonusesSettings.xml`
@@ -17,7 +19,7 @@ Scrapping and repairing are not affected.
 | Setting | Default | Meaning |
 |---|---|---|
 | `WorldChanceScale` | 0.3333 | Natural chance = this × the item's chance (vanilla 30% → 10%) |
-| `CraftedCeiling` | 0.8 | Crafted rolls stop at this fraction of the game's range (Q6 damage +10..+42% instead of +50%) |
+| `CraftedCeiling` | 0.8 | Crafted rolls stop at this fraction of the game's range (damage +50..+66% instead of +70% from game stage 20) |
 | `Spread` | 0.15 | Randomness of perk rolls around their center |
 | `StackOnNaturalBoost` | true | true: perk + natural on the same attribute are added. false: perk rolls only go to unboosted attributes |
 | `Log` | true | One log line per crafted weapon or tool |
@@ -28,6 +30,9 @@ Scrapping and repairing are not affected.
 
 ## Skill page count fix (v1.2.0)
 ModQuality (and the standalone SkillUnlockPager) show the crafting-skill page buttons. Vanilla sets the number of pages from the skill's max level, so the buttons ran into blank pages (Food: 20). This mod recounts from the skill's real rows (Food: 1, Workstations with Auto Farm: 4). Without this mod the page buttons still work; you just get the blank pages.
+
+## Lost perk fix (v1.3.0)
+The game doesn't save or send a recipe's tags with a workstation queue. A closed workstation finishing a queue that came from another player or from a save therefore found no governing perk (`no perk=0` in the log) and gave no perk bonuses. The tags are now looked up from the loaded recipes.
 
 ## Log
 Each crafted stat item writes one line to the game log, for example:
