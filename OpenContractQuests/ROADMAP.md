@@ -61,9 +61,11 @@ Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`,
 **M2a: items and trader stock**
 - **What I build:**
   - 4 Claim items: stack size 1, not sellable, a vanilla icon tinted per type.
-  - Trader stock: one stock group per type picked 3–4 times (12–16 per restock).
+  - Trader stock: about 15 contracts per restock, a little random. Plain XML stock groups can't do the next two points, so the contracts are added in code at restock:
+    - Infested and Restore Power only if a player online at restock has trader tier 2 with that trader.
+    - The counts come from the settings XML.
   - The selling trader stamped on each contract at restock; the tooltip shows "Issued by: <trader>".
-- **You test:** contracts show up as separate entries, about 15 per restock with a mix of types, each stamped, can't be sold.
+- **You test:** contracts show up as separate entries, about 15 per restock with a mix of types, each stamped, can't be sold. With only tier-1 players online: no Infested or Restore Power.
 
 **M2b: wheel and eligibility**
 - **What I build:**
@@ -90,17 +92,19 @@ Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`,
   - Restore Power: claim by day, rally only works at night.
   - Infested gives +1 tier.
   - The POI becomes Claimed (ties into M1).
+  - Failing a clear-type mission (contract or vanilla) after the rally point makes the POI **Failed**; it turns wild again after the respawn time (setting).
+  - Party: the POI fails only when the last member still on the mission fails (vanilla's quest lock list). Only members who finish get a reward. This is an open verification, done when two players can test.
 - **Risk:** medium. Building a quest outside the trader's own code may show quirks, such as the map marker, quest text or POI name, that only show up in game.
 
 ## M3: Reclaim contracts (small, reuses M2)
 - **What I build:**
   - 4 Reclaim items with a high price.
-  - One stock group picked 1–2 times.
-  - Eligible only on claimed POIs; a Claim is refused on claimed POIs with "needs a Reclaim contract".
+  - Reclaim share of the restock grows with trader tier, 50/50 at tier 6 (numbers in the settings XML). The tier is the highest with that trader among players online at restock.
+  - Eligible on Claimed and Failed POIs, and on Contested ones once no mission is active there. A Claim is refused on them with "needs a Reclaim contract".
 - **You test:**
   - Reclaim a POI with a different mission type than the first time.
   - Finish it: the POI is still claimed.
-  - Fail one: the POI goes wild, and a Claim then works.
+  - Fail one: the POI goes Failed, a Claim is refused, and after the respawn time it is wild again.
 
 ## M4: Toggles and chunk protection
 - **Vanilla missions toggle** (`VanillaPOIMissions`): when off, POI missions are filtered out of the trader's list; Buried Supplies stays. Low risk.

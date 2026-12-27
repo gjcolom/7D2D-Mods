@@ -17,11 +17,12 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
   - Not Buried Supplies: it isn't POI-based. It stays as a normal vanilla mission.
 - **Claim and Reclaim are separate items,** 4 + 4 = 8 items.
   - **Claim** works only on a *wild* POI.
-  - **Reclaim** works only on a *claimed* POI.
+  - **Reclaim** works only on a *claimed* POI, a *Failed* one, or a *Contested* one with no active mission (2026-12-27, see `OPEN_QUESTIONS.md`).
   - Purpose: a player can't repeatedly run cheap Claims on the same cleared POI. Reclaims are special and rarer.
 - **Bought from traders, as items.**
-  - About 15 Claim contracts per restock, spread over the 4 types: "a little bit random but fairly consistent".
-  - 1–2 Reclaim contracts per restock, at a high price.
+  - About 15 contracts per restock, spread over the 4 types: "a little bit random but fairly consistent".
+  - Reclaims cost more. **Their share grows with trader tier, reaching 50/50 at tier 6** (2026-12-27). The tier used is the highest tier with that trader among players online at restock.
+  - **Infested and Restore Power are stocked only if a player online at restock has trader tier 2** with that trader, as in vanilla (2026-12-27). No check on buying or using one.
   - All numbers are to be tuned.
 - **Not stackable (stack size 1).** Each contract appears in the trader's stock as its own entry. Players should buy only what they need, and it discourages co-op players hoarding contracts.
 - **Can't be sold back** (`SellableToTrader="false"`), so they can't be bought and resold for profit.
@@ -85,8 +86,7 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
     - A failed or abandoned mission makes a Contested POI wild.
   - So dropping a mission you never started leaves a claimed POI claimed (nothing was reset), and abandoning after the POI is cleared keeps it claimed. Respawn suppression covers both Claimed and Contested.
   - **A completed vanilla Fetch on a claimed POI also makes it wild** (user, 2026-12-26). Its rally point resets the POI and brings the sleepers back, but Fetch doesn't require clearing them.
-  - A failed Claim on a wild POI simply stays wild.
-  - Abuse check: failing a Reclaim on purpose costs a Reclaim plus a later Claim, so there is nothing to gain.
+  - **Superseded for contracts (2026-12-27):** a failed Claim or Reclaim, after its rally point reset the POI, makes it **Failed**: sleepers respawn as in vanilla, only a Reclaim works, and it turns wild again after the respawn time (setting). Vanilla clear-type missions (Clear, Fetch/Clear, Infested, Restore Power) follow the **same** rule (user: "so we are not stuck tracking completely different things"). Vanilla Fetch keeps the rule above (completing or failing it after its reset makes the POI wild). In a party, the POI fails only when the last member still on the mission fails. Details in `OPEN_QUESTIONS.md`.
 - **Chunk Reset protection:** on servers with Chunk Reset Time turned on, claimed POIs are protected from chunk resets, the same way vanilla protects bedrolls and land claims. Separate XML toggle.
 
 ### Vanilla missions
@@ -146,7 +146,7 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 4. **Vanilla-missions toggle and Chunk Reset protection.**
 
 ## Still to check or test
-- **See `OPEN_QUESTIONS.md`** for the issues to settle before and during M2 (failed Claims, legendary parts, party failures).
+- **See `OPEN_QUESTIONS.md`**: review issues, all decided 2026-12-27 (Failed state, tier-2 gate, party failures, Reclaim share).
 - Party sharing of a quest that started from a contract. Vanilla shares quests accepted at a trader; ours are offered from an item.
 - Stamp metadata reaching clients in multiplayer trader stock.
 - Which `trader_info` IDs belong to the 5 vanilla traders. Modded traders get no contracts unless added.

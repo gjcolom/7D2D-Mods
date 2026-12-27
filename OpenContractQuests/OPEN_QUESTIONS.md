@@ -6,12 +6,13 @@ Review notes, 2026-12-26, written after M1 and before M2. Vanilla behavior was c
 
 | # | Issue | Needed by | Status |
 |---|---|---|---|
-| 1 | Failed Claims can be repeated for loot | M2c | Solution proposed by the user, details below |
-| 2 | Early legendary parts from Infested contracts | M2c | User to decide |
-| 3 | A party member's failure counts as the mission's failure | M2c | Small fix |
-| 4 | An abandoned Contested POI fits neither contract | M3 | Small fix |
-| 5 | Party sharing is tested last | M2c | Suggest moving it up |
-| 6 | Work could run dry late in the game | M3–M4 | Watch in testing |
+| 1 | Failed Claims can be repeated for loot | M2c | **Decided:** Failed state, back to wild after the respawn time |
+| 2 | Early legendary parts from Infested contracts | M2c | **Decided:** keep the part; gate Infested and Restore Power at trader tier 2 |
+| 3 | A party member's failure counts as the mission's failure | M2c | **Decided:** the last one standing decides |
+| 4 | An abandoned Contested POI fits neither contract | M3 | **Agreed:** Reclaim works once no mission is active |
+| 5 | Party sharing is tested last | M2c | **Agreed:** open verification, done when two players are available |
+| 6 | Work could run dry late in the game | M3–M4 | **Decided:** Reclaim share grows with trader tier, 50/50 at tier 6 |
+| 7 | Map markers, and a "ping nearby sites" wheel option | after M5 | **Agreed:** if we can figure it out |
 
 ## 1. Failed Claims can be repeated for loot
 
@@ -69,3 +70,15 @@ As an area is cleared, Claims lose their targets and the 1–2 Reclaims per rest
 ## Nice to have
 
 **Map markers for claimed POIs.** The original proposal lists them as a later idea. "The world remembers" is stronger when a cleared town is visible on the map.
+
+## Decisions (user, 2026-12-27)
+
+Checked in the decompiled V 3.5.0 (b16) code the same day.
+
+1. **Failed state, back to wild after a while.** A failed Claim or Reclaim (after the rally point reset the POI) makes the POI **Failed**: sleepers respawn as in vanilla, Claim is refused, Reclaim is allowed. After the respawn time it turns wild again. Default: the world's loot respawn days (about a week), overridable in the settings XML. **Vanilla clear-type missions follow the same rule** (user: one set of rules, "so we are not stuck tracking completely different things"); vanilla Fetch keeps today's rule.
+2. **Keep the legendary part.** "If a player can complete a tier 6 infested at low level they deserve a legendary part." Instead, **Infested and Restore Power contracts need trader tier 2** with the selling trader, as in vanilla: the first vanilla missions of both kinds are Tier 2 (`tier2_clear_infested`, `tier2_restore_power`). Trader tier is per player per trader (`QuestJournal.GetCurrentFactionTier(factionID)`), but stock is shared, so the gate applies **at restock**: the trader stocks Infested and Restore Power only if a player online at that moment has tier 2 with that trader. No check when a contract is bought or used; a lower-tier party member can use one ("gating difficult missions is not a major concern"). The required tier goes in the settings XML.
+3. **The last one standing decides.** If a party goes in and one member fails (death, leaving the area) but another finishes, the POI is still claimed. Rewards are already per player, so only those who finished get one. The POI fails only when the last member still on the mission fails. Vanilla already tracks this: `QuestLockInstance.LockedByEntities` lists everyone on the POI, and each copy removes itself through `HandleUnlockPOI` when it closes.
+4. **Stuck Contested POIs:** as proposed, Reclaim works on a Contested POI once vanilla's quest lock is gone.
+5. **Party sharing:** an open verification, done when two players can test together. Not a blocker.
+6. **Reclaim share grows with trader tier.** The higher the trader tier, the larger the Reclaim share of the 15 contracts, reaching 50/50 Claim/Reclaim at tier 6. The tier used is the **highest tier with that trader among players online at restock**, the same rule as the gate in #2. The numbers per tier go in the settings XML.
+7. **Map markers, plus a wheel option that pings the nearest eligible sites** (user idea). Later, if we can figure it out.
