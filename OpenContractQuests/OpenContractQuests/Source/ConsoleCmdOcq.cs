@@ -17,7 +17,9 @@ namespace OCQ
             "ocq        - the POI you are standing in: name, tier, quest tags, claim state, sleeper volumes\n" +
             "ocq list   - all claimed and contested POIs\n" +
             "ocq claim  - (testing) mark the POI you stand in as claimed\n" +
-            "ocq wild   - (testing) make the POI you stand in wild";
+            "ocq wild   - (testing) make the POI you stand in wild\n" +
+            "ocq stock  - contracts in the nearest trader's stock, with their stamps\n" +
+            "ocq restock - (testing) make the nearest trader restock the next time it is opened";
 
         public override void Execute(List<string> _params, CommandSenderInfo _senderInfo)
         {
@@ -37,6 +39,8 @@ namespace OCQ
                 ? world.GetEntity(_senderInfo.RemoteClientInfo.entityId) as EntityPlayer
                 : world.GetPrimaryPlayer();
             if (player == null) { Out("Run this as a player in game."); return; }
+
+            if (sub == "stock" || sub == "restock") { TraderCmd(sub, player, world); return; }
 
             PrefabInstance poi = GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabAtPosition(player.position);
             if (poi == null || poi.prefab == null) { Out("You are not inside a POI."); return; }
@@ -64,6 +68,39 @@ namespace OCQ
             Out($"Sleeper volumes loaded: {vols.Count}, cleared {cleared}");
             for (int i = 0; i < vols.Count; i++)
                 Out($"  #{i} {Respawn(vols[i], world, kept)} | {vols[i].GetDescription()}");
+        }
+
+        static void TraderCmd(string sub, EntityPlayer player, World world)
+        {
+            EntityTrader trader = null;
+            float best = 30f * 30f;
+            foreach (Entity e in world.Entities.list)
+            {
+                if (!(e is EntityTrader t) || t.TraderData == null) continue;
+                float d = (t.position - player.position).sqrMagnitude;
+                if (d < best) { best = d; trader = t; }
+            }
+            if (trader == null) { Out("No trader within 30 m."); return; }
+
+            TraderData data = trader.TraderData;
+            Out($"Trader: {trader.LocalizedEntityName} (entity {trader.entityId}) at {Contracts.MapCoords(trader.position)}, " +
+                $"quest faction {trader.NPCInfo?.QuestFaction}, your trader tier {player.QuestJournal.GetCurrentFactionTier(trader.NPCInfo?.QuestFaction ?? 0)}");
+            if (sub == "restock")
+            {
+                data.lastInventoryUpdate = 0;
+                Out("Restock set: close the trader window if open, then talk to the trader and open the shop.");
+                return;
+            }
+            int n = 0;
+            for (int i = 0; i < data.PrimaryInventory.Count; i++)
+            {
+                ItemValue iv = data.PrimaryInventory[i].Item.itemValue;
+                if (!Contracts.IsContract(iv)) continue;
+                n++;
+                iv.TryGetMetadata(Contracts.MetaTraderId, out int id);
+                Out($"  {Localization.Get(iv.ItemClass.GetItemName())} x{data.PrimaryInventory[i].Item.count}, stamped trader entity {id}: {Contracts.IssuedByText(iv)}");
+            }
+            Out($"Contracts in stock: {n}");
         }
 
         static string Respawn(SleeperVolume v, World world, bool kept)

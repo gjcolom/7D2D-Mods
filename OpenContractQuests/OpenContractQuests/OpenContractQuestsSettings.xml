@@ -15,6 +15,27 @@
 	     false: vanilla respawning everywhere (claimed POIs are still tracked). -->
 	<KeepClaimedPOIsClear value="true"/>
 
+	<!-- CLAIM CONTRACTS AT TRADERS
+	     Added to every quest trader's stock each time it restocks (every 3 days in vanilla).
+	     Each contract is its own entry. The trader tier used is the highest tier with that trader
+	     among players online at restock (all vanilla traders share one tier).
+	       fromTraderTier: the first trader tier that stocks this type
+	                       (vanilla offers its first Infested and Restore Power missions at tier 2)
+	       count:          how many at that tier
+	       perTier:        how many more for each tier above it (trader tiers go up to 6)
+	     Defaults: 4 of each at tier 1 (Clear, Fetch/Clear), 5 of each at tier 2 (all four), up to 9 at tier 6.
+	     The log line "[OCQ] Restock: ..." shows what each restock added. -->
+	<ClaimContractStock>
+		<Clear        fromTraderTier="1" count="4" perTier="1"/>
+		<FetchClear   fromTraderTier="1" count="4" perTier="1"/>
+		<Infested     fromTraderTier="2" count="5" perTier="1"/>
+		<RestorePower fromTraderTier="2" count="5" perTier="1"/>
+	</ClaimContractStock>
+
+	<!-- Base price of a Claim contract (the item's EconomicValue). The trader's markup and the
+	     Better Barter perk apply on top, as for any item. -->
+	<ClaimContractPrice value="500"/>
+
 	<!-- Extra log lines for testing. -->
 	<Log value="false"/>
 

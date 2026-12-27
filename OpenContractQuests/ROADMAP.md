@@ -14,6 +14,9 @@ Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`,
 
 ---
 
+## Player-facing text (every milestone)
+Each milestone's player-facing text is drafted for the user's approval before it ships, and M5 does a final consistency pass. Rules (user, 2026-12-27): **"just enough info to get the player going."** Players need to know whether they can start a job somewhere, not the rules behind it (quest failures, eligibility details). Say "location", not "POI". Names follow "Claim Contract: Clear".
+
 ## M0: Skeleton (small)
 - **What I build:**
   - the mod folder `OpenContractQuests/OpenContractQuests/` with `ModInfo.xml`, `Source/` (Harmony, same setup as Crafted Bonuses and BDB), and the settings file and its loader,
@@ -59,11 +62,12 @@ Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`,
 
 ## M2: Claim contracts (largest, done in 3 parts, each tested)
 **M2a: items and trader stock**
+- **Status:** user-tested 2026-12-27 (v0.3.0): stock 4+4 at tier 1 with the tier-2 gate, every contract its own entry and stamped, "Issued by" text, not resellable, 1500 Dukes at Rekt (base 500).
 - **What I build:**
   - 4 Claim items: stack size 1, not sellable, a vanilla icon tinted per type.
-  - Trader stock: about 15 contracts per restock, a little random. Plain XML stock groups can't do the next two points, so the contracts are added in code at restock:
-    - Infested and Restore Power only if a player online at restock has trader tier 2 with that trader.
-    - The counts come from the settings XML.
+  - Trader stock, added in code at restock (plain XML stock groups can't depend on who is online):
+    - 4 of each Claim type at trader tier 1, +1 per tier. Infested and Restore Power from tier 2 (5 each there). Fixed counts, no randomness.
+    - The tier is the highest with that trader among players online at restock. Counts are in the settings XML.
   - The selling trader stamped on each contract at restock; the tooltip shows "Issued by: <trader>".
 - **You test:** contracts show up as separate entries, about 15 per restock with a mix of types, each stamped, can't be sold. With only tier-1 players online: no Infested or Restore Power.
 
@@ -99,7 +103,7 @@ Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`,
 ## M3: Reclaim contracts (small, reuses M2)
 - **What I build:**
   - 4 Reclaim items with a high price.
-  - Reclaim share of the restock grows with trader tier, 50/50 at tier 6 (numbers in the settings XML). The tier is the highest with that trader among players online at restock.
+  - Reclaim stock from trader tier 2: 1 of each type, +1 per tier (5 each at tier 6). Numbers in the settings XML; same tier rule as Claims.
   - Eligible on Claimed and Failed POIs, and on Contested ones once no mission is active there. A Claim is refused on them with "needs a Reclaim contract".
 - **You test:**
   - Reclaim a POI with a different mission type than the first time.

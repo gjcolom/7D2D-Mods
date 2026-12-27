@@ -11,7 +11,7 @@ Review notes, 2026-12-26, written after M1 and before M2. Vanilla behavior was c
 | 3 | A party member's failure counts as the mission's failure | M2c | **Decided:** the last one standing decides |
 | 4 | An abandoned Contested POI fits neither contract | M3 | **Agreed:** Reclaim works once no mission is active |
 | 5 | Party sharing is tested last | M2c | **Agreed:** open verification, done when two players are available |
-| 6 | Work could run dry late in the game | M3–M4 | **Decided:** Reclaim share grows with trader tier, 50/50 at tier 6 |
+| 6 | Work could run dry late in the game | M3–M4 | **Decided:** stock grows with trader tier (revised 2026-12-27, see #6 below) |
 | 7 | Map markers, and a "ping nearby sites" wheel option | after M5 | **Agreed:** if we can figure it out |
 
 ## 1. Failed Claims can be repeated for loot
@@ -80,5 +80,16 @@ Checked in the decompiled V 3.5.0 (b16) code the same day.
 3. **The last one standing decides.** If a party goes in and one member fails (death, leaving the area) but another finishes, the POI is still claimed. Rewards are already per player, so only those who finished get one. The POI fails only when the last member still on the mission fails. Vanilla already tracks this: `QuestLockInstance.LockedByEntities` lists everyone on the POI, and each copy removes itself through `HandleUnlockPOI` when it closes.
 4. **Stuck Contested POIs:** as proposed, Reclaim works on a Contested POI once vanilla's quest lock is gone.
 5. **Party sharing:** an open verification, done when two players can test together. Not a blocker.
-6. **Reclaim share grows with trader tier.** The higher the trader tier, the larger the Reclaim share of the 15 contracts, reaching 50/50 Claim/Reclaim at tier 6. The tier used is the **highest tier with that trader among players online at restock**, the same rule as the gate in #2. The numbers per tier go in the settings XML.
+6. **Stock grows with trader tier** (revised the same day, replacing "50/50 at tier 6" and "about 15 per restock"). Fixed counts per type, no randomness:
+
+   | Trader tier | Claims, each type | Reclaims, each type | Total per trader |
+   |---|---|---|---|
+   | 1 | 4 (Clear, Fetch/Clear only) | none | 8 |
+   | 2 | 5 | 1 | 24 |
+   | 3 | 6 | 2 | 32 |
+   | 4 | 7 | 3 | 40 |
+   | 5 | 8 | 4 | 48 |
+   | 6 | 9 | 5 | 56 |
+
+   The user may still revisit the Reclaim curve. The tier used is the **highest tier with that trader among players online at restock**, the same rule as the gate in #2. All numbers are in the settings XML.
 7. **Map markers, plus a wheel option that pings the nearest eligible sites** (user idea). Later, if we can figure it out.

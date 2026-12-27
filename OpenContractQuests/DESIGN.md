@@ -20,8 +20,11 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
   - **Reclaim** works only on a *claimed* POI, a *Failed* one, or a *Contested* one with no active mission (2026-12-27, see `OPEN_QUESTIONS.md`).
   - Purpose: a player can't repeatedly run cheap Claims on the same cleared POI. Reclaims are special and rarer.
 - **Bought from traders, as items.**
-  - About 15 contracts per restock, spread over the 4 types: "a little bit random but fairly consistent".
-  - Reclaims cost more. **Their share grows with trader tier, reaching 50/50 at tier 6** (2026-12-27). The tier used is the highest tier with that trader among players online at restock.
+  - Stock: fixed counts per type that grow with trader tier (user, 2026-12-27; replaces "about 15, a little random"):
+    - **Claims:** 4 of each at tier 1 (Clear, Fetch/Clear), 5 of each at tier 2 when Infested and Restore Power join, +1 per tier, so 9 of each at tier 6.
+    - **Reclaims:** from tier 2, 1 of each, +1 per tier, so 5 of each at tier 6.
+    - Totals per trader: 8, 24, 32, 40, 48, 56 (table in `OPEN_QUESTIONS.md`).
+  - Reclaims cost more. The tier used is the highest tier with that trader among players online at restock.
   - **Infested and Restore Power are stocked only if a player online at restock has trader tier 2** with that trader, as in vanilla (2026-12-27). No check on buying or using one.
   - All numbers are to be tuned.
 - **Not stackable (stack size 1).** Each contract appears in the trader's stock as its own entry. Players should buy only what they need, and it discourages co-op players hoarding contracts.
@@ -42,6 +45,7 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
   - From then on it is a normal vanilla quest: rally point, POI reset, objectives, return to the trader.
 
 ### Eligibility (a real check, vanilla's where possible)
+- **Player-facing text stays minimal (user, 2026-12-27):** the player needs to know whether a job can start here, and if not, a short reason (e.g. "Land Claim or Bedroll is too close"). No explanation of the rules behind it. See the text rules in ROADMAP.md.
 - The POI must carry **all** of the mission's quest tags (vanilla `Prefab.GetQuestTag` = `Test_AllSet`). So Fetch/Clear and Restore Power only work on POIs that support them. Infested works on almost every POI.
 - **Tier-0 POIs** (traders and a few others) are refused: they have no mission tier. Some tier-0 POIs still carry quest tags (seen in M0's test: Fats Foods `fastfood_04` is tier 0 with `clear, fetch`), but vanilla never sends missions to them either, because its search matches the tier exactly.
 - **Wild or claimed:** Claim needs wild, Reclaim needs claimed.
@@ -146,7 +150,7 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 4. **Vanilla-missions toggle and Chunk Reset protection.**
 
 ## Still to check or test
-- **See `OPEN_QUESTIONS.md`**: review issues, all decided 2026-12-27 (Failed state, tier-2 gate, party failures, Reclaim share).
+- **See `OPEN_QUESTIONS.md`**: review issues, all decided 2026-12-27 (Failed state, tier-2 gate, party failures, stock per tier).
 - Party sharing of a quest that started from a contract. Vanilla shares quests accepted at a trader; ours are offered from an item.
 - Stamp metadata reaching clients in multiplayer trader stock.
 - Which `trader_info` IDs belong to the 5 vanilla traders. Modded traders get no contracts unless added.
