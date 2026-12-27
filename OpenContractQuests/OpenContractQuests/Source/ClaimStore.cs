@@ -25,6 +25,18 @@ namespace OCQ
         static string path;
         static bool loaded;
 
+        // Bounding boxes of claimed/contested POIs, for position lookups (loot containers). Rebuilt on change.
+        static readonly List<Box> boxes = new List<Box>();
+        static bool boxesDirty = true;
+
+        struct Box
+        {
+            public Vector3i Min, Size;
+            public string Name;
+            public bool Contains(Vector3i p) =>
+                p.x >= Min.x && p.y >= Min.y && p.z >= Min.z && p.x < Min.x + Size.x && p.y < Min.y + Size.y && p.z < Min.z + Size.z;
+        }
+
         class Entry
         {
             public PoiState State;
@@ -39,6 +51,7 @@ namespace OCQ
         {
             entries.Clear();
             loaded = false;
+            boxesDirty = true;
             if (!SingletonMonoBehaviour<ConnectionManager>.Instance.IsServer) return;
             path = Path.Combine(GameIO.GetSaveGameDir(), FileName);
             loaded = true;
@@ -69,6 +82,8 @@ namespace OCQ
             entries.Clear();
             loaded = false;
             path = null;
+            boxes.Clear();
+            boxesDirty = true;
         }
 
         static void Save()
@@ -129,8 +144,47 @@ namespace OCQ
                 entries[poi.boundingBoxPosition] = new Entry { State = state, Name = poi.prefab?.PrefabName ?? poi.name, Until = until };
             }
             Save();
+            boxesDirty = true;
             string extra = state == PoiState.Failed ? $", wild again in {Settings.FailedDaysEffective} days" : "";
             Log.Out($"[OCQ] {poi.prefab?.PrefabName ?? poi.name} at {poi.boundingBoxPosition}: {old} -> {state} ({reason}{extra})");
+        }
+
+        /// <summary>Testing: a Failed POI's timer runs out now; the next check turns it wild as it would after its days.</summary>
+        public static bool ExpireNow(PrefabInstance poi)
+        {
+            if (poi == null || !entries.TryGetValue(poi.boundingBoxPosition, out Entry e) || e.State != PoiState.Failed) return false;
+            e.Until = WorldTime();
+            Save();
+            return true;
+        }
+
+        /// <summary>
+        /// Is this world position inside a claimed or contested POI? Cheap: a short list of boxes, rebuilt
+        /// (one pass over the world's POIs) only after a state change.
+        /// </summary>
+        public static bool IsInProtected(Vector3i pos, out string name)
+        {
+            name = null;
+            if (!loaded) return false;
+            if (boxesDirty) RebuildBoxes();
+            for (int i = 0; i < boxes.Count; i++)
+                if (boxes[i].Contains(pos)) { name = boxes[i].Name; return true; }
+            return false;
+        }
+
+        static void RebuildBoxes()
+        {
+            DynamicPrefabDecorator deco = GameManager.Instance.GetDynamicPrefabDecorator();
+            if (deco == null) return; // stays dirty; tried again next call
+            boxes.Clear();
+            var wanted = new HashSet<Vector3i>();
+            foreach (var kv in entries)
+                if (kv.Value.State == PoiState.Claimed || kv.Value.State == PoiState.Contested) wanted.Add(kv.Key);
+            if (wanted.Count > 0)
+                foreach (PrefabInstance pi in deco.allPrefabs)
+                    if (wanted.Contains(pi.boundingBoxPosition))
+                        boxes.Add(new Box { Min = pi.boundingBoxPosition, Size = pi.boundingBoxSize, Name = pi.prefab?.PrefabName ?? pi.name });
+            boxesDirty = false;
         }
 
         static ulong WorldTime() => GameManager.Instance.World?.worldTime ?? 0;

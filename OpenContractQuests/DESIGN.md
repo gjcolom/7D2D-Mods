@@ -95,7 +95,8 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
   - So dropping a mission you never started leaves a claimed POI claimed (nothing was reset), and abandoning after the POI is cleared keeps it claimed. Respawn suppression covers both Claimed and Contested.
   - **A completed vanilla Fetch on a claimed POI also makes it wild** (user, 2026-12-26). Its rally point resets the POI and brings the sleepers back, but Fetch doesn't require clearing them.
   - **Superseded for contracts (2026-12-27):** a failed Claim or Reclaim, after its rally point reset the POI, makes it **Failed**: sleepers respawn as in vanilla, only a Reclaim works, and it turns wild again after the respawn time (setting). Vanilla clear-type missions (Clear, Fetch/Clear, Infested, Restore Power) follow the **same** rule (user: "so we are not stuck tracking completely different things"). Vanilla Fetch keeps the rule above (completing or failing it after its reset makes the POI wild). In a party, the POI fails only when the last member still on the mission fails. Details in `OPEN_QUESTIONS.md`.
-- **Chunk Reset protection:** on servers with Chunk Reset Time turned on, claimed POIs are protected from chunk resets, the same way vanilla protects bedrolls and land claims. Separate XML toggle.
+- **On a claimed POI, emptied loot containers never refill** (user, 2026-12-27: "The whole point of the claim is that the location is preserved as is. Also, nobody deserves to re-loot if they don't also re-fight"). XML setting `RespawnLootInClaimed`, default false. Loot comes back only through a mission there, whose rally point resets zombies and loot together.
+- **No Chunk Reset protection (dropped 2026-12-27).** It was built for M4 and then removed, code and all. See "Decision: Chunk Reset protection dropped" below.
 
 ### Vanilla missions
 - Kept by default. An XML toggle removes POI-based vanilla missions from the trader's list; Buried Supplies stays.
@@ -128,16 +129,16 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 - **Stacking:** `ItemStack.CanStackWith` compares only the item type, not metadata. That's another reason for stack size 1: different traders' stamps can never merge.
 - **Stamping the trader:** restock runs on the server and the stock is in `TraderData.PrimaryInventory`. The stamp goes into the item's metadata while it is in stock, and `ItemActionEntryPurchase` copies the `ItemValue` along with it.
   - Check in testing: metadata reaches clients through `NetPackageTraderData`.
-- **Chunk Reset:**
-  - `RegionFileManager` builds the protected chunks from position lists (bedrolls, land claims, active quests, vehicles…) in a local function inside `EvaluateSingleChunkProtectionLevels`.
-  - Adding claimed POIs means patching around that local function. It's the most fragile part, so it's built last.
+- **Loot respawn** (Loot Respawn Days drives two separate timers):
+  - Sleepers: `SleeperVolume.ClearedUpdate` / `UpdatePlayerTouched` (see Respawn above).
+  - Containers: `TEFeatureStorage.UpdateTick` (server) refills an emptied, touched, non-player container (`itemGrid.Reset()`) once its touched time is that many days old; within those days a player inside 16 m restarts the timer. We skip only the refill in claimed/contested POIs and leave the timer alone.
 
 ## Shape
 - Harmony DLL plus XML, so **EAC off, and every player installs it** (custom items, wheel, network messages). Same as Crafted Bonuses.
 - Settings in `OpenContractQuestsSettings.xml` in the mod folder:
   - keep claimed POIs clear,
-  - vanilla POI missions on/off,
-  - Chunk Reset protection,
+  - vanilla POI missions: no setting of ours; vanilla's sandbox option "POI Quests" turns them off (user, 2026-12-27),
+  - respawn loot in claimed POIs,
   - tier mapping.
 - Stock counts and prices go in `Config/traders.xml` and `Config/items.xml`, where modders expect them.
 - **Multiplayer:** the server decides everything.
@@ -151,7 +152,13 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
    - the 4 items, trader stock and stamp, the wheel, the eligibility check and its messages, building the quest, the offer window,
    - the added quest tiers.
 3. **Reclaim contracts:** the 4 items, rare stock, claimed-only.
-4. **Vanilla-missions toggle and Chunk Reset protection.**
+4. **Claimed loot stays looted** (`RespawnLootInClaimed`, default false). No vanilla-missions toggle: vanilla's "POI Quests" sandbox option does it. (Originally Chunk Reset protection; dropped, see below.)
+
+## Decision: Chunk Reset protection dropped (2026-12-27)
+- **What was built:** M4 v0.7.0 first added `ProtectClaimedFromChunkReset`: a postfix on `RegionFileManager.UpdateChunkProtectionLevels` flagged the chunks of claimed POIs so the game's Chunk Reset (`MaxChunkAge`, "reset unprotected chunks on load") skipped them.
+- **Why it was wrong:** it misread the design. The goal is that a claimed location stays as the player left it. In normal play a POI is only fully reset by a mission's rally point or an admin command. What actually undoes a cleared location is **Loot Respawn Days**: it brings back sleepers (already handled since M1) and refills containers (not handled). Chunk Reset Time is a separate, opt-in sandbox option, off by default.
+- **What testing showed:** the game protects neighbouring POIs as one chunk group, so a single claim also protected nearby wild houses, and the player's own vehicle and drone protected the same group, so the effect could not be tested cleanly.
+- **Decision (user):** remove it completely rather than shelve it ("It was never part of the plan and doesn't need to be preserved"). M4 became loot respawn in claimed POIs. If a server ever needs it, the notes above are enough to rebuild it.
 
 ## Still to check or test
 - **See `OPEN_QUESTIONS.md`**: review issues, all decided 2026-12-27 (Failed state, tier-2 gate, party failures, stock per tier).

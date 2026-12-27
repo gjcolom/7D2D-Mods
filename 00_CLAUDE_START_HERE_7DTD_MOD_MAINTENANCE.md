@@ -341,8 +341,9 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
   - **M2b (v0.4.0) user-tested 2026-12-27:** hold-R wheel (Start Claim / Check Eligibility; opened by patching `Inventory.IsHoldingDynamicMelee`, used only by the wheel check), server eligibility check with vanilla's rules, NetPackages for client/server.
   - **M2c (v0.5.0) committed 2026-12-27:** Start Claim opens vanilla's quest offer with the location preset and the issuing trader as quest giver; Failed state; message priority (DESIGN.md); one unfinished job per trader. Remaining M2c checks are listed in ROADMAP.md. Dev settings have `<Log value="true"/>`: every testable outcome must reach the log (user rule); set false at M5.
   - **M3 (v0.6.0) committed 2026-12-27:** Reclaim contracts (claimed, failed or stale-contested locations), "Start Reclaim" wheel label, note icon `challengeQuestMaster`. Tested in game.
-  - Next is M4 (vanilla-missions toggle, chunk-reset protection). Player-facing text is drafted for the user's approval (rules in ROADMAP.md).
-- **Healthy log:** `[OCQ] Open Contract Quests v0.6.0 active`, a `[OCQ] Restock: ...` line when a trader restocks, and `[OCQ] Loaded N claimed POIs from …/OpenContractQuests.xml` (or "No claimed-POI file yet").
+  - **M4 (v0.7.0) committed 2026-12-27:** emptied loot containers in claimed locations never refill (`RespawnLootInClaimed`, default false); test commands `ocq failed/contested/expire`. Chunk Reset protection was built and then dropped completely (misread design; reasoning in DESIGN.md). No vanilla-missions toggle: the "POI Quests" sandbox option does it. Tested in game. Note: `setgamepref LootRespawnDays` has no effect (sandbox option); test with `settime` skips longer than the world's loot respawn days.
+  - Next is M5 (co-op test, release). Player-facing text is drafted for the user's approval (rules in ROADMAP.md).
+- **Healthy log:** `[OCQ] Open Contract Quests v0.7.0 active`, a `[OCQ] Restock: ...` line when a trader restocks, and `[OCQ] Loaded N claimed POIs from …/OpenContractQuests.xml` (or "No claimed-POI file yet").
 - **Don't start the next milestone without the user's go-ahead.**
 
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)

@@ -15,6 +15,15 @@
 	     false: vanilla respawning everywhere (claimed POIs are still tracked). -->
 	<KeepClaimedPOIsClear value="true"/>
 
+	<!-- LOOT IN CLAIMED LOCATIONS
+	     A claim keeps the location as you left it. Loot only comes back if you fight for it again:
+	     a mission there (a Reclaim, or any vanilla mission) resets the whole location, zombies and loot together.
+	     false: emptied containers in claimed locations never refill on the Loot Respawn Days timer.
+	     true:  they refill on the vanilla timer, like everywhere else.
+	     Only claimed locations (and ones with a mission in progress) are affected.
+	     To change it, edit the value, save, and restart the game. -->
+	<RespawnLootInClaimed value="false"/>
+
 	<!-- CLAIM CONTRACTS AT TRADERS
 	     Added to every quest trader's stock each time it restocks (every 3 days in vanilla).
 	     Each contract is its own entry. The trader tier used is the highest tier with that trader

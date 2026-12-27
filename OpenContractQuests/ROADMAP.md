@@ -115,13 +115,20 @@ Each milestone's player-facing text is drafted for the user's approval before it
   - Finish it: the POI is still claimed.
   - Fail one: the POI goes Failed, a Claim is refused, and after the respawn time it is wild again.
 
-## M4: Toggles and chunk protection
-- **Vanilla missions toggle** (`VanillaPOIMissions`): when off, POI missions are filtered out of the trader's list; Buried Supplies stays. Low risk.
-- **Chunk Reset protection** (`ProtectClaimedFromChunkReset`): claimed POIs are added to vanilla's protected-chunk list.
-  - **Risk:** highest. The code is an internal helper, so I'll verify the patch target first.
+## M4: Claimed loot stays looted
+- **Test commands (added 2026-12-27, uncommitted):** `ocq failed`, `ocq contested` (with nobody on it = stuck in progress), `ocq expire` (a failed location's timer runs out now; the next check turns it wild). For the "not seen" M3 cases and later tests.
+- **Decided (user, 2026-12-27):**
+  - **No vanilla-missions toggle.** Vanilla's sandbox option "POI Quests" (`POIQuestsEnabled`, game options, Tasks) already removes POI jobs from trader lists and keeps Buried Supplies ("No = only buried quests"); it filters in `QuestEntry.CheckRequirement`, which contract quests never go through, so contracts keep working with it off. The README will point to it.
+  - **Loot in claimed locations never refills** (`RespawnLootInClaimed`, default false, clearly commented in the settings XML). "The whole point of the claim is that the location is preserved as is. Also, nobody deserves to re-loot if they don't also re-fight."
+  - **Chunk Reset protection dropped.** It was first built as M4, then removed after the user's test showed it guarded the wrong event. Full reasoning in DESIGN.md, "Decision: Chunk Reset protection dropped".
+- **Status:** rebuilt 2026-12-27 as v0.7.0 and installed. **Passed (user, 2026-12-27):** after a 10-day skip (`settime 32 12 0`) the wild location's loot respawned and the claimed one's didn't; the log held 4 containers in `house_construction_03` and `house_old_mansard_03` ("Kept loot container …"). Claimed locations also stayed cleared of sleepers. A first run had failed to show anything: `setgamepref LootRespawnDays` does nothing (sandbox option) and too few days were skipped.
+- **How it works:** a prefix on `TEFeatureStorage.UpdateTick` (server) checks vanilla's refill condition (touched, empty, not player-placed, touched time older than Loot Respawn Days). Only when a refill is due and the container is inside a claimed or contested POI does it skip the tick, so the refill doesn't happen. The container's timer is untouched, so vanilla takes over as soon as the POI stops being claimed or the setting is on. The claimed-POI boxes are a short list rebuilt only when a state changes. Log: `[OCQ] Kept loot container at … in … empty (claimed POI …)`, once per container per session. `ocq` shows `Emptied loot containers: N, M past the respawn time (…)`.
 - **You test:**
-  - The toggle on and off at a trader.
-  - Chunk Reset on a test world with a short timer: claimed POIs survive, wild ones reset.
+  1. Note the world's Loot Respawn Days (`gso` lists sandbox options; default 7). `setgamepref LootRespawnDays` does **not** work: it is a sandbox option, and `GamePrefs.GetInt` returns the sandbox value, so the console change is ignored.
+  2. Empty a few containers in a claimed location and in a wild one. `ocq` in each shows the emptied count.
+  3. Away from both (over 16 m), skip more than that many days (`settime <day> <hour> <minute>`, e.g. 8+ days for the default 7), then go back. `ocq` shows them past the respawn time.
+  4. The wild containers are full again; the claimed ones are still empty, and the log has the "Kept loot container" lines.
+  5. `ocq wild` in the claimed one: its containers refill on the next tick.
 
 ## M5: Co-op and release
 - Set `<Log>` back to false in the shipped settings (on for development since 2026-12-27, user: always have log verbosity for tests).
@@ -141,4 +148,4 @@ Each milestone's player-facing text is drafted for the user's approval before it
 ## Order and why
 - **M1 comes before contracts:** it's the foundation, it's testable with plain vanilla missions, and it's valuable on its own.
 - **M2 is split in three** so a problem in items, stock, eligibility or the quest build is easy to pin down.
-- **M4's chunk protection is last** because it's the most fragile part and matters only on servers with Chunk Reset turned on.
+- **M4 was first Chunk Reset protection;** dropped after testing as a misreading of the design (see DESIGN.md). It became loot respawn in claimed POIs.

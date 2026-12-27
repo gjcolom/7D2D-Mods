@@ -7,7 +7,6 @@ namespace OCQ
     /// <summary>
     /// Settings, read once at startup from OpenContractQuestsSettings.xml in the mod folder.
     /// The defaults below are only a fallback for a missing or broken file; the XML is the source of truth.
-    /// Later milestones add their toggles here (VanillaPOIMissions, ProtectClaimedFromChunkReset).
     /// </summary>
     public static class Settings
     {
@@ -15,6 +14,7 @@ namespace OCQ
 
         public static bool KeepClaimedPOIsClear = true;
         public static bool Log = false;
+        public static bool RespawnLootInClaimed = false;
 
         public struct StockEntry
         {
@@ -53,6 +53,7 @@ namespace OCQ
         {
             KeepClaimedPOIsClear = true;
             Log = false;
+            RespawnLootInClaimed = false;
             Stock = new[]
             {
                 new StockEntry(1, 4, 1), // Clear: 4 at tier 1, +1 per tier
@@ -85,12 +86,13 @@ namespace OCQ
                 XElement root = XDocument.Load(path).Root;
                 KeepClaimedPOIsClear = B(root, "KeepClaimedPOIsClear", KeepClaimedPOIsClear);
                 Log = B(root, "Log", Log);
+                RespawnLootInClaimed = B(root, "RespawnLootInClaimed", RespawnLootInClaimed);
                 ClaimContractPrice = I(root, "ClaimContractPrice", ClaimContractPrice, 1);
                 ReclaimContractPrice = I(root, "ReclaimContractPrice", ReclaimContractPrice, 1);
                 FailedDays = I(root, "FailedLocationDays", FailedDays, 0);
                 ReadStock(root.Element("ClaimContractStock"), Stock);
                 ReadStock(root.Element("ReclaimContractStock"), ReclaimStock);
-                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, log {Log}, claim contract price {ClaimContractPrice}, reclaim contract price {ReclaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, " +
+                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, respawn loot in claimed POIs {RespawnLootInClaimed}, log {Log}, claim contract price {ClaimContractPrice}, reclaim contract price {ReclaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, " +
                     $"claim stock {S(Stock)}; reclaim stock {S(ReclaimStock)}");
             }
             catch (Exception ex)

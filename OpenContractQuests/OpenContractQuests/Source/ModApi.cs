@@ -5,7 +5,7 @@ namespace OCQ
 {
     public sealed class ModApi : IModApi
     {
-        public const string Version = "0.6.0";
+        public const string Version = "0.7.0";
 
         public void InitMod(Mod modInstance)
         {
@@ -14,8 +14,8 @@ namespace OCQ
                 Settings.Load(modInstance?.Path);
                 new Harmony("com.ocq.opencontractquests").PatchAll();
                 ModEvents.GameStartDone.RegisterHandler((ref ModEvents.SGameStartDoneData _) => { Contracts.ApplyPrices(); ClaimStore.Load(); });
-                ModEvents.WorldShuttingDown.RegisterHandler((ref ModEvents.SWorldShuttingDownData _) => ClaimStore.Unload());
-                Log.Out($"[OCQ] Open Contract Quests v{Version} active (M3: Reclaim contracts)");
+                ModEvents.WorldShuttingDown.RegisterHandler((ref ModEvents.SWorldShuttingDownData _) => { ClaimStore.Unload(); Patch_TEFeatureStorage_UpdateTick.ClearLogged(); });
+                Log.Out($"[OCQ] Open Contract Quests v{Version} active (M4: claimed loot stays looted)");
             }
             catch (Exception ex)
             {

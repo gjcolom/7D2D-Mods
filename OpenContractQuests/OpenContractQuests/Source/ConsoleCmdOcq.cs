@@ -18,6 +18,9 @@ namespace OCQ
             "ocq list   - all claimed and contested POIs\n" +
             "ocq claim  - (testing) mark the POI you stand in as claimed\n" +
             "ocq wild   - (testing) make the POI you stand in wild\n" +
+            "ocq failed - (testing) mark the POI you stand in as failed (normal timer)\n" +
+            "ocq contested - (testing) mark the POI you stand in as contested (with nobody on it: stuck in progress)\n" +
+            "ocq expire - (testing) a failed POI's timer runs out now; the next check turns it wild\n" +
             "ocq stock  - contracts in the nearest trader's stock, with their stamps\n" +
             "ocq restock - (testing) make the nearest trader restock the next time it is opened";
 
@@ -49,6 +52,11 @@ namespace OCQ
             {
                 case "claim": ClaimStore.Set(poi, PoiState.Claimed, "console 'ocq claim'"); break;
                 case "wild": ClaimStore.Set(poi, PoiState.Wild, "console 'ocq wild'"); break;
+                case "failed": ClaimStore.Set(poi, PoiState.Failed, "console 'ocq failed'"); break;
+                case "contested": ClaimStore.Set(poi, PoiState.Contested, "console 'ocq contested'"); break;
+                case "expire":
+                    Out(ClaimStore.ExpireNow(poi) ? "Failure time set to now." : "This POI is not failed.");
+                    break;
                 case "": break;
                 default: Out(getHelp()); return;
             }
@@ -61,6 +69,8 @@ namespace OCQ
             Out($"Position: {poi.boundingBoxPosition}, size {poi.boundingBoxSize}");
             Out($"Claim state: {state}{(ClaimStore.IsProtected(poi) && !Settings.KeepClaimedPOIsClear ? " (KeepClaimedPOIsClear is off: vanilla respawns)" : "")}");
 
+            LootReadout(poi, world, ClaimStore.IsProtected(poi));
+
             List<SleeperVolume> vols = poi.sleeperVolumes;
             int cleared = 0;
             for (int i = 0; i < vols.Count; i++)
@@ -68,6 +78,35 @@ namespace OCQ
             Out($"Sleeper volumes loaded: {vols.Count}, cleared {cleared}");
             for (int i = 0; i < vols.Count; i++)
                 Out($"  #{i} {Respawn(vols[i], world, kept)} | {vols[i].GetDescription()}");
+        }
+
+        /// <summary>Emptied loot containers in the POI's loaded chunks, and how many are past Loot Respawn Days.</summary>
+        static void LootReadout(PrefabInstance poi, World world, bool claimed)
+        {
+            Vector3i min = poi.boundingBoxPosition, size = poi.boundingBoxSize;
+            int emptied = 0, due = 0;
+            for (int cx = World.toChunkXZ(min.x); cx <= World.toChunkXZ(min.x + size.x - 1); cx++)
+                for (int cz = World.toChunkXZ(min.z); cz <= World.toChunkXZ(min.z + size.z - 1); cz++)
+                {
+                    if (!(world.GetChunkSync(cx, cz) is Chunk c)) continue;
+                    var list = c.GetTileEntities().list;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        if (!(list[i] is TileEntityComposite tec)) continue;
+                        TEFeatureStorage st = tec.GetFeature<TEFeatureStorage>();
+                        if (st == null || tec.PlayerPlaced || st.itemGrid == null || !st.itemGrid.Touched || st.itemGrid.PlayerOwned || !st.IsEmpty()) continue;
+                        Vector3i p = tec.ToWorldPos();
+                        if (p.x < min.x || p.y < min.y || p.z < min.z || p.x >= min.x + size.x || p.y >= min.y + size.y || p.z >= min.z + size.z) continue;
+                        emptied++;
+                        if (Patch_TEFeatureStorage_UpdateTick.RefillDue(st, world)) due++;
+                    }
+                }
+            int days = GamePrefs.GetInt(EnumGamePrefs.LootRespawnDays);
+            string rule = days <= 0 ? "Loot Respawn Days is off: nothing refills"
+                : claimed && !Settings.RespawnLootInClaimed ? $"claimed: never refill (vanilla would after {days} days)"
+                : claimed ? $"claimed, but RespawnLootInClaimed is on: refill after {days} days"
+                : $"refill after {days} days, as in vanilla";
+            Out($"Emptied loot containers: {emptied}, {due} past the respawn time ({rule})");
         }
 
         static void TraderCmd(string sub, EntityPlayer player, World world)
