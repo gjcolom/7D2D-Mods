@@ -18,7 +18,7 @@
 
 	<!-- How far up the game's bonus range crafted rolls may go (natural and perk rolls alike).
 	     1 = crafted items can match the best possible loot. 0.8 = they stop at 80% of the range,
-	     e.g. Q6 damage +10..+50% becomes +10..+42% when crafted. The top of the range stays loot-only. -->
+	     e.g. damage +50..+70% (game stage 20 and up) becomes +50..+66% when crafted. The top of the range stays loot-only. -->
 	<CraftedCeiling value="0.8"/>
 
 	<!-- Randomness of perk rolls: they land within center +/- spread (most often near the center). -->
