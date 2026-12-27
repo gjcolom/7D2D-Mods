@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Open Contract Quests: markers for "Show Locations" on a contract.
+     Modelled on vanilla's "quest" marker. The colour is white here; each marker is tinted in code
+     to match its contract, and named per contract, e.g. "Restore Power Claim: ...". -->
+<configs>
+	<append xpath="/nav_object_classes">
+		<nav_object_class name="ocq_location">
+			<map_settings>
+				<property name="sprite_name" value="ui_game_symbol_quest"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="255,255,255,255"/>
+				<property name="has_pulse" value="false"/>
+			</map_settings>
+
+			<compass_settings>
+				<property name="sprite_name" value="ui_game_symbol_quest"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_scale_distance" value="1024"/>
+				<property name="color" value="255,255,255,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="icon_clamped" value="true"/>
+			</compass_settings>
+
+			<onscreen_settings>
+				<property name="sprite_name" value="ui_game_symbol_quest"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="255,255,255,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="text_type" value="Distance"/>
+				<property name="show_offscreen" value="true"/>
+			</onscreen_settings>
+		</nav_object_class>
+	</append>
+</configs>

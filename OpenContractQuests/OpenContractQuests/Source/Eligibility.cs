@@ -46,6 +46,18 @@ namespace OCQ
 
             PrefabInstance poi = GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabAtPosition(player.position);
             if (poi == null || poi.prefab == null) { info.Result = EligibilityResult.NotAtLocation; return info; }
+            return CheckPoi(player, poi, kind, type);
+        }
+
+        /// <summary>
+        /// The same check for a given POI, wherever the player is (Show Locations). "Another player inside"
+        /// is a snapshot; Start checks again on the spot.
+        /// </summary>
+        public static EligibilityInfo CheckPoi(EntityPlayer player, PrefabInstance poi, ContractKind kind, ContractType type)
+        {
+            var info = new EligibilityInfo();
+            if (!ClaimStore.Loaded) { info.Result = EligibilityResult.NotLoaded; return info; }
+            if (poi?.prefab == null) { info.Result = EligibilityResult.NotAtLocation; return info; }
 
             info.PoiName = poi.prefab.PrefabName;
             info.PoiPos = poi.boundingBoxPosition;

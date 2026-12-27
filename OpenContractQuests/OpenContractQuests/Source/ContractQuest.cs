@@ -78,6 +78,7 @@ namespace OCQ
             q.QuestGiverID = id;
             q.DataVariables.TryGetValue("POINameKey", out string poi);
             Log.Out($"[OCQ] Contract quest accepted: {q.ID} at {poi}, quest giver entity {id}, player {__instance.OwnerPlayer?.EntityName}");
+            if (__instance.OwnerPlayer is EntityPlayerLocal) LocationMarkers.Clear("contract quest accepted");
         }
     }
 }

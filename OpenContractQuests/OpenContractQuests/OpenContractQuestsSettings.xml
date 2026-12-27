@@ -32,17 +32,18 @@
 	                       (vanilla offers its first Infested and Restore Power missions at tier 2)
 	       count:          how many at that tier
 	       perTier:        how many more for each tier above it (trader tiers go up to 6)
+	       price:          optional base price for this type; without it, ClaimContractPrice below is used
 	     Defaults: 4 of each at tier 1 (Clear, Fetch/Clear), 5 of each at tier 2 (all four), up to 9 at tier 6.
 	     The log line "[OCQ] Restock: ..." shows what each restock added. -->
 	<ClaimContractStock>
 		<Clear        fromTraderTier="1" count="4" perTier="1"/>
 		<FetchClear   fromTraderTier="1" count="4" perTier="1"/>
-		<Infested     fromTraderTier="2" count="5" perTier="1"/>
+		<Infested     fromTraderTier="2" count="5" perTier="1" price="750"/>
 		<RestorePower fromTraderTier="2" count="5" perTier="1"/>
 	</ClaimContractStock>
 
-	<!-- Base price of a Claim contract (the item's EconomicValue). The trader's markup and the
-	     Better Barter perk apply on top, as for any item. -->
+	<!-- Base price of a Claim contract (the item's EconomicValue), for types without their own price above.
+	     The trader's markup and the Better Barter perk apply on top, as for any item. -->
 	<ClaimContractPrice value="500"/>
 
 	<!-- RECLAIM CONTRACTS AT TRADERS
@@ -51,12 +52,20 @@
 	<ReclaimContractStock>
 		<Clear        fromTraderTier="2" count="1" perTier="1"/>
 		<FetchClear   fromTraderTier="2" count="1" perTier="1"/>
-		<Infested     fromTraderTier="2" count="1" perTier="1"/>
+		<Infested     fromTraderTier="2" count="1" perTier="1" price="1500"/>
 		<RestorePower fromTraderTier="2" count="1" perTier="1"/>
 	</ReclaimContractStock>
 
-	<!-- Base price of a Reclaim contract. -->
+	<!-- Base price of a Reclaim contract, for types without their own price above. -->
 	<ReclaimContractPrice value="1000"/>
+
+	<!-- SHOW LOCATIONS
+	     "Show Locations" on a contract's wheel marks the nearest locations where that contract can be used,
+	     on the map, the compass and on screen (with the distance). "Hide Locations" removes them.
+	       count: at most this many markers (the nearest ones)
+	       range: only locations within this many meters of the player
+	     If none are in range, the player is told "No eligible locations within ..." (the range above). -->
+	<FindLocations count="3" range="1000"/>
 
 	<!-- FAILED LOCATIONS
 	     If a clear-type mission (contract or vanilla) fails after its rally point reset the location,

@@ -68,11 +68,12 @@ namespace OCQ
         public static void ApplyPrices()
         {
             foreach (ContractKind k in AllKinds)
-                foreach (string name in items[(int)k])
+                foreach (ContractType t in AllTypes)
                 {
+                    string name = ItemName(k, t);
                     ItemClass ic = ItemClass.GetItemClass(name);
                     if (ic == null) { Log.Warning($"[OCQ] Item {name} not found; is Config/items.xml installed?"); continue; }
-                    ic.EconomicValue = k == ContractKind.Claim ? Settings.ClaimContractPrice : Settings.ReclaimContractPrice;
+                    ic.EconomicValue = Settings.PriceFor(k, t);
                 }
         }
 

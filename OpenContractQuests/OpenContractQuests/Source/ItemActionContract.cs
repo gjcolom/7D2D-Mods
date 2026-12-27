@@ -4,11 +4,12 @@ namespace OCQ
 {
     /// <summary>
     /// Action0 of every contract item (items.xml: Class "OCQ.Contract, OpenContractQuests").
-    /// Clicking does nothing; holding R opens the wheel with Start Claim (Start Reclaim) and Check Eligibility.
+    /// Clicking does nothing; holding R opens the wheel with Start Claim (Start Reclaim), Check Eligibility and
+    /// Show Locations (Hide Locations).
     /// </summary>
     public class ItemActionContract : ItemAction
     {
-        const int CmdStart = 0, CmdCheck = 1;
+        const int CmdStart = 0, CmdCheck = 1, CmdFind = 2;
 
         public override void ExecuteAction(ItemActionData _actionData, bool _bReleased) { }
 
@@ -17,10 +18,12 @@ namespace OCQ
         public override void SetupRadial(XUiC_Radial _xuiRadialWindow, EntityPlayerLocal _epl)
         {
             _xuiRadialWindow.ResetRadialEntries();
-            Contracts.TryGetContract(_epl.inventory.holdingItemItemValue, out ContractKind kind, out _);
+            Contracts.TryGetContract(_epl.inventory.holdingItemItemValue, out ContractKind kind, out ContractType type);
             _xuiRadialWindow.CreateRadialEntry(CmdStart, "ui_game_symbol_quest", "UIAtlas", "",
                 Localization.Get(kind == ContractKind.Reclaim ? "ocqWheelStartReclaim" : "ocqWheelStart"));
             _xuiRadialWindow.CreateRadialEntry(CmdCheck, "ui_game_symbol_search", "UIAtlas", "", Localization.Get("ocqWheelCheck"));
+            _xuiRadialWindow.CreateRadialEntry(CmdFind, "ui_game_symbol_map", "UIAtlas", "",
+                Localization.Get(LocationMarkers.IsShowing(kind, type) ? "ocqWheelHideLocations" : "ocqWheelShowLocations"));
             _xuiRadialWindow.SetCommonData(GUI_2.UIUtils.GetButtonIconForAction(_epl.playerInput.Activate), HandleRadial,
                 new XUiC_Radial.RadialContextHoldingSlotIndex(_epl.inventory.holdingItemIdx), -1, false,
                 XUiC_Radial.RadialValidSameHoldingSlotIndex);
@@ -31,6 +34,7 @@ namespace OCQ
             EntityPlayerLocal player = _sender.xui.playerUI.entityPlayer;
             if (_commandIndex == CmdStart) ContractUse.Request(player, ContractMode.Start);
             else if (_commandIndex == CmdCheck) ContractUse.Request(player, ContractMode.Check);
+            else if (_commandIndex == CmdFind) LocationMarkers.Toggle(player);
         }
     }
 

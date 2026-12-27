@@ -19,7 +19,8 @@ namespace OCQ
         public struct StockEntry
         {
             public int FromTraderTier, Count, PerTier;
-            public StockEntry(int fromTier, int count, int perTier) { FromTraderTier = fromTier; Count = count; PerTier = perTier; }
+            public int Price; // 0: the kind's general price (ClaimContractPrice / ReclaimContractPrice)
+            public StockEntry(int fromTier, int count, int perTier, int price = 0) { FromTraderTier = fromTier; Count = count; PerTier = perTier; Price = price; }
 
             /// <summary>Contracts of this type per restock at the given trader tier.</summary>
             public int CountAt(int tier) => tier < FromTraderTier ? 0 : Count + PerTier * (tier - FromTraderTier);
@@ -35,6 +36,17 @@ namespace OCQ
         public static StockEntry StockFor(ContractKind k, ContractType t) =>
             (k == ContractKind.Claim ? Stock : ReclaimStock)[(int)t];
         public static int FailedDays; // 0: use the world's loot respawn days
+
+        /// <summary>Base price of a contract: its stock line's price, or the kind's general price.</summary>
+        public static int PriceFor(ContractKind k, ContractType t)
+        {
+            int p = StockFor(k, t).Price;
+            return p > 0 ? p : (k == ContractKind.Claim ? ClaimContractPrice : ReclaimContractPrice);
+        }
+
+        /// <summary>Show Locations: at most this many markers, within this many meters of the player.</summary>
+        public static int FindCount;
+        public static int FindRange;
 
         /// <summary>Days a Failed POI stays Failed: the setting, or the world's loot respawn days (7 if that is off).</summary>
         public static int FailedDaysEffective
@@ -58,19 +70,21 @@ namespace OCQ
             {
                 new StockEntry(1, 4, 1), // Clear: 4 at tier 1, +1 per tier
                 new StockEntry(1, 4, 1), // Fetch/Clear
-                new StockEntry(2, 5, 1), // Infested: from tier 2, 5 there, +1 per tier
+                new StockEntry(2, 5, 1, 750), // Infested: from tier 2, 5 there, +1 per tier; 750
                 new StockEntry(2, 5, 1), // Restore Power
             };
             ReclaimStock = new[]
             {
                 new StockEntry(2, 1, 1), // every type: 1 at tier 2, +1 per tier
                 new StockEntry(2, 1, 1),
-                new StockEntry(2, 1, 1),
+                new StockEntry(2, 1, 1, 1500), // Infested: 1500
                 new StockEntry(2, 1, 1),
             };
             ClaimContractPrice = 500;
             ReclaimContractPrice = 1000;
             FailedDays = 0;
+            FindCount = 3;
+            FindRange = 1000;
         }
 
         public static void Load(string modPath)
@@ -92,7 +106,13 @@ namespace OCQ
                 FailedDays = I(root, "FailedLocationDays", FailedDays, 0);
                 ReadStock(root.Element("ClaimContractStock"), Stock);
                 ReadStock(root.Element("ReclaimContractStock"), ReclaimStock);
-                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, respawn loot in claimed POIs {RespawnLootInClaimed}, log {Log}, claim contract price {ClaimContractPrice}, reclaim contract price {ReclaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, " +
+                XElement find = root.Element("FindLocations");
+                if (find != null)
+                {
+                    FindCount = Att(find, "count", FindCount, 1);
+                    FindRange = Att(find, "range", FindRange, 1);
+                }
+                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, respawn loot in claimed POIs {RespawnLootInClaimed}, log {Log}, claim contract price {ClaimContractPrice}, reclaim contract price {ReclaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, find locations {FindCount} within {FindRange} m, " +
                     $"claim stock {S(Stock)}; reclaim stock {S(ReclaimStock)}");
             }
             catch (Exception ex)
@@ -140,7 +160,7 @@ namespace OCQ
                 XElement e = stock.Element(names[i]);
                 if (e == null) continue;
                 into[i] = new StockEntry(Att(e, "fromTraderTier", into[i].FromTraderTier, 1),
-                    Att(e, "count", into[i].Count, 0), Att(e, "perTier", into[i].PerTier, 0));
+                    Att(e, "count", into[i].Count, 0), Att(e, "perTier", into[i].PerTier, 0), Att(e, "price", into[i].Price, 0));
             }
         }
 
@@ -148,7 +168,7 @@ namespace OCQ
         {
             var parts = new string[a.Length];
             for (int i = 0; i < a.Length; i++)
-                parts[i] = $"{Contracts.TypeName((ContractType)i)} {a[i].Count} from trader tier {a[i].FromTraderTier} +{a[i].PerTier}/tier";
+                parts[i] = $"{Contracts.TypeName((ContractType)i)} {a[i].Count} from trader tier {a[i].FromTraderTier} +{a[i].PerTier}/tier{(a[i].Price > 0 ? $" price {a[i].Price}" : "")}";
             return string.Join(", ", parts);
         }
     }

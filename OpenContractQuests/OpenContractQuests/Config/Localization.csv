@@ -3,18 +3,18 @@ ocqClaimClear,items,Item,,,Claim Contract: Clear
 ocqClaimFetchClear,items,Item,,,Claim Contract: Fetch/Clear
 ocqClaimInfested,items,Item,,,Claim Contract: Infested Clear
 ocqClaimRestorePower,items,Item,,,Claim Contract: Restore Power
-ocqClaimClearDesc,items,Item,,,"Take this to an eligible location and hold R to start a Clear quest there. Clear it to claim the location: the rooms you clear stay clear. Return to the trader who issued it for your reward."
-ocqClaimFetchClearDesc,items,Item,,,"Take this to an eligible location and hold R to start a Fetch/Clear quest there. Clear it to claim the location: the rooms you clear stay clear. Return to the trader who issued it for your reward."
-ocqClaimInfestedDesc,items,Item,,,"Take this to an eligible location and hold R to start an Infested Clear quest there, one tier harder than the location. Clear it to claim the location: the rooms you clear stay clear. Return to the trader who issued it for your reward."
-ocqClaimRestorePowerDesc,items,Item,,,"Take this to an eligible location and hold R to start a Restore Power quest there (its rally point only works at night). Clear it to claim the location: the rooms you clear stay clear. Return to the trader who issued it for your reward."
+ocqClaimClearDesc,items,Item,,,"Take this to an eligible location and hold R to start a Clear quest there. Clear it to claim the location: it stays as you leave it, and no zombies or loot come back. Return to the trader who issued it for your reward."
+ocqClaimFetchClearDesc,items,Item,,,"Take this to an eligible location and hold R to start a Fetch/Clear quest there. Clear it to claim the location: it stays as you leave it, and no zombies or loot come back. Return to the trader who issued it for your reward."
+ocqClaimInfestedDesc,items,Item,,,"Take this to an eligible location and hold R to start an Infested Clear quest there, one tier harder than the location. Clear it to claim the location: it stays as you leave it, and no zombies or loot come back. Return to the trader who issued it for your reward."
+ocqClaimRestorePowerDesc,items,Item,,,"Take this to an eligible location and hold R to start a Restore Power quest there (its rally point only works at night). Clear it to claim the location: it stays as you leave it, and no zombies or loot come back. Return to the trader who issued it for your reward."
 ocqReclaimClear,items,Item,,,Reclaim Contract: Clear
 ocqReclaimFetchClear,items,Item,,,Reclaim Contract: Fetch/Clear
 ocqReclaimInfested,items,Item,,,Reclaim Contract: Infested Clear
 ocqReclaimRestorePower,items,Item,,,Reclaim Contract: Restore Power
-ocqReclaimClearDesc,items,Item,,,"Take this to a claimed location and hold R to start a Clear quest there. Clear it to keep the location claimed. Return to the trader who issued it for your reward."
-ocqReclaimFetchClearDesc,items,Item,,,"Take this to a claimed location and hold R to start a Fetch/Clear quest there. Clear it to keep the location claimed. Return to the trader who issued it for your reward."
-ocqReclaimInfestedDesc,items,Item,,,"Take this to a claimed location and hold R to start an Infested Clear quest there, one tier harder than the location. Clear it to keep the location claimed. Return to the trader who issued it for your reward."
-ocqReclaimRestorePowerDesc,items,Item,,,"Take this to a claimed location and hold R to start a Restore Power quest there (its rally point only works at night). Clear it to keep the location claimed. Return to the trader who issued it for your reward."
+ocqReclaimClearDesc,items,Item,,,"Take this to a claimed location and hold R to start a Clear quest there. The location resets: zombies and loot come back. Clear it to keep it claimed. Return to the trader who issued it for your reward."
+ocqReclaimFetchClearDesc,items,Item,,,"Take this to a claimed location and hold R to start a Fetch/Clear quest there. The location resets: zombies and loot come back. Clear it to keep it claimed. Return to the trader who issued it for your reward."
+ocqReclaimInfestedDesc,items,Item,,,"Take this to a claimed location and hold R to start an Infested Clear quest there, one tier harder than the location. The location resets: zombies and loot come back. Clear it to keep it claimed. Return to the trader who issued it for your reward."
+ocqReclaimRestorePowerDesc,items,Item,,,"Take this to a claimed location and hold R to start a Restore Power quest there (its rally point only works at night). The location resets: zombies and loot come back. Clear it to keep it claimed. Return to the trader who issued it for your reward."
 ocqIssuedBy,UI,Label,,,Issued by: {0} ({1})
 ocqIssuedByUnknown,UI,Label,,,"Issued by: no trader (not bought from one, so it cannot be used)"
 ocqTypeClear,UI,Label,,,Clear
@@ -26,7 +26,7 @@ ocqWheelStartReclaim,UI,Label,,,Start Reclaim
 ocqWheelCheck,UI,Label,,,Check Eligibility
 ocqEligOk,UI,Label,,,"You can start a Tier {2} {0} quest at {1}."
 ocqEligNotAtLocation,UI,Label,,,You need to be at a location to use this contract.
-ocqEligWrongSite,UI,Label,,,This contract cannot be used at this location.
+ocqEligWrongSite,UI,Label,,,This location doesn't offer this kind of job.
 ocqEligClaimed,UI,Label,,,This location is already claimed.
 ocqEligQuestActive,UI,Label,,,Someone is already on a job here. Come back later.
 ocqEligPlayerInside,UI,Label,,,Another player is inside this location.
@@ -41,3 +41,15 @@ ocqEligNotClaimed,UI,Label,,,This location isn't claimed. Use a Claim contract.
 quest_tier1_fetch_clear,quests,Quest,,,Tier 1 Fetch / Clear
 quest_tier1_restore_power,quests,Quest,,,Tier 1 Restore Power
 quest_tier5_restore_power,quests,Quest,,,Tier 5 Restore Power
+ocqWheelShowLocations,UI,Label,,,Show Locations
+ocqWheelHideLocations,UI,Label,,,Hide Locations
+ocqFindNone,UI,Label,,,No eligible locations within {0}.
+ocqFindFound,UI,Label,,,Marked {0} eligible locations within {1}.
+ocqMarkerClaimClear,UI,Label,,,Clear Claim: {0}
+ocqMarkerClaimFetchClear,UI,Label,,,Fetch/Clear Claim: {0}
+ocqMarkerClaimInfested,UI,Label,,,Infested Claim: {0}
+ocqMarkerClaimRestorePower,UI,Label,,,Restore Power Claim: {0}
+ocqMarkerReclaimClear,UI,Label,,,Clear Reclaim: {0}
+ocqMarkerReclaimFetchClear,UI,Label,,,Fetch/Clear Reclaim: {0}
+ocqMarkerReclaimInfested,UI,Label,,,Infested Reclaim: {0}
+ocqMarkerReclaimRestorePower,UI,Label,,,Restore Power Reclaim: {0}

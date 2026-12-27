@@ -154,6 +154,10 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 3. **Reclaim contracts:** the 4 items, rare stock, claimed-only.
 4. **Claimed loot stays looted** (`RespawnLootInClaimed`, default false). No vanilla-missions toggle: vanilla's "POI Quests" sandbox option does it. (Originally Chunk Reset protection; dropped, see below.)
 
+## Show Locations (M5, user design 2026-12-27)
+- A toggle on the contract's wheel marks the nearest eligible locations (default 3 within 1 km, XML) using the game's own nav objects: map icon and label, compass icon, on-screen icon with live distance. Tinted like the contract. One set at a time, per player, cleared on accepting a contract quest or when no matching contract is carried.
+- Why: rare types (Restore Power) were hard to find on stream. Markers aren't a job, so the one-job-per-trader rule doesn't block them.
+
 ## Decision: Chunk Reset protection dropped (2026-12-27)
 - **What was built:** M4 v0.7.0 first added `ProtectClaimedFromChunkReset`: a postfix on `RegionFileManager.UpdateChunkProtectionLevels` flagged the chunks of claimed POIs so the game's Chunk Reset (`MaxChunkAge`, "reset unprotected chunks on load") skipped them.
 - **Why it was wrong:** it misread the design. The goal is that a claimed location stays as the player left it. In normal play a POI is only fully reset by a mission's rally point or an admin command. What actually undoes a cleared location is **Loot Respawn Days**: it brings back sleepers (already handled since M1) and refills containers (not handled). Chunk Reset Time is a separate, opt-in sandbox option, off by default.

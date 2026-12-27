@@ -5,7 +5,7 @@ namespace OCQ
 {
     public sealed class ModApi : IModApi
     {
-        public const string Version = "0.7.0";
+        public const string Version = "0.8.0";
 
         public void InitMod(Mod modInstance)
         {
@@ -14,8 +14,9 @@ namespace OCQ
                 Settings.Load(modInstance?.Path);
                 new Harmony("com.ocq.opencontractquests").PatchAll();
                 ModEvents.GameStartDone.RegisterHandler((ref ModEvents.SGameStartDoneData _) => { Contracts.ApplyPrices(); ClaimStore.Load(); });
-                ModEvents.WorldShuttingDown.RegisterHandler((ref ModEvents.SWorldShuttingDownData _) => { ClaimStore.Unload(); Patch_TEFeatureStorage_UpdateTick.ClearLogged(); });
-                Log.Out($"[OCQ] Open Contract Quests v{Version} active (M4: claimed loot stays looted)");
+                ModEvents.WorldShuttingDown.RegisterHandler((ref ModEvents.SWorldShuttingDownData _) => { LocationMarkers.Clear(null); ClaimStore.Unload(); Patch_TEFeatureStorage_UpdateTick.ClearLogged(); });
+                ModEvents.GameUpdate.RegisterHandler((ref ModEvents.SGameUpdateData _) => LocationMarkers.Update());
+                Log.Out($"[OCQ] Open Contract Quests v{Version} active (M5: Show Locations, Infested prices, text pass)");
             }
             catch (Exception ex)
             {

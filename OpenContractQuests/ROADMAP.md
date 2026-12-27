@@ -131,6 +131,23 @@ Each milestone's player-facing text is drafted for the user's approval before it
   5. `ocq wild` in the claimed one: its containers refill on the next tick.
 
 ## M5: Co-op and release
+- **Decided (user, 2026-12-27):**
+  - **AEC check deferred:** AEC won't always be on the same PC as OCQ.
+  - **Logging:** decided once the mod is final; a reason to keep it on is that outside players could send us logs.
+  - **Text pass:** accepted. Claim descriptions say the location "stays as you leave it, and no zombies or loot come back"; Reclaim descriptions add "The location resets: zombies and loot come back."; wrong-location message is "This location doesn't offer this kind of job." "Infested Clear" kept as the name.
+  - **Infested prices:** Claim 750, Reclaim 1500, via an optional `price` on each stock line (others keep 500 / 1000).
+  - **Show Locations** (the map marker idea): a toggle on the contract's wheel, "Show Locations" / "Hide Locations"; turning it on again refreshes. Marks the nearest 3 locations within 1 km of the player that pass the full eligibility check (`<FindLocations count="3" range="1000"/>`). None: "No eligible locations within 1 km." Map label per contract, e.g. "Restore Power Claim: {name}", "Infested Reclaim: {name}" (user, after testing; replaced "Open Claim:" / "Reclaim at:"); the on-screen icon shows the live distance (the game's own quest-marker display; map labels can't show a live distance); tinted like the contract. One set at a time, only the player's own. Cleared on accepting a contract quest, when no contract of that kind and type is carried, and on leaving the world. An unfinished job for the trader doesn't block it (markers aren't a job).
+- **Built 2026-12-27 as v0.8.0 and installed. First test (user): "everything looks good so far"; log shows searches, shows and hides working. Then labels made per contract type; range tested at 250 m: "none" for Restore Power Claim and Clear Reclaim (0 of 4 in range), 3 and then 2 Infested markers; user happy. Installed range back to 1000. Committed with README and release zip `releases/OpenContractQuests_v0.8.0.zip` (Log on) for the co-op test.**
+  - Server: `LocationFinder` (distance first, then `Eligibility.CheckPoi` on the nearest until 3 pass). Log: `[OCQ] Show Locations: {player}, {contract}: N within 1000 m (M locations in range, K checked): name (d m), …`.
+  - Client: `LocationMarkers` with nav class `ocq_location` (`Config/nav_objects.xml`); log `markers shown` / `markers cleared ({reason})`.
+- **You test (v0.8.0):**
+  1. Trader stock: Infested Claim costs about 750 before markup, Infested Reclaim about 1500, others unchanged. The `Settings loaded` line shows the prices and `find locations 3 within 1000 m`.
+  2. Hold R on a Restore Power Claim: the wheel has "Show Locations". Pick it: up to 3 green markers on the map ("Open Claim: …"), compass and screen (with distance), or "No eligible locations within 1 km."
+  3. Hold R again: "Hide Locations" removes them. Show again from somewhere else: the set refreshes.
+  4. Show on a Clear Claim while Restore Power markers are up: replaced by blue ones.
+  5. Start a quest from a contract and accept it: markers gone. Drop or sell the last matching contract: markers gone within a second.
+  6. A Reclaim contract: markers only on claimed/failed locations, labelled "Reclaim at: …".
+  7. Item descriptions and the wrong-location message show the new text.
 - Set `<Log>` back to false in the shipped settings (on for development since 2026-12-27, user: always have log verbosity for tests).
 - **Test with your brother:**
   - buying, checking and claiming as a client,
