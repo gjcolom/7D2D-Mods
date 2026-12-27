@@ -87,6 +87,8 @@ Each milestone's player-facing text is drafted for the user's approval before it
 - **You test:** each refusal reason at a real POI: wrong type (Restore Power on a POI without it), bedroll, land claim, tier 0 (a trader). Then a valid POI.
 
 **M2c: the mission itself**
+- **Open idea (user, 2026-12-27, not decided):** maybe Fetch/Clear contracts should also require a location of tier 2 or higher, as in vanilla (which has no Tier 1 Fetch/Clear). Tier 1 Fetch/Clear works mechanically (109 of 155 Tier 1 locations have both the clear and fetch tags), so this is a design choice, not a fix. If adopted: refuse with the "cannot be used at this location" message, and the added `tier1_fetch_clear` quest is no longer needed. Restore Power has the same question (vanilla starts it at Tier 2 too). Decide before M2c is committed.
+- **Status:** built 2026-12-27 as v0.5.0 and installed; waiting for the user's test. Also includes the review decisions: Failed state (wild again after `FailedLocationDays`, default the world's loot respawn days), clear-type rally points on wild or failed locations make them Contested, a failure only counts when nobody else is on vanilla's quest lock.
 - **What I build:**
   - Start Claim builds the vanilla quest for that tier with the POI preset and the stamped trader as quest giver.
   - Vanilla's offer window: Accept uses up the contract, Decline keeps it.
@@ -105,7 +107,7 @@ Each milestone's player-facing text is drafted for the user's approval before it
 - **What I build:**
   - 4 Reclaim items with a high price.
   - Reclaim stock from trader tier 2: 1 of each type, +1 per tier (5 each at tier 6). Numbers in the settings XML; same tier rule as Claims.
-  - Eligible on Claimed and Failed POIs, and on Contested ones once no mission is active there. A Claim is refused on them with "needs a Reclaim contract".
+  - Eligible on Claimed and Failed POIs, and on Contested ones once no mission is active there. Message priority: wrong mission type first, then "not claimed", bedroll or land claim, then temporary lockouts (DESIGN.md). A Claim is refused on them with "needs a Reclaim contract".
 - **You test:**
   - Reclaim a POI with a different mission type than the first time.
   - Finish it: the POI is still claimed.
