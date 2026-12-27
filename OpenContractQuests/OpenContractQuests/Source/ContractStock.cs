@@ -6,7 +6,7 @@ using HarmonyLib;
 namespace OCQ
 {
     /// <summary>
-    /// Adds Claim contracts to a quest trader's stock each time vanilla restocks it.
+    /// Adds Claim and Reclaim contracts to a quest trader's stock each time vanilla restocks it.
     /// Done in code rather than trader XML groups because the stock depends on who is online
     /// (the trader-tier gate) and each contract is stamped with the selling trader.
     /// </summary>
@@ -21,38 +21,32 @@ namespace OCQ
             if (trader.NPCInfo == null || trader.NPCInfo.QuestFaction == 0) return; // not a quest trader
 
             int tier = HighestOnlineTier(trader.NPCInfo.QuestFaction);
-            var gated = new List<ContractType>();
-            int[] counts = new int[Contracts.AllTypes.Length];
-            foreach (ContractType t in Contracts.AllTypes)
-            {
-                counts[(int)t] = Settings.Stock[(int)t].CountAt(tier);
-                if (tier < Settings.Stock[(int)t].FromTraderTier) gated.Add(t);
-            }
-
+            var sb = new StringBuilder();
+            var gated = new List<string>();
             int added = 0;
-            foreach (ContractType t in Contracts.AllTypes)
+            foreach (ContractKind k in Contracts.AllKinds)
             {
-                for (int i = 0; i < counts[(int)t]; i++)
+                sb.Append(k == ContractKind.Claim ? "" : "; ").Append(Contracts.KindName(k)).Append(": ");
+                foreach (ContractType t in Contracts.AllTypes)
                 {
-                    ItemValue iv = ItemClass.GetItem(Contracts.ClaimItemName(t));
-                    if (iv == null || iv.type == 0) { Log.Warning($"[OCQ] Item {Contracts.ClaimItemName(t)} missing; no contracts stocked"); return; }
-                    Contracts.Stamp(iv, trader);
-                    data.PrimaryInventoryAdd(new TraderData.Entry(new ItemStack(iv, 1)));
-                    added++;
+                    Settings.StockEntry e = Settings.StockFor(k, t);
+                    int n = e.CountAt(tier);
+                    if (tier < e.FromTraderTier) gated.Add($"{Contracts.Name(k, t)} (tier {e.FromTraderTier})");
+                    sb.Append(t == ContractType.Clear ? "" : ", ").Append(Contracts.TypeName(t)).Append(' ').Append(n);
+                    string item = Contracts.ItemName(k, t);
+                    for (int i = 0; i < n; i++)
+                    {
+                        ItemValue iv = ItemClass.GetItem(item);
+                        if (iv == null || iv.type == 0) { Log.Warning($"[OCQ] Item {item} missing; is Config/items.xml installed?"); break; }
+                        Contracts.Stamp(iv, trader);
+                        data.PrimaryInventoryAdd(new TraderData.Entry(new ItemStack(iv, 1)));
+                        added++;
+                    }
                 }
             }
-
-            var sb = new StringBuilder();
-            sb.Append($"[OCQ] Restock: {trader.LocalizedEntityName} at {Contracts.MapCoords(trader.position)}, highest online trader tier {tier}: {added} contracts (");
-            for (int i = 0; i < counts.Length; i++)
-                sb.Append(i == 0 ? "" : ", ").Append(Contracts.TypeName((ContractType)i)).Append(' ').Append(counts[i]);
+            sb.Insert(0, $"[OCQ] Restock: {trader.LocalizedEntityName} at {Contracts.MapCoords(trader.position)}, highest online trader tier {tier}: {added} contracts (");
             sb.Append(')');
-            if (gated.Count > 0)
-            {
-                sb.Append("; not stocked yet (needs a higher trader tier): ");
-                for (int i = 0; i < gated.Count; i++)
-                    sb.Append(i == 0 ? "" : ", ").Append(Contracts.TypeName(gated[i])).Append(" (tier ").Append(Settings.Stock[(int)gated[i]].FromTraderTier).Append(')');
-            }
+            if (gated.Count > 0) sb.Append("; not stocked yet (needs a higher trader tier): ").Append(string.Join(", ", gated));
             Log.Out(sb.ToString());
         }
 

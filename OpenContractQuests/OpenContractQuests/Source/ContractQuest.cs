@@ -16,11 +16,11 @@ namespace OCQ
         // open), so the patch on QuestJournal.AddQuest restores it from here. Clone() copies quest variables.
         public const string VarGiverId = "ocqGiverId";
 
-        public static void Offer(EntityPlayerLocal player, ContractType type, EligibilityInfo info, int slot)
+        public static void Offer(EntityPlayerLocal player, ContractKind kind, ContractType type, EligibilityInfo info, int slot)
         {
             // The contract must still be the held item it was when the request went out.
             ItemValue held = player.inventory.holdingItemItemValue;
-            if (player.inventory.holdingItemIdx != slot || !Contracts.TryGetType(held, out ContractType heldType) || heldType != type)
+            if (player.inventory.holdingItemIdx != slot || !Contracts.TryGetContract(held, out ContractKind heldKind, out ContractType heldType) || heldKind != kind || heldType != type)
                 return;
             if (!held.TryGetMetadata(Contracts.MetaTraderId, out int traderId) || !Contracts.TryGetTraderPos(held, out Vector3 traderPos))
             {
@@ -28,7 +28,7 @@ namespace OCQ
                 return;
             }
             // Re-checked here: a job may have been accepted while the server was answering.
-            if (ContractUse.PendingJobBlocks(player, ContractMode.Start, type, held)) return;
+            if (ContractUse.PendingJobBlocks(player, ContractMode.Start, kind, type, held)) return;
             held.TryGetMetadata(Contracts.MetaFaction, out int faction);
 
             string questId = Eligibility.QuestId(type, info.PoiTier);

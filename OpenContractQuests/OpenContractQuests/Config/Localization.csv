@@ -7,6 +7,14 @@ ocqClaimClearDesc,items,Item,,,"Take this to an eligible location and hold R to 
 ocqClaimFetchClearDesc,items,Item,,,"Take this to an eligible location and hold R to start a Fetch/Clear quest there. Clear it to claim the location: the rooms you clear stay clear. Return to the trader who issued it for your reward."
 ocqClaimInfestedDesc,items,Item,,,"Take this to an eligible location and hold R to start an Infested Clear quest there, one tier harder than the location. Clear it to claim the location: the rooms you clear stay clear. Return to the trader who issued it for your reward."
 ocqClaimRestorePowerDesc,items,Item,,,"Take this to an eligible location and hold R to start a Restore Power quest there (its rally point only works at night). Clear it to claim the location: the rooms you clear stay clear. Return to the trader who issued it for your reward."
+ocqReclaimClear,items,Item,,,Reclaim Contract: Clear
+ocqReclaimFetchClear,items,Item,,,Reclaim Contract: Fetch/Clear
+ocqReclaimInfested,items,Item,,,Reclaim Contract: Infested Clear
+ocqReclaimRestorePower,items,Item,,,Reclaim Contract: Restore Power
+ocqReclaimClearDesc,items,Item,,,"Take this to a claimed location and hold R to start a Clear quest there. Clear it to keep the location claimed. Return to the trader who issued it for your reward."
+ocqReclaimFetchClearDesc,items,Item,,,"Take this to a claimed location and hold R to start a Fetch/Clear quest there. Clear it to keep the location claimed. Return to the trader who issued it for your reward."
+ocqReclaimInfestedDesc,items,Item,,,"Take this to a claimed location and hold R to start an Infested Clear quest there, one tier harder than the location. Clear it to keep the location claimed. Return to the trader who issued it for your reward."
+ocqReclaimRestorePowerDesc,items,Item,,,"Take this to a claimed location and hold R to start a Restore Power quest there (its rally point only works at night). Clear it to keep the location claimed. Return to the trader who issued it for your reward."
 ocqIssuedBy,UI,Label,,,Issued by: {0} ({1})
 ocqIssuedByUnknown,UI,Label,,,"Issued by: no trader (not bought from one, so it cannot be used)"
 ocqTypeClear,UI,Label,,,Clear
@@ -14,6 +22,7 @@ ocqTypeFetchClear,UI,Label,,,Fetch/Clear
 ocqTypeInfested,UI,Label,,,Infested Clear
 ocqTypeRestorePower,UI,Label,,,Restore Power
 ocqWheelStart,UI,Label,,,Start Claim
+ocqWheelStartReclaim,UI,Label,,,Start Reclaim
 ocqWheelCheck,UI,Label,,,Check Eligibility
 ocqEligOk,UI,Label,,,"You can start a Tier {2} {0} quest at {1}."
 ocqEligNotAtLocation,UI,Label,,,You need to be at a location to use this contract.
@@ -28,6 +37,7 @@ ocqPendingJob,UI,Label,,,Finish your current job for {0} first.
 ocqTraderUnknown,UI,Label,,,the trader
 ocqEligUnavailable,UI,Label,,,Contracts can't be used right now.
 ocqEligNeedsReclaim,UI,Label,,,This location needs a Reclaim contract.
+ocqEligNotClaimed,UI,Label,,,This location isn't claimed. Use a Claim contract.
 quest_tier1_fetch_clear,quests,Quest,,,Tier 1 Fetch / Clear
 quest_tier1_restore_power,quests,Quest,,,Tier 1 Restore Power
 quest_tier5_restore_power,quests,Quest,,,Tier 5 Restore Power

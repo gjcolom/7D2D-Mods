@@ -4,7 +4,7 @@ namespace OCQ
 {
     /// <summary>
     /// Action0 of every contract item (items.xml: Class "OCQ.Contract, OpenContractQuests").
-    /// Clicking does nothing; holding R opens the wheel with Start Claim and Check Eligibility.
+    /// Clicking does nothing; holding R opens the wheel with Start Claim (Start Reclaim) and Check Eligibility.
     /// </summary>
     public class ItemActionContract : ItemAction
     {
@@ -17,7 +17,9 @@ namespace OCQ
         public override void SetupRadial(XUiC_Radial _xuiRadialWindow, EntityPlayerLocal _epl)
         {
             _xuiRadialWindow.ResetRadialEntries();
-            _xuiRadialWindow.CreateRadialEntry(CmdStart, "ui_game_symbol_quest", "UIAtlas", "", Localization.Get("ocqWheelStart"));
+            Contracts.TryGetContract(_epl.inventory.holdingItemItemValue, out ContractKind kind, out _);
+            _xuiRadialWindow.CreateRadialEntry(CmdStart, "ui_game_symbol_quest", "UIAtlas", "",
+                Localization.Get(kind == ContractKind.Reclaim ? "ocqWheelStartReclaim" : "ocqWheelStart"));
             _xuiRadialWindow.CreateRadialEntry(CmdCheck, "ui_game_symbol_search", "UIAtlas", "", Localization.Get("ocqWheelCheck"));
             _xuiRadialWindow.SetCommonData(GUI_2.UIUtils.GetButtonIconForAction(_epl.playerInput.Activate), HandleRadial,
                 new XUiC_Radial.RadialContextHoldingSlotIndex(_epl.inventory.holdingItemIdx), -1, false,

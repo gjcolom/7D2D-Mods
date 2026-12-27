@@ -10,12 +10,13 @@ namespace OCQ
         WrongSite,        // tier 0, no sleepers, or the POI doesn't take this mission type
         NoJobForTier,     // no vanilla quest of this type at this tier (e.g. tier 1 Fetch/Clear until M2c adds it)
         AlreadyClaimed,   // Claim on a claimed POI
-        NeedsReclaim,     // Claim on a failed POI, or a contested one nobody is on (M3: Reclaim works there)
+        NeedsReclaim,     // Claim on a failed POI, or a contested one nobody is on (a Reclaim works there)
         QuestActive,      // vanilla quest lock: someone is running a mission there
         Cooldown,         // vanilla quest lock: a mission there just ended (2 in-game hours)
         PlayerInside,     // another player (not in your party) is inside
         Bedroll,
         LandClaim,
+        NotClaimed,       // Reclaim on a wild location (a Claim contract works there)
     }
 
     public struct EligibilityInfo
@@ -38,7 +39,7 @@ namespace OCQ
     /// </summary>
     public static class Eligibility
     {
-        public static EligibilityInfo Check(EntityPlayer player, ContractType type)
+        public static EligibilityInfo Check(EntityPlayer player, ContractKind kind, ContractType type)
         {
             var info = new EligibilityInfo();
             if (!ClaimStore.Loaded) { info.Result = EligibilityResult.NotLoaded; return info; }
@@ -67,14 +68,25 @@ namespace OCQ
             // wouldn't make a claimed location claimable); then the temporary reasons, so the player is never told
             // to come back later in vain.
             PoiState state = ClaimStore.Get(poi);
-            if (state == PoiState.Claimed) { info.Result = EligibilityResult.AlreadyClaimed; return info; }
-            if (state == PoiState.Failed) { info.Result = EligibilityResult.NeedsReclaim; return info; }
             bool jobActive = poi.lockInstance != null && poi.lockInstance.IsLocked; // vanilla: someone is on a mission there
-            if (state == PoiState.Contested)
+            if (kind == ContractKind.Claim)
             {
-                info.Result = jobActive ? EligibilityResult.QuestActive : EligibilityResult.NeedsReclaim;
-                if (jobActive) info.LockDetail = LockDetail(poi);
-                return info;
+                if (state == PoiState.Claimed) { info.Result = EligibilityResult.AlreadyClaimed; return info; }
+                if (state == PoiState.Failed) { info.Result = EligibilityResult.NeedsReclaim; return info; }
+                if (state == PoiState.Contested)
+                {
+                    info.Result = jobActive ? EligibilityResult.QuestActive : EligibilityResult.NeedsReclaim;
+                    if (jobActive) info.LockDetail = LockDetail(poi);
+                    return info;
+                }
+            }
+            else
+            {
+                // Reclaim: claimed, failed, or contested with nobody on it (a mission there ended without
+                // resolving it). The location must be claimed before a bedroll or land claim matters.
+                if (state == PoiState.Wild) { info.Result = EligibilityResult.NotClaimed; return info; }
+                if (state == PoiState.Contested && jobActive)
+                { info.Result = EligibilityResult.QuestActive; info.LockDetail = LockDetail(poi); return info; }
             }
 
             // Bedroll or land claim: lasting while it is there. Vanilla checks it last, after the temporary ones.

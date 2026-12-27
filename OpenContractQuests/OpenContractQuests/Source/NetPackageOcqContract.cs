@@ -6,13 +6,15 @@ namespace OCQ
     public class NetPackageOcqContractRequest : NetPackage
     {
         ContractMode mode;
+        ContractKind kind;
         ContractType type;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
 
-        public NetPackageOcqContractRequest Setup(ContractMode _mode, ContractType _type)
+        public NetPackageOcqContractRequest Setup(ContractMode _mode, ContractKind _kind, ContractType _type)
         {
             mode = _mode;
+            kind = _kind;
             type = _type;
             return this;
         }
@@ -20,6 +22,7 @@ namespace OCQ
         public override void read(PooledBinaryReader _reader)
         {
             mode = (ContractMode)_reader.ReadByte();
+            kind = (ContractKind)_reader.ReadByte();
             type = (ContractType)_reader.ReadByte();
         }
 
@@ -28,6 +31,7 @@ namespace OCQ
             base.write(_writer);
             BinaryWriter w = _writer;
             w.Write((byte)mode);
+            w.Write((byte)kind);
             w.Write((byte)type);
         }
 
@@ -35,9 +39,9 @@ namespace OCQ
         {
             if (_world == null || Sender == null) return;
             if (!(_world.GetEntity(Sender.entityId) is EntityPlayer player)) return;
-            EligibilityInfo info = ContractUse.Evaluate(player, mode, type);
+            EligibilityInfo info = ContractUse.Evaluate(player, mode, kind, type);
             SingletonMonoBehaviour<ConnectionManager>.Instance.SendPackage(
-                NetPackageManager.GetPackage<NetPackageOcqContractResult>().Setup(mode, type, info),
+                NetPackageManager.GetPackage<NetPackageOcqContractResult>().Setup(mode, kind, type, info),
                 _onlyClientsAttachedToAnEntity: false, player.entityId);
         }
     }
@@ -46,14 +50,16 @@ namespace OCQ
     public class NetPackageOcqContractResult : NetPackage
     {
         ContractMode mode;
+        ContractKind kind;
         ContractType type;
         EligibilityInfo info;
 
         public override NetPackageDirection PackageDirection => NetPackageDirection.ToClient;
 
-        public NetPackageOcqContractResult Setup(ContractMode _mode, ContractType _type, EligibilityInfo _info)
+        public NetPackageOcqContractResult Setup(ContractMode _mode, ContractKind _kind, ContractType _type, EligibilityInfo _info)
         {
             mode = _mode;
+            kind = _kind;
             type = _type;
             info = _info;
             return this;
@@ -62,6 +68,7 @@ namespace OCQ
         public override void read(PooledBinaryReader _reader)
         {
             mode = (ContractMode)_reader.ReadByte();
+            kind = (ContractKind)_reader.ReadByte();
             type = (ContractType)_reader.ReadByte();
             info.Result = (EligibilityResult)_reader.ReadByte();
             info.PoiName = _reader.ReadString();
@@ -78,6 +85,7 @@ namespace OCQ
             base.write(_writer);
             BinaryWriter w = _writer;
             w.Write((byte)mode);
+            w.Write((byte)kind);
             w.Write((byte)type);
             w.Write((byte)info.Result);
             w.Write(info.PoiName ?? "");
@@ -90,7 +98,7 @@ namespace OCQ
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
         {
-            ContractUse.Show(_world?.GetPrimaryPlayer(), mode, type, info);
+            ContractUse.Show(_world?.GetPrimaryPlayer(), mode, kind, type, info);
         }
     }
 }

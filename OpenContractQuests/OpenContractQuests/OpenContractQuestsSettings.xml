@@ -36,6 +36,19 @@
 	     Better Barter perk apply on top, as for any item. -->
 	<ClaimContractPrice value="500"/>
 
+	<!-- RECLAIM CONTRACTS AT TRADERS
+	     For locations that are already claimed, failed, or left mid-mission. Same rules as
+	     ClaimContractStock above. Defaults: 1 of each type from trader tier 2, +1 per tier (5 each at tier 6). -->
+	<ReclaimContractStock>
+		<Clear        fromTraderTier="2" count="1" perTier="1"/>
+		<FetchClear   fromTraderTier="2" count="1" perTier="1"/>
+		<Infested     fromTraderTier="2" count="1" perTier="1"/>
+		<RestorePower fromTraderTier="2" count="1" perTier="1"/>
+	</ReclaimContractStock>
+
+	<!-- Base price of a Reclaim contract. -->
+	<ReclaimContractPrice value="1000"/>
+
 	<!-- FAILED LOCATIONS
 	     If a clear-type mission (contract or vanilla) fails after its rally point reset the location,
 	     the location is "failed": its rooms respawn as in vanilla, Claim contracts are refused there

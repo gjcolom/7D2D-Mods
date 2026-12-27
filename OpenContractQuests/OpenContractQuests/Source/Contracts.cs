@@ -7,6 +7,9 @@ namespace OCQ
 {
     public enum ContractType { Clear, FetchClear, Infested, RestorePower }
 
+    /// <summary>Claim: wild locations. Reclaim: claimed, failed, or contested ones nobody is on.</summary>
+    public enum ContractKind : byte { Claim, Reclaim }
+
     /// <summary>
     /// Contract items and the "issued by" stamp.
     /// The stamp is item metadata: it is saved with the item and sent to clients with it
@@ -17,7 +20,13 @@ namespace OCQ
         public static readonly ContractType[] AllTypes =
             { ContractType.Clear, ContractType.FetchClear, ContractType.Infested, ContractType.RestorePower };
 
-        static readonly string[] claimItems = { "ocqClaimClear", "ocqClaimFetchClear", "ocqClaimInfested", "ocqClaimRestorePower" };
+        public static readonly ContractKind[] AllKinds = { ContractKind.Claim, ContractKind.Reclaim };
+
+        static readonly string[][] items =
+        {
+            new[] { "ocqClaimClear", "ocqClaimFetchClear", "ocqClaimInfested", "ocqClaimRestorePower" },
+            new[] { "ocqReclaimClear", "ocqReclaimFetchClear", "ocqReclaimInfested", "ocqReclaimRestorePower" },
+        };
         static readonly string[] typeNames = { "Clear", "Fetch/Clear", "Infested", "Restore Power" };
 
         // Metadata keys. M2c reads these to make the selling trader the quest giver.
@@ -26,37 +35,45 @@ namespace OCQ
         public const string MetaTraderPos = "ocqTraderPos";      // string: "x,y,z" trader position (vanilla's 3 m turn-in fallback)
         public const string MetaFaction = "ocqFaction";          // int: quest faction for trader points
 
-        public static string ClaimItemName(ContractType t) => claimItems[(int)t];
+        public static string ItemName(ContractKind k, ContractType t) => items[(int)k][(int)t];
         public static string TypeName(ContractType t) => typeNames[(int)t];
+        public static string KindName(ContractKind k) => k == ContractKind.Claim ? "Claim" : "Reclaim";
+        /// <summary>For log lines: "Fetch/Clear Claim", "Clear Reclaim".</summary>
+        public static string Name(ContractKind k, ContractType t) => $"{TypeName(t)} {KindName(k)}";
 
-        public static bool TryGetType(ItemValue iv, out ContractType type)
+        public static bool TryGetContract(ItemValue iv, out ContractKind kind, out ContractType type)
         {
+            kind = ContractKind.Claim;
             type = ContractType.Clear;
             ItemClass ic = iv?.ItemClass;
-            int i = ic == null ? -1 : Array.IndexOf(claimItems, ic.GetItemName());
-            if (i < 0) return false;
-            type = (ContractType)i;
-            return true;
+            if (ic == null) return false;
+            string name = ic.GetItemName();
+            foreach (ContractKind k in AllKinds)
+            {
+                int i = Array.IndexOf(items[(int)k], name);
+                if (i < 0) continue;
+                kind = k;
+                type = (ContractType)i;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>Localization key of the player-facing job name ("Clear", "Infested Clear", ...).</summary>
         public static string TypeKey(ContractType t) => "ocqType" + t;
 
-        public static bool IsContract(ItemValue iv)
-        {
-            ItemClass ic = iv?.ItemClass;
-            return ic != null && Array.IndexOf(claimItems, ic.GetItemName()) >= 0;
-        }
+        public static bool IsContract(ItemValue iv) => TryGetContract(iv, out _, out _);
 
         /// <summary>Sets the price of every contract from the settings. Runs on every machine, after items are loaded.</summary>
         public static void ApplyPrices()
         {
-            foreach (string name in claimItems)
-            {
-                ItemClass ic = ItemClass.GetItemClass(name);
-                if (ic == null) { Log.Warning($"[OCQ] Item {name} not found; is Config/items.xml installed?"); continue; }
-                ic.EconomicValue = Settings.ClaimContractPrice;
-            }
+            foreach (ContractKind k in AllKinds)
+                foreach (string name in items[(int)k])
+                {
+                    ItemClass ic = ItemClass.GetItemClass(name);
+                    if (ic == null) { Log.Warning($"[OCQ] Item {name} not found; is Config/items.xml installed?"); continue; }
+                    ic.EconomicValue = k == ContractKind.Claim ? Settings.ClaimContractPrice : Settings.ReclaimContractPrice;
+                }
         }
 
         public static void Stamp(ItemValue iv, EntityTrader trader)

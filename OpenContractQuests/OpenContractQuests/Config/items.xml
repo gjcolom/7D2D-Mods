@@ -1,5 +1,5 @@
 <configs>
-	<!-- Open Contract Quests: Claim contracts.
+	<!-- Open Contract Quests: Claim and Reclaim contracts.
 	     Sold only by quest traders, added to their stock in code at each restock
 	     (see OpenContractQuestsSettings.xml for counts, price and the trader-tier gate).
 	     Stack size 1 so each contract is its own entry; not sellable back to traders.
@@ -52,6 +52,40 @@
 			<property name="Extends" value="ocqClaimMaster"/>
 			<property name="CreativeMode" value="Player"/>
 			<property name="DescriptionKey" value="ocqClaimRestorePowerDesc"/>
+			<property name="CustomIconTint" value="78ffa0"/>
+		</item>
+
+
+		<!-- Reclaim contracts: same item, a different note icon so they stand apart from Claims. -->
+		<item name="ocqReclaimClear">
+			<property name="Extends" value="ocqClaimMaster"/>
+			<property name="CreativeMode" value="Player"/>
+			<property name="CustomIcon" value="challengeQuestMaster"/>
+			<property name="DescriptionKey" value="ocqReclaimClearDesc"/>
+			<property name="CustomIconTint" value="b4d2ff"/>
+		</item>
+
+		<item name="ocqReclaimFetchClear">
+			<property name="Extends" value="ocqClaimMaster"/>
+			<property name="CreativeMode" value="Player"/>
+			<property name="CustomIcon" value="challengeQuestMaster"/>
+			<property name="DescriptionKey" value="ocqReclaimFetchClearDesc"/>
+			<property name="CustomIconTint" value="ffd26e"/>
+		</item>
+
+		<item name="ocqReclaimInfested">
+			<property name="Extends" value="ocqClaimMaster"/>
+			<property name="CreativeMode" value="Player"/>
+			<property name="CustomIcon" value="challengeQuestMaster"/>
+			<property name="DescriptionKey" value="ocqReclaimInfestedDesc"/>
+			<property name="CustomIconTint" value="ff7070"/>
+		</item>
+
+		<item name="ocqReclaimRestorePower">
+			<property name="Extends" value="ocqClaimMaster"/>
+			<property name="CreativeMode" value="Player"/>
+			<property name="CustomIcon" value="challengeQuestMaster"/>
+			<property name="DescriptionKey" value="ocqReclaimRestorePowerDesc"/>
 			<property name="CustomIconTint" value="78ffa0"/>
 		</item>
 

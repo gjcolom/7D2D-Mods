@@ -27,7 +27,13 @@ namespace OCQ
 
         /// <summary>Claim contracts per restock, indexed by ContractType.</summary>
         public static StockEntry[] Stock;
+        /// <summary>Reclaim contracts per restock, indexed by ContractType.</summary>
+        public static StockEntry[] ReclaimStock;
         public static int ClaimContractPrice;
+        public static int ReclaimContractPrice;
+
+        public static StockEntry StockFor(ContractKind k, ContractType t) =>
+            (k == ContractKind.Claim ? Stock : ReclaimStock)[(int)t];
         public static int FailedDays; // 0: use the world's loot respawn days
 
         /// <summary>Days a Failed POI stays Failed: the setting, or the world's loot respawn days (7 if that is off).</summary>
@@ -54,7 +60,15 @@ namespace OCQ
                 new StockEntry(2, 5, 1), // Infested: from tier 2, 5 there, +1 per tier
                 new StockEntry(2, 5, 1), // Restore Power
             };
+            ReclaimStock = new[]
+            {
+                new StockEntry(2, 1, 1), // every type: 1 at tier 2, +1 per tier
+                new StockEntry(2, 1, 1),
+                new StockEntry(2, 1, 1),
+                new StockEntry(2, 1, 1),
+            };
             ClaimContractPrice = 500;
+            ReclaimContractPrice = 1000;
             FailedDays = 0;
         }
 
@@ -72,21 +86,12 @@ namespace OCQ
                 KeepClaimedPOIsClear = B(root, "KeepClaimedPOIsClear", KeepClaimedPOIsClear);
                 Log = B(root, "Log", Log);
                 ClaimContractPrice = I(root, "ClaimContractPrice", ClaimContractPrice, 1);
+                ReclaimContractPrice = I(root, "ReclaimContractPrice", ReclaimContractPrice, 1);
                 FailedDays = I(root, "FailedLocationDays", FailedDays, 0);
-                XElement stock = root.Element("ClaimContractStock");
-                if (stock != null)
-                {
-                    string[] names = { "Clear", "FetchClear", "Infested", "RestorePower" };
-                    for (int i = 0; i < names.Length; i++)
-                    {
-                        XElement e = stock.Element(names[i]);
-                        if (e == null) continue;
-                        Stock[i] = new StockEntry(Att(e, "fromTraderTier", Stock[i].FromTraderTier, 1),
-                            Att(e, "count", Stock[i].Count, 0), Att(e, "perTier", Stock[i].PerTier, 0));
-                    }
-                }
-                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, log {Log}, claim contract price {ClaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, " +
-                    $"stock Clear {S(0)}, Fetch/Clear {S(1)}, Infested {S(2)}, Restore Power {S(3)}");
+                ReadStock(root.Element("ClaimContractStock"), Stock);
+                ReadStock(root.Element("ReclaimContractStock"), ReclaimStock);
+                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, log {Log}, claim contract price {ClaimContractPrice}, reclaim contract price {ReclaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, " +
+                    $"claim stock {S(Stock)}; reclaim stock {S(ReclaimStock)}");
             }
             catch (Exception ex)
             {
@@ -124,6 +129,25 @@ namespace OCQ
             return n;
         }
 
-        static string S(int i) => $"{Stock[i].Count} from trader tier {Stock[i].FromTraderTier} +{Stock[i].PerTier}/tier";
+        static void ReadStock(XElement stock, StockEntry[] into)
+        {
+            if (stock == null) return;
+            string[] names = { "Clear", "FetchClear", "Infested", "RestorePower" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                XElement e = stock.Element(names[i]);
+                if (e == null) continue;
+                into[i] = new StockEntry(Att(e, "fromTraderTier", into[i].FromTraderTier, 1),
+                    Att(e, "count", into[i].Count, 0), Att(e, "perTier", into[i].PerTier, 0));
+            }
+        }
+
+        static string S(StockEntry[] a)
+        {
+            var parts = new string[a.Length];
+            for (int i = 0; i < a.Length; i++)
+                parts[i] = $"{Contracts.TypeName((ContractType)i)} {a[i].Count} from trader tier {a[i].FromTraderTier} +{a[i].PerTier}/tier";
+            return string.Join(", ", parts);
+        }
     }
 }
