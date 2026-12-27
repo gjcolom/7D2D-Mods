@@ -307,7 +307,8 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
   - Crafted stat items get the loot roll (crafter's game stage) plus perk bonuses.
   - Transpilers on `XUiC_RecipeStack.outputStack` and `TileEntityWorkstation.HandleRecipeQueue`, after `newobj ItemValue(int,int,int,bool,string[],float)`.
   - **Tuning:** every value lives in `CraftedBonusesSettings.xml` in the mod folder (v1.1.0): world chance ×1/3, crafted ceiling 0.8, per-level table, perk overrides. Don't hardcode new values; add them there.
-  - **Healthy log:** `[MCRA] Settings loaded: ...` and `[MCRA] Crafted Bonuses v1.1.0 active`, then one `[MCRA] craft: ...` / `[MCRA] workstation: ...` line per crafted weapon or tool.
+  - **Healthy log:** `[MCRA] Settings loaded: ...` and `[MCRA] Crafted Bonuses v1.3.0 active`, then one `[MCRA] craft: ...` / `[MCRA] workstation: ...` line per crafted weapon or tool.
+  - **v1.3.0 (2026-12-27, made on the Windows PC, merged from branch `make-crafting-relevant-again`):** bonuses ignore crafted quality (always the item's Q6 rows), and a lost-perk fix for saved/shared workstation queues. Installed on both PCs. Quality fix user-tested on both (Linux: Q1 SKS, perkdeadeye=3, 2 bonuses, MagazineSize +88.5%). **Lost-perk fix not tested yet** (user will test later); no release zip until then. Details: `MakeCraftingRelevantAgain/DESIGN.md` "v1.3.0".
   - **Broken after update:** `[MCRA] ... injection point not found`.
   - Build in `Source/` with `dotnet build -c Release`, then `rm -rf Source/obj Source/bin`.
 
