@@ -51,7 +51,7 @@ Every tuning value goes in XML: the toggles in `OpenContractQuestsSettings.xml`,
   - Abandoning before the rally point left the POI Claimed.
   - Rally point → Contested; cancel → Wild.
   - A Fetch on a wild POI didn't claim it.
-  - **Deferred (user):** a completed Fetch on a *claimed* POI should make it Wild. Test it later: `ocq claim` before the rally point, activate (Contested), complete (Wild).
+  - **Fetch on a claimed POI: passed 2026-12-27.** The Burns Cabin (`cabin_14`): `ocq claim`, then rally point (Contested), then Fetch completed (Wild), with vanilla respawn timers back on the cleared rooms.
   - States: Wild / Claimed / Contested (see DESIGN.md).
   - `ocq` now shows the claim state and, for each volume, "respawn: never (claimed)" or the vanilla timer.
   - Testing subcommands: `ocq list`, `ocq claim`, `ocq wild`.

@@ -336,7 +336,7 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
   4. vanilla-missions toggle and Chunk Reset protection.
 - **Progress:**
   - M0 (v0.1.0, `ocq` command) user-tested 2026-12-26.
-  - **M1 (v0.2.0) user-tested 2026-12-26:** claimed-POI list, Wild/Claimed/Contested, respawn suppression. Only the Fetch-on-claimed check is deferred (see ROADMAP).
+  - **M1 (v0.2.0) user-tested 2026-12-26:** claimed-POI list, Wild/Claimed/Contested, respawn suppression. Fetch-on-claimed check passed 2026-12-27.
   - Paused after M1 at the user's request. Next is M2a (Claim contract items and trader stock).
 - **Healthy log:** `[OCQ] Open Contract Quests v0.2.0 active` and `[OCQ] Loaded N claimed POIs from …/OpenContractQuests.xml` (or "No claimed-POI file yet").
 - **Don't start the next milestone without the user's go-ahead.**
