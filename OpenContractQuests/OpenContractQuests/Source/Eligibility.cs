@@ -9,8 +9,10 @@ namespace OCQ
         NotAtLocation,    // not standing inside a POI
         WrongSite,        // tier 0, no sleepers, or the POI doesn't take this mission type
         NoJobForTier,     // no vanilla quest of this type at this tier (e.g. tier 1 Fetch/Clear until M2c adds it)
-        AlreadyClaimed,   // Claim on a claimed or contested POI
+        AlreadyClaimed,   // Claim on a claimed POI
+        NeedsReclaim,     // Claim on a failed POI, or a contested one nobody is on (M3: Reclaim works there)
         QuestActive,      // vanilla quest lock: someone is running a mission there
+        Cooldown,         // vanilla quest lock: a mission there just ended (2 in-game hours)
         PlayerInside,     // another player (not in your party) is inside
         Bedroll,
         LandClaim,
@@ -22,6 +24,10 @@ namespace OCQ
         public string PoiName;   // prefab name; clients localize it
         public int PoiTier;
         public int MissionTier;
+        public Vector3i PoiPos;  // bounding box: the quest's POIPosition / POISize
+        public Vector3i PoiSize;
+        public ulong LockedUntil; // Cooldown: world time when new missions are allowed again
+        public string LockDetail; // server log only, not sent: who holds vanilla's quest lock
     }
 
     /// <summary>
@@ -41,6 +47,8 @@ namespace OCQ
             if (poi == null || poi.prefab == null) { info.Result = EligibilityResult.NotAtLocation; return info; }
 
             info.PoiName = poi.prefab.PrefabName;
+            info.PoiPos = poi.boundingBoxPosition;
+            info.PoiSize = poi.boundingBoxSize;
             info.PoiTier = poi.prefab.DifficultyTier;
             info.MissionTier = MissionTier(type, info.PoiTier);
 
@@ -54,12 +62,38 @@ namespace OCQ
             q.SetupTags();
             if (!poi.prefab.GetQuestTag(q.QuestTags)) { info.Result = EligibilityResult.WrongSite; return info; }
 
-            if (ClaimStore.Get(poi) != PoiState.Wild) { info.Result = EligibilityResult.AlreadyClaimed; return info; }
-
-            var pos2 = new Vector2(poi.boundingBoxPosition.x, poi.boundingBoxPosition.z);
-            switch (QuestEventManager.Current.CheckForPOILockouts(player.entityId, pos2, out ulong _))
+            // Message priority (DESIGN.md): what can never change comes first (tier 0, no sleepers, wrong mission type,
+            // above); then the claim state, which a bedroll or land-claim message must not hide (removing those
+            // wouldn't make a claimed location claimable); then the temporary reasons, so the player is never told
+            // to come back later in vain.
+            PoiState state = ClaimStore.Get(poi);
+            if (state == PoiState.Claimed) { info.Result = EligibilityResult.AlreadyClaimed; return info; }
+            if (state == PoiState.Failed) { info.Result = EligibilityResult.NeedsReclaim; return info; }
+            bool jobActive = poi.lockInstance != null && poi.lockInstance.IsLocked; // vanilla: someone is on a mission there
+            if (state == PoiState.Contested)
             {
-                case QuestEventManager.POILockoutReasonTypes.QuestLock: info.Result = EligibilityResult.QuestActive; return info;
+                info.Result = jobActive ? EligibilityResult.QuestActive : EligibilityResult.NeedsReclaim;
+                if (jobActive) info.LockDetail = LockDetail(poi);
+                return info;
+            }
+
+            // Bedroll or land claim: lasting while it is there. Vanilla checks it last, after the temporary ones.
+            switch (poi.CheckForAnyPlayerHome(GameManager.Instance.World))
+            {
+                case GameUtils.EPlayerHomeType.Bedroll: info.Result = EligibilityResult.Bedroll; return info;
+                case GameUtils.EPlayerHomeType.Landclaim: info.Result = EligibilityResult.LandClaim; return info;
+            }
+
+            // Temporary: a job in progress, the 2-hour cooldown after one, another player inside.
+            var pos2 = new Vector2(poi.boundingBoxPosition.x, poi.boundingBoxPosition.z);
+            switch (QuestEventManager.Current.CheckForPOILockouts(player.entityId, pos2, out ulong until))
+            {
+                case QuestEventManager.POILockoutReasonTypes.QuestLock:
+                    // Same split as vanilla's rally point: no end time = people are on it; an end time = cooldown.
+                    info.LockedUntil = until;
+                    info.LockDetail = LockDetail(poi);
+                    info.Result = until == 0 ? EligibilityResult.QuestActive : EligibilityResult.Cooldown;
+                    return info;
                 case QuestEventManager.POILockoutReasonTypes.PlayerInside: info.Result = EligibilityResult.PlayerInside; return info;
                 case QuestEventManager.POILockoutReasonTypes.Bedroll: info.Result = EligibilityResult.Bedroll; return info;
                 case QuestEventManager.POILockoutReasonTypes.LandClaim: info.Result = EligibilityResult.LandClaim; return info;
@@ -68,6 +102,9 @@ namespace OCQ
             info.Result = EligibilityResult.Ok;
             return info;
         }
+
+        static string LockDetail(PrefabInstance poi) => poi.lockInstance == null ? null :
+            $"lock held by entities [{string.Join(", ", poi.lockInstance.LockedByEntities)}], locked {poi.lockInstance.IsLocked}";
 
         /// <summary>Infested missions run one tier above the POI (vanilla: tierN_clear_infested uses tier N-1 POIs).</summary>
         public static int MissionTier(ContractType type, int poiTier) => type == ContractType.Infested ? poiTier + 1 : poiTier;

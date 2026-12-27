@@ -28,6 +28,18 @@ namespace OCQ
         /// <summary>Claim contracts per restock, indexed by ContractType.</summary>
         public static StockEntry[] Stock;
         public static int ClaimContractPrice;
+        public static int FailedDays; // 0: use the world's loot respawn days
+
+        /// <summary>Days a Failed POI stays Failed: the setting, or the world's loot respawn days (7 if that is off).</summary>
+        public static int FailedDaysEffective
+        {
+            get
+            {
+                if (FailedDays > 0) return FailedDays;
+                int d = GamePrefs.GetInt(EnumGamePrefs.LootRespawnDays);
+                return d > 0 ? d : 7;
+            }
+        }
 
         static Settings() { ResetDefaults(); }
 
@@ -43,6 +55,7 @@ namespace OCQ
                 new StockEntry(2, 5, 1), // Restore Power
             };
             ClaimContractPrice = 500;
+            FailedDays = 0;
         }
 
         public static void Load(string modPath)
@@ -59,6 +72,7 @@ namespace OCQ
                 KeepClaimedPOIsClear = B(root, "KeepClaimedPOIsClear", KeepClaimedPOIsClear);
                 Log = B(root, "Log", Log);
                 ClaimContractPrice = I(root, "ClaimContractPrice", ClaimContractPrice, 1);
+                FailedDays = I(root, "FailedLocationDays", FailedDays, 0);
                 XElement stock = root.Element("ClaimContractStock");
                 if (stock != null)
                 {
@@ -71,7 +85,7 @@ namespace OCQ
                             Att(e, "count", Stock[i].Count, 0), Att(e, "perTier", Stock[i].PerTier, 0));
                     }
                 }
-                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, log {Log}, claim contract price {ClaimContractPrice}, " +
+                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, log {Log}, claim contract price {ClaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, " +
                     $"stock Clear {S(0)}, Fetch/Clear {S(1)}, Infested {S(2)}, Restore Power {S(3)}");
             }
             catch (Exception ex)

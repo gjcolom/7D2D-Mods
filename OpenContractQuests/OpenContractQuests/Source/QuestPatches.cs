@@ -23,7 +23,7 @@ namespace OCQ
         }
     }
 
-    /// <summary>A mission failed or was abandoned. Only matters if its rally point had reset a claimed POI (Contested).</summary>
+    /// <summary>A mission failed or was abandoned. Only matters if its rally point had reset the POI (Contested).</summary>
     [HarmonyPatch(typeof(Quest), nameof(Quest.CloseQuest))]
     static class Patch_Quest_CloseQuest
     {
@@ -33,13 +33,15 @@ namespace OCQ
             if (__instance?.OwnerJournal == null) return;
             if (!__instance.GetPositionData(out Vector3 pos, Quest.PositionDataTypes.POIPosition)) return;
             if (Settings.Log) Log.Out($"[OCQ] Quest {__instance.ID} ended as {finalState}, POI {pos}");
-            PoiEvents.Report(PoiEventKind.MissionFailed, pos, __instance.OwnerJournal.OwnerPlayer);
+            bool clearType = __instance.QuestTags.Test_AnySet(QuestEventManager.clearTag);
+            PoiEvents.Report(clearType ? PoiEventKind.MissionFailed : PoiEventKind.NonClearFailed, pos, __instance.OwnerJournal.OwnerPlayer);
         }
     }
 
     /// <summary>
     /// Server: a mission's rally point was activated and its POI is about to be reset.
-    /// A claimed POI becomes Contested until the mission clears it (Claimed) or fails (Wild).
+    /// Contested until the mission clears it (Claimed) or fails (clear-type: Failed; Fetch: Wild):
+    /// any mission on a claimed POI, and clear-type missions on wild or failed POIs.
     /// </summary>
     [HarmonyPatch(typeof(QuestEventManager), nameof(QuestEventManager.QuestLockPOI))]
     static class Patch_QuestEventManager_QuestLockPOI
@@ -49,9 +51,13 @@ namespace OCQ
             if (!ClaimStore.Loaded) return;
             List<PrefabInstance> pois = GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabsFromWorldPosInside(prefabPos, questTags);
             if (pois == null) return;
+            bool clearType = questTags.Test_AnySet(QuestEventManager.clearTag);
             foreach (PrefabInstance poi in pois)
-                if (ClaimStore.Get(poi) == PoiState.Claimed)
+            {
+                PoiState s = ClaimStore.Get(poi);
+                if (s == PoiState.Claimed || (clearType && (s == PoiState.Wild || s == PoiState.Failed)))
                     ClaimStore.Set(poi, PoiState.Contested, "a mission's rally point reset it");
+            }
         }
     }
 }

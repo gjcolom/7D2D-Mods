@@ -6,7 +6,8 @@ namespace OCQ
     {
         ClearedByMission = 0,    // a clear-type mission finished its objectives (phase-4 UnlockPOI action)
         CompletedWithoutClear = 1, // a non-clearing mission (vanilla Fetch) finished its objectives there
-        MissionFailed = 2,       // a mission there failed or was abandoned
+        MissionFailed = 2,       // a clear-type mission there failed or was abandoned
+        NonClearFailed = 3,      // a non-clearing mission (vanilla Fetch) there failed or was abandoned
     }
 
     /// <summary>
@@ -54,10 +55,31 @@ namespace OCQ
                         ClaimStore.Set(poi, PoiState.Wild, $"a non-clearing mission (Fetch) completed there, reported by {who}");
                     break;
                 case PoiEventKind.MissionFailed:
-                    if (state == PoiState.Contested)
-                        ClaimStore.Set(poi, PoiState.Wild, $"the mission that reset it failed or was abandoned, reported by {who}");
+                case PoiEventKind.NonClearFailed:
+                    // Only after the mission's rally point reset the POI (Contested).
+                    if (state != PoiState.Contested) return;
+                    // Party: the POI fails only when the last member still on the mission fails.
+                    // Vanilla's quest lock lists everyone on it; the reporter's copy removes itself right after this.
+                    if (OthersStillOnIt(poi, reporter))
+                    {
+                        Log.Out($"[OCQ] {poi.prefab?.PrefabName} : {who}'s mission ended, others are still on it; no change");
+                        return;
+                    }
+                    if (kind == PoiEventKind.MissionFailed)
+                        ClaimStore.Set(poi, PoiState.Failed, $"the clear-type mission that reset it failed or was abandoned, reported by {who}");
+                    else
+                        ClaimStore.Set(poi, PoiState.Wild, $"the Fetch mission that reset it failed or was abandoned, reported by {who}");
                     break;
             }
+        }
+
+        static bool OthersStillOnIt(PrefabInstance poi, EntityPlayer reporter)
+        {
+            QuestLockInstance l = poi.lockInstance;
+            if (l == null || !l.IsLocked) return false;
+            foreach (int id in l.LockedByEntities)
+                if (reporter == null || id != reporter.entityId) return true;
+            return false;
         }
 
         /// <summary>Same lookup vanilla uses for a quest's POI position (QuestEventManager.CheckForPOILockouts).</summary>

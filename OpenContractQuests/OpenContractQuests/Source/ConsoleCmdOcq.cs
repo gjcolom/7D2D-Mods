@@ -55,11 +55,11 @@ namespace OCQ
 
             Prefab p = poi.prefab;
             PoiState state = ClaimStore.Get(poi);
-            bool kept = Settings.KeepClaimedPOIsClear && state != PoiState.Wild;
+            bool kept = Settings.KeepClaimedPOIsClear && ClaimStore.IsProtected(poi);
             Out($"POI: {Localization.Get(poi.location.Name)} ({p.PrefabName}), tier {p.DifficultyTier}");
             Out($"Quest tags: {(p.questTags.IsEmpty ? "(none)" : p.questTags.ToString())}");
             Out($"Position: {poi.boundingBoxPosition}, size {poi.boundingBoxSize}");
-            Out($"Claim state: {state}{(state != PoiState.Wild && !Settings.KeepClaimedPOIsClear ? " (KeepClaimedPOIsClear is off: vanilla respawns)" : "")}");
+            Out($"Claim state: {state}{(ClaimStore.IsProtected(poi) && !Settings.KeepClaimedPOIsClear ? " (KeepClaimedPOIsClear is off: vanilla respawns)" : "")}");
 
             List<SleeperVolume> vols = poi.sleeperVolumes;
             int cleared = 0;

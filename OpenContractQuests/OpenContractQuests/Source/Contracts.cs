@@ -88,6 +88,10 @@ namespace OCQ
             return string.Format(Localization.Get("ocqIssuedBy"), Localization.Get(cls), MapCoords(pos));
         }
 
+        /// <summary>Localized name of the issuing trader ("Trader Rekt").</summary>
+        public static string TraderName(ItemValue iv) =>
+            iv.TryGetMetadata(MetaTraderClass, out string cls) ? Localization.Get(cls) : Localization.Get("ocqTraderUnknown");
+
         // Same style as the game's map: z is north/south, x is east/west.
         public static string MapCoords(Vector3 p)
         {

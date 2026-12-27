@@ -16,7 +16,6 @@ ocqTypeRestorePower,UI,Label,,,Restore Power
 ocqWheelStart,UI,Label,,,Start Claim
 ocqWheelCheck,UI,Label,,,Check Eligibility
 ocqEligOk,UI,Label,,,"You can start a Tier {2} {0} quest at {1}."
-ocqStartNotYet,UI,Label,,,"Tier {2} {0} quest at {1}: eligible. (Starting quests comes in the next update.)"
 ocqEligNotAtLocation,UI,Label,,,You need to be at a location to use this contract.
 ocqEligWrongSite,UI,Label,,,This contract cannot be used at this location.
 ocqEligClaimed,UI,Label,,,This location is already claimed.
@@ -25,4 +24,10 @@ ocqEligPlayerInside,UI,Label,,,Another player is inside this location.
 ocqEligBedroll,UI,Label,,,A bedroll is too close.
 ocqEligLandClaim,UI,Label,,,A land claim is too close.
 ocqEligUnstamped,UI,Label,,,This contract wasn't issued by a trader.
+ocqPendingJob,UI,Label,,,Finish your current job for {0} first.
+ocqTraderUnknown,UI,Label,,,the trader
 ocqEligUnavailable,UI,Label,,,Contracts can't be used right now.
+ocqEligNeedsReclaim,UI,Label,,,This location needs a Reclaim contract.
+quest_tier1_fetch_clear,quests,Quest,,,Tier 1 Fetch / Clear
+quest_tier1_restore_power,quests,Quest,,,Tier 1 Restore Power
+quest_tier5_restore_power,quests,Quest,,,Tier 5 Restore Power

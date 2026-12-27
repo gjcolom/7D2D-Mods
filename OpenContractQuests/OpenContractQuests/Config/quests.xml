@@ -1,0 +1,66 @@
+<configs>
+	<!-- Open Contract Quests: quest tiers vanilla doesn't have, so contracts work at every location tier.
+	     Never offered by traders (not in any quest_list); only contracts start them.
+	     Built from vanilla's own tier templates; rewards extrapolated from the neighbouring vanilla tiers
+	     (Fetch/Clear and Restore Power pay a little more than Clear at the same tier, as in vanilla).
+	     Offer texts reuse vanilla's. -->
+	<append xpath="/quests">
+
+		<quest id="tier1_fetch_clear" template="tier2_fetch_clear">
+			<variable name="name" value="quest_tier1_fetch_clear"/>
+			<variable name="offer" value="quest_tier2_fetch_clear_offer"/>
+			<variable name="difficulty" value="1"/>
+			<variable name="extra_tags" value=""/>
+			<variable name="biome_filter_type" value="SameBiome"/>
+
+			<reward type="Exp" value="3370"/>
+			<reward type="Item" id="casinoCoin" value="550"/>
+
+			<reward type="LootItem" id="groupQuestFood,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestResourcesT0" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestResourcesT0,groupQuestT1SkillMagazineBundle" ischosen="true" value="1"/>
+		</quest>
+
+		<quest id="tier1_restore_power" template="tier2_restore_power">
+			<variable name="name" value="quest_tier1_restore_power"/>
+			<variable name="offer" value="quest_tier2_restore_power_offer"/>
+			<variable name="difficulty" value="1"/>
+			<variable name="extra_tags" value=""/>
+
+			<reward type="Exp" value="3370"/>
+			<reward type="Item" id="casinoCoin" value="650"/>
+
+			<reward type="LootItem" id="groupQuestFood,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestResourcesT0" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestResourcesT0,groupQuestT1SkillMagazineBundle" ischosen="true" value="1"/>
+		</quest>
+
+		<quest id="tier5_restore_power" template="tier2_restore_power">
+			<variable name="name" value="quest_tier5_restore_power"/>
+			<variable name="offer" value="quest_tier4_restore_power_offer"/>
+			<variable name="difficulty" value="5"/>
+			<variable name="extra_tags" value=""/>
+			<variable name="biome_filter_type" value="AnyBiome"/>
+
+			<reward type="Exp" value="16900"/>
+			<reward type="Item" id="casinoCoin" value="2500"/>
+
+			<reward type="LootItem" id="groupQuestArmorResources" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestFood,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="5"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="5"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="5"/>
+			<reward type="LootItem" id="groupQuestMedical,groupQuestAmmo,groupQuestSchematics" ischosen="true" value="5"/>
+			<reward type="LootItem" id="groupQuestGas" ischosen="true" value="1"/>
+			<reward type="LootItem" id="groupQuestResourcesT1,groupQuestT1SkillMagazineBundle" ischosen="true" value="5"/>
+		</quest>
+
+	</append>
+</configs>

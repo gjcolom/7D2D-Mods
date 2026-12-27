@@ -339,8 +339,9 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
   - **M1 (v0.2.0) user-tested 2026-12-26:** claimed-POI list, Wild/Claimed/Contested, respawn suppression. Fetch-on-claimed check passed 2026-12-27.
   - **M2a (v0.3.0) user-tested 2026-12-27:** 4 Claim contract items (`Config/items.xml`, `Config/Localization.csv`; the game ignores `Localization.txt`), stock added in code at each quest-trader restock (fixed counts per trader tier, tier-2 gate), stamped with the selling trader ("Issued by"), not resellable. `ocq stock` / `ocq restock` for testing. Review decisions: `OPEN_QUESTIONS.md`.
   - **M2b (v0.4.0) user-tested 2026-12-27:** hold-R wheel (Start Claim / Check Eligibility; opened by patching `Inventory.IsHoldingDynamicMelee`, used only by the wheel check), server eligibility check with vanilla's rules, NetPackages for client/server.
-  - Next is M2c (the mission itself). Player-facing text is drafted for the user's approval (rules in ROADMAP.md).
-- **Healthy log:** `[OCQ] Open Contract Quests v0.4.0 active`, a `[OCQ] Restock: ...` line when a trader restocks, and `[OCQ] Loaded N claimed POIs from …/OpenContractQuests.xml` (or "No claimed-POI file yet").
+  - **M2c (v0.5.0) committed 2026-12-27:** Start Claim opens vanilla's quest offer with the location preset and the issuing trader as quest giver; Failed state; message priority (DESIGN.md); one unfinished job per trader. Remaining M2c checks are listed in ROADMAP.md. Dev settings have `<Log value="true"/>`: every testable outcome must reach the log (user rule); set false at M5.
+  - Next is M3 (Reclaim contracts). Player-facing text is drafted for the user's approval (rules in ROADMAP.md).
+- **Healthy log:** `[OCQ] Open Contract Quests v0.5.0 active`, a `[OCQ] Restock: ...` line when a trader restocks, and `[OCQ] Loaded N claimed POIs from …/OpenContractQuests.xml` (or "No claimed-POI file yet").
 - **Don't start the next milestone without the user's go-ahead.**
 
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)

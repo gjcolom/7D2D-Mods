@@ -9,7 +9,8 @@ namespace OCQ
     {
         Wild = 0,      // not in the list: vanilla behavior
         Claimed = 1,   // cleared through a mission; cleared sleeper volumes don't respawn
-        Contested = 2, // a mission's rally point reset a claimed POI; clearing it claims it again, failing it makes it wild
+        Contested = 2, // a mission's rally point reset it; clearing it claims it, failing a clear-type mission makes it Failed
+        Failed = 3,    // a clear-type mission failed after resetting it: vanilla respawns, only a Reclaim works; wild again after the respawn time
     }
 
     /// <summary>
@@ -28,6 +29,7 @@ namespace OCQ
         {
             public PoiState State;
             public string Name;
+            public ulong Until; // Failed only: world time when it turns wild again
         }
 
         public static bool Loaded => loaded;
@@ -51,7 +53,8 @@ namespace OCQ
                 {
                     var key = new Vector3i((int)e.Attribute("x"), (int)e.Attribute("y"), (int)e.Attribute("z"));
                     if (!Enum.TryParse((string)e.Attribute("state"), out PoiState st) || st == PoiState.Wild) continue;
-                    entries[key] = new Entry { State = st, Name = (string)e.Attribute("name") ?? "" };
+                    ulong.TryParse((string)e.Attribute("until") ?? "0", out ulong until);
+                    entries[key] = new Entry { State = st, Name = (string)e.Attribute("name") ?? "", Until = until };
                 }
                 Log.Out($"[OCQ] Loaded {entries.Count} claimed POIs from {path}");
             }
@@ -75,9 +78,13 @@ namespace OCQ
             {
                 var root = new XElement("OpenContractQuests");
                 foreach (var kv in entries)
-                    root.Add(new XElement("poi",
+                {
+                    var el = new XElement("poi",
                         new XAttribute("x", kv.Key.x), new XAttribute("y", kv.Key.y), new XAttribute("z", kv.Key.z),
-                        new XAttribute("state", kv.Value.State.ToString()), new XAttribute("name", kv.Value.Name ?? "")));
+                        new XAttribute("state", kv.Value.State.ToString()), new XAttribute("name", kv.Value.Name ?? ""));
+                    if (kv.Value.State == PoiState.Failed) el.Add(new XAttribute("until", kv.Value.Until));
+                    root.Add(el);
+                }
                 string tmp = path + ".tmp";
                 new XDocument(root).Save(tmp);
                 if (File.Exists(path)) File.Delete(path);
@@ -91,28 +98,56 @@ namespace OCQ
 
         public static PoiState Get(PrefabInstance poi)
         {
-            if (poi == null) return PoiState.Wild;
-            return entries.TryGetValue(poi.boundingBoxPosition, out Entry e) ? e.State : PoiState.Wild;
+            if (poi == null || !entries.TryGetValue(poi.boundingBoxPosition, out Entry e)) return PoiState.Wild;
+            if (e.State == PoiState.Failed && WorldTime() >= e.Until)
+            {
+                entries.Remove(poi.boundingBoxPosition);
+                Save();
+                Log.Out($"[OCQ] {e.Name} at {poi.boundingBoxPosition}: Failed -> Wild (failure time passed)");
+                return PoiState.Wild;
+            }
+            return e.State;
         }
 
-        /// <summary>Claimed or contested: cleared sleeper volumes in it stay clear.</summary>
-        public static bool IsProtected(PrefabInstance poi) => Get(poi) != PoiState.Wild;
+        /// <summary>Claimed or contested: cleared sleeper volumes in it stay clear. Failed POIs respawn as in vanilla.</summary>
+        public static bool IsProtected(PrefabInstance poi)
+        {
+            PoiState s = Get(poi);
+            return s == PoiState.Claimed || s == PoiState.Contested;
+        }
 
         public static void Set(PrefabInstance poi, PoiState state, string reason)
         {
             if (poi == null || !loaded) return;
             PoiState old = Get(poi);
             if (old == state) return;
+            ulong until = 0;
             if (state == PoiState.Wild) entries.Remove(poi.boundingBoxPosition);
-            else entries[poi.boundingBoxPosition] = new Entry { State = state, Name = poi.prefab?.PrefabName ?? poi.name };
+            else
+            {
+                if (state == PoiState.Failed) until = WorldTime() + (ulong)Settings.FailedDaysEffective * 24000UL;
+                entries[poi.boundingBoxPosition] = new Entry { State = state, Name = poi.prefab?.PrefabName ?? poi.name, Until = until };
+            }
             Save();
-            Log.Out($"[OCQ] {poi.prefab?.PrefabName ?? poi.name} at {poi.boundingBoxPosition}: {old} -> {state} ({reason})");
+            string extra = state == PoiState.Failed ? $", wild again in {Settings.FailedDaysEffective} days" : "";
+            Log.Out($"[OCQ] {poi.prefab?.PrefabName ?? poi.name} at {poi.boundingBoxPosition}: {old} -> {state} ({reason}{extra})");
         }
+
+        static ulong WorldTime() => GameManager.Instance.World?.worldTime ?? 0;
 
         public static IEnumerable<string> Describe()
         {
             foreach (var kv in entries)
-                yield return $"{kv.Value.Name} at {kv.Key}: {kv.Value.State}";
+            {
+                string s = $"{kv.Value.Name} at {kv.Key}: {kv.Value.State}";
+                if (kv.Value.State == PoiState.Failed)
+                {
+                    ulong now = WorldTime();
+                    ulong left = kv.Value.Until > now ? kv.Value.Until - now : 0;
+                    s += $" (wild again in {left / 24000}d {left % 24000 / 1000}h)";
+                }
+                yield return s;
+            }
         }
     }
 }

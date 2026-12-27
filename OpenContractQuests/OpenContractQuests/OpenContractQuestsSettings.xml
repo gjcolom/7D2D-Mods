@@ -36,7 +36,14 @@
 	     Better Barter perk apply on top, as for any item. -->
 	<ClaimContractPrice value="500"/>
 
+	<!-- FAILED LOCATIONS
+	     If a clear-type mission (contract or vanilla) fails after its rally point reset the location,
+	     the location is "failed": its rooms respawn as in vanilla, Claim contracts are refused there
+	     and only a Reclaim contract works. After this many in-game days it is wild again.
+	     0 = the world's loot respawn days (7 by default). -->
+	<FailedLocationDays value="0"/>
+
 	<!-- Extra log lines for testing. -->
-	<Log value="false"/>
+	<Log value="true"/>
 
 </OpenContractQuests>

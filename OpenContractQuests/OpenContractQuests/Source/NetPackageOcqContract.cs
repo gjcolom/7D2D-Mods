@@ -67,6 +67,9 @@ namespace OCQ
             info.PoiName = _reader.ReadString();
             info.PoiTier = _reader.ReadInt32();
             info.MissionTier = _reader.ReadInt32();
+            info.PoiPos = StreamUtils.ReadVector3i(_reader);
+            info.PoiSize = StreamUtils.ReadVector3i(_reader);
+            info.LockedUntil = _reader.ReadUInt64();
             if (info.PoiName.Length == 0) info.PoiName = null;
         }
 
@@ -80,6 +83,9 @@ namespace OCQ
             w.Write(info.PoiName ?? "");
             w.Write(info.PoiTier);
             w.Write(info.MissionTier);
+            StreamUtils.Write(_writer, info.PoiPos);
+            StreamUtils.Write(_writer, info.PoiSize);
+            w.Write(info.LockedUntil);
         }
 
         public override void ProcessPackage(World _world, GameManager _callbacks)
