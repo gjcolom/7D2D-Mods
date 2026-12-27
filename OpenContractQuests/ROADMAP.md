@@ -72,6 +72,7 @@ Each milestone's player-facing text is drafted for the user's approval before it
 - **You test:** contracts show up as separate entries, about 15 per restock with a mix of types, each stamped, can't be sold. With only tier-1 players online: no Infested or Restore Power.
 
 **M2b: wheel and eligibility**
+- **Status:** user-tested 2026-12-27 (v0.4.0): wheel, icons (quest, search) and text approved; results read from the log: trader (tier 0) refused, no location refused, Clear at Garage 1st Construction (tier 1) eligible for Check and Start, claimed refused, wild again eligible. Not tested: bedroll, land claim, another player inside (vanilla's own check), Fetch/Clear at tier 2+. Until M2c adds `tier1_fetch_clear`, `tier1_restore_power` and `tier5_restore_power`, those combinations report "cannot be used at this location" (tested for tier 1 Fetch/Clear).
 - **What I build:**
   - **Hold-R wheel** with "Start Claim" and "Check Eligibility".
   - **The server check, using vanilla's:**

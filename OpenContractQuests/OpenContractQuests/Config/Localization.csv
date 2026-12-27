@@ -9,3 +9,20 @@ ocqClaimInfestedDesc,items,Item,,,"Take this to an eligible location and hold R 
 ocqClaimRestorePowerDesc,items,Item,,,"Take this to an eligible location and hold R to start a Restore Power quest there (its rally point only works at night). Clear it to claim the location: the rooms you clear stay clear. Return to the trader who issued it for your reward."
 ocqIssuedBy,UI,Label,,,Issued by: {0} ({1})
 ocqIssuedByUnknown,UI,Label,,,"Issued by: no trader (not bought from one, so it cannot be used)"
+ocqTypeClear,UI,Label,,,Clear
+ocqTypeFetchClear,UI,Label,,,Fetch/Clear
+ocqTypeInfested,UI,Label,,,Infested Clear
+ocqTypeRestorePower,UI,Label,,,Restore Power
+ocqWheelStart,UI,Label,,,Start Claim
+ocqWheelCheck,UI,Label,,,Check Eligibility
+ocqEligOk,UI,Label,,,"You can start a Tier {2} {0} quest at {1}."
+ocqStartNotYet,UI,Label,,,"Tier {2} {0} quest at {1}: eligible. (Starting quests comes in the next update.)"
+ocqEligNotAtLocation,UI,Label,,,You need to be at a location to use this contract.
+ocqEligWrongSite,UI,Label,,,This contract cannot be used at this location.
+ocqEligClaimed,UI,Label,,,This location is already claimed.
+ocqEligQuestActive,UI,Label,,,Someone is already on a job here. Come back later.
+ocqEligPlayerInside,UI,Label,,,Another player is inside this location.
+ocqEligBedroll,UI,Label,,,A bedroll is too close.
+ocqEligLandClaim,UI,Label,,,A land claim is too close.
+ocqEligUnstamped,UI,Label,,,This contract wasn't issued by a trader.
+ocqEligUnavailable,UI,Label,,,Contracts can't be used right now.

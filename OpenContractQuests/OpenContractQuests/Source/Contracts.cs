@@ -29,6 +29,19 @@ namespace OCQ
         public static string ClaimItemName(ContractType t) => claimItems[(int)t];
         public static string TypeName(ContractType t) => typeNames[(int)t];
 
+        public static bool TryGetType(ItemValue iv, out ContractType type)
+        {
+            type = ContractType.Clear;
+            ItemClass ic = iv?.ItemClass;
+            int i = ic == null ? -1 : Array.IndexOf(claimItems, ic.GetItemName());
+            if (i < 0) return false;
+            type = (ContractType)i;
+            return true;
+        }
+
+        /// <summary>Localization key of the player-facing job name ("Clear", "Infested Clear", ...).</summary>
+        public static string TypeKey(ContractType t) => "ocqType" + t;
+
         public static bool IsContract(ItemValue iv)
         {
             ItemClass ic = iv?.ItemClass;
