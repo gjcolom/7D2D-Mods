@@ -1,0 +1,13 @@
+<configs>
+	<!-- Zombie loot bag window: header buttons get 40 px more room on the left for the Discard button;
+	     the bag name gets 40 px less. The button only shows on zombie loot bags (binding set by the DLL). -->
+	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/label[@name='lootName']/@anchor_right">scrollbarborder,1,-220</set>
+	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/@anchor_left">scrollbarborder,1,-210</set>
+	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/iconbutton[@name='btnToggleLockMode']/@pos">60, -22</set>
+	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/button[@name='btnSort']/@pos">100, -22</set>
+	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/button[@name='btnMoveFillAndSmart']/@pos">140, -22</set>
+	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/button[@name='btnMoveAll']/@pos">180, -22</set>
+	<insertBefore xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/iconbutton[@name='btnToggleLockMode']">
+		<button depth="3" name="btnDiscardLootBag" sprite="ui_game_symbol_trash" tooltip_key="dlbDiscardTooltip" pos="20, -22" style="icon32px, press, hover" pivot="center" sound="[paging_click]" visible="{dlb_discard_visible}" />
+	</insertBefore>
+</configs>

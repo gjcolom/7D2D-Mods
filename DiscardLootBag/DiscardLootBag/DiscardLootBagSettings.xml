@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Discard Loot Bag: settings.
+  Read once when the game starts. Edit, save, restart the game.
+  The log line "[DLB] Settings loaded: ..." confirms what was read.
+-->
+<DiscardLootBag>
+
+	<!-- How much goes to the game log (output_log), all lines start with [DLB]:
+	       Verbose: every step (bag opened, prompt, Yes/Cancel and which input, each item discarded, server update)
+	       Normal:  one line per discard
+	       Off:     only startup and errors -->
+	<LogLevel value="Verbose"/>
+
+</DiscardLootBag>

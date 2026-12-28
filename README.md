@@ -94,3 +94,7 @@ Two sibling mods. The rules are in `MakeCraftingRelevantAgain/DESIGN.md`.
 ## Better Drone Behavior (author: the user)
 
 The drone moves out of your line of fire while you use a weapon or tool, and holds still a few seconds after you stop so you can interact with it. Follow distance: stops at 5 m, resumes above 10 m. Harmony DLL, EAC off. The host needs it. Details: `BetterDroneBehavior/DESIGN.md`.
+
+## Discard Loot Bag (author: the user)
+
+Adds a Discard button (trash icon) to zombie loot bags. One click drops every unlocked stack to the ground, as if you dragged each one out, so you can still pick things up before they despawn. If the bag ends up empty, its window closes and the bag disappears, as with Take All. Zombie bags only. Harmony DLL, EAC off; every player installs it. Details: `DiscardLootBag/DESIGN.md`. Release zip: `DiscardLootBag/releases/`.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<Name value="DiscardLootBag" />
+	<DisplayName value="Discard Loot Bag" />
+	<Description value="Adds a Discard button to zombie loot bags. One click drops everything in the bag except locked slots to the ground, as if dragged out (pick things back up before they despawn); an emptied bag closes and disappears, as with Take All. Zombie bags only: never crates, vehicles, drones, backpacks or dropped bags. Harmony DLL, EAC off; every player needs it." />
+	<Author value="Guillermo" />
+	<Version value="1.0.0" />
+	<Website value="" />
+</xml>

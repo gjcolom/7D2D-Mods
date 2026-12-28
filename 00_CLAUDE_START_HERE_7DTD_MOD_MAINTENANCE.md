@@ -353,9 +353,9 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
 - **Healthy log:** `[OCQ] Open Contract Quests v0.8.0 active`, a `[OCQ] Restock: ...` line when a trader restocks, and `[OCQ] Loaded N claimed POIs from …/OpenContractQuests.xml` (or "No claimed-POI file yet").
 - **Don't start the next milestone without the user's go-ahead.**
 
-### 4.12 Discard Loot Bag (OURS, design only since 2026-12-28)
+### 4.12 Discard Loot Bag (OURS, v1.0.0 built 2026-12-28)
 - Idea and decisions: `DiscardLootBag/DESIGN.md`. A confirm-first "Discard" button that deletes what's left in a **zombie** loot bag so the bag disappears. Zombie bags only (they open in `XUiC_BagStorageWindowGroup`, shared with vehicles, drones and dropped bags). Harmony DLL, EAC off.
-- **No code yet; wait for the user's go-ahead.** Open points are listed in the DESIGN file.
+- **v1.0.0 built and installed on the Linux PC 2026-12-28 (`Mods/DiscardLootBag/`), not yet tested in game.** After the first test: one click **drops** every unlocked stack to the ground (like dragging out; game's own dropped-item lifetime, vanilla 60 s), no prompt; locked slots kept; trash icon left of the lock button, tooltip "Discard items to ground"; an emptied bag's window closes by itself (like Take All). Drop version and auto-close user-tested OK 2026-12-28 (single player); co-op untested. Healthy log: `[DLB] Discard Loot Bag v1.0.0 active`; all lines start with `[DLB]`. Test plan in DESIGN.md. Release zip: `DiscardLootBag/releases/DiscardLootBag_v1.0.0.zip`.
 
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)
 

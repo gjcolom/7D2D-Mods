@@ -1,17 +1,23 @@
 # Discard Loot Bag — design
 
-Own mod (the user's idea, 2026-12-28). **Status: design complete (2026-12-28), no code yet.** Don't start building without the user's go-ahead.
+Own mod (the user's idea, 2026-12-28). **Status: v1.0.0 built and installed on the Linux PC (2026-12-28), not yet tested in game.** Mod folder: `DiscardLootBag/DiscardLootBag/`.
 
 ## Problem
 Late game, zombie loot bags pile up full of resources you no longer need. A bag only goes away once it is empty (or after about an hour of play nearby), so clearing it means dragging every stack out onto the ground.
 
-## Decisions (user, 2026-12-28)
+## Current behaviour (user, 2026-12-28, after the first test)
+- **One click drops every unlocked stack to the ground** at the player's feet, exactly like dragging each one out (`GameManager.ItemDropServer`, the same call as `XUiM_PlayerInventory.DropItem`, with the game's default dropped-item lifetime; vanilla 60 s). No prompt: the player can pick up anything until it despawns (user: "the player still has 60 seconds to change their mind"). Locked stacks stay. If the bag is then empty, the window closes by itself next frame (vanilla Take All's `closeInventoryLater`, user 2026-12-28) and the game removes the bag; with locked stacks left, the window stays open.
+- Lifetime: whatever the game uses for dropped items, no setting (user: "Don't make this more complicated than it needs to be").
+- Tooltip **"Discard items to ground"**; icon stays the trash can; name stays `DiscardLootBag`.
+- This replaces the delete-with-prompt version described below (kept for the record).
+
+## Decisions (user, 2026-12-28, first version)
 - **A "Discard" button** in the zombie loot bag window. **It only deletes what is left in the bag** (user, 2026-12-28: "limiting it to just discarding the contents"). The mod never removes the bag itself: the game's own rule deletes an emptied bag. Nothing is dropped on the ground.
   - The bag stays open (now empty) after Discard; it disappears when the player closes it, exactly as after emptying it by hand. The game can't remove a bag while it is open (locked by the player).
   - Replaces the first idea, "Dump Contents" (drop everything on the ground, like dragging out). Discard was chosen because it is simpler, leaves no items lying around, and lets the game remove the emptied bag.
   - Use: take what you want, then Discard the rest.
 - **Zombie loot bags only.** Never storage crates, world containers, vehicles, drones, player death backpacks, or the bags left when a container or vehicle is destroyed (those hold player items).
-- **Confirmation:** a prompt before discarding, confirmed with the **Y** key or a button (details below).
+- **No confirmation** (user, 2026-12-28, after the first in-game test: the prompt was "quite obtrusive", and Y also opened the game's quest window, which closed the bag). One click discards; there is no undo. Originally: a prompt confirmed with Y or a button (kept below for the record).
 - **Name:** `DiscardLootBag`. Stand-alone mod.
 
 ## Grounded in the game code (V 3.5.0 b16)
@@ -22,8 +28,10 @@ Late game, zombie loot bags pile up full of resources you no longer need. A bag 
 - **Confirmation box:** vanilla `XUiC_MessageBoxWindowGroup.ShowConfirmCancel` gives a Confirm/Cancel box. Its keys are the game's GUI Submit (Enter; gamepad confirm) and Cancel (Esc). **Y is not a game key binding:** it would be read directly while the prompt is open, next to the vanilla keys (so not rebindable). To check when building: that the box opens over the bag window without closing it.
 - **Button:** a DLL is needed (vanilla has no "discard" action for the button to call), so **EAC off**. The button itself goes in the bag window's XUi via XML.
 
-## Button and prompt (user, 2026-12-28)
-- **Position: the lock slot** (leftmost in the header buttons, `pos="20, -22"`), "if the lock slot truly isn't ever used". The lock only shows when the container has slot locks (`hasslotlocks` = `Bag.LockedSlots != null`); zombie bags appear to have none (vehicles and drones do). **Verify when building** that no zombie bag ever has slot locks. If one can, ask the user; the fallback discussed is just left of the lock slot (button area 40 px wider, name label 40 px narrower).
+## Button and prompt (user, 2026-12-28; prompt dropped after testing)
+- **Position: left of the lock button** (user, 2026-12-28, when building). The lock slot turned out to be in use: every `Bag` is created with slot locks (`Bag` constructor, `_hasLocks: true`), so the lock button shows on zombie bags too. The header button area is 40 px wider (`anchor_left` -210), the bag name 40 px narrower (`anchor_right` -220); Discard at pos 20, the vanilla four at 60/100/140/180.
+- **Locked slots are kept** (user, 2026-12-28: "discard everything not locked. Someone for some dumb reason might want to do that."). A bag with locked items left stays in the world. Like vanilla Sort, the slot locks toggled in lock mode are stored first.
+- Original plan, superseded: **the lock slot** (leftmost in the header buttons, `pos="20, -22"`), "if the lock slot truly isn't ever used". The lock only shows when the container has slot locks (`hasslotlocks` = `Bag.LockedSlots != null`); zombie bags appear to have none (vehicles and drones do). **Verify when building** that no zombie bag ever has slot locks. If one can, ask the user; the fallback discussed is just left of the lock slot (button area 40 px wider, name label 40 px narrower).
   - Layout facts: every vanilla zombie bag is 6 x 3 (`zPack*` loot lists), so the window is 466 px wide; the header buttons are Lock 20, Sort 60, Take Similar 100, Take All 140 (`windows.xml`, `windowBagStorage`). The lock slot is also the spot farthest from Take All.
 - **Icon:** vanilla `ui_game_symbol_trash` (vanilla uses it for the creative menu's Clear Inventory button). Tooltip: "Discard Contents".
 - **Prompt:** message **"Confirm discard?"**; confirm button **"Yes (Y)"**.
@@ -34,8 +42,20 @@ Late game, zombie loot bags pile up full of resources you no longer need. A bag 
 - **Log everything for now.** Every step gets a line: a bag window opened (entity class, zombie bag or not, button shown or not), the prompt opened, Yes or Cancel and whether by Y, Enter or click, the items discarded (name and count), and the server receiving the emptied bag. The game's own removal of the bag isn't logged by the game; the server line shows it emptied.
 - **A setting to reduce verbosity, to set when finalizing** (user). Agreed: `<LogLevel value="Verbose"/>` with `Verbose` (every step, the default for now), `Normal` (one line per discard) and `Off`.
 
-## Test plan (when built)
-1. Zombie bag: Discard, confirm with Y → contents gone, bag open and empty; close it → the bag disappears; log line.
-2. Same with the button; Cancel and Esc leave the bag untouched.
+## Built (v1.0.0, 2026-12-28)
+- `Source/DiscardLootBag.cs`: zombie-bag class set from every `LootDropEntityClass` (logged once, Verbose); button hooked in `XUiC_BagContainer.Init`; visibility via the `dlb_discard_visible` binding; prompt via `XUiC_MessageBoxWindowGroup.ShowCustom`.
+- **Prompt removed after the first test (same day).** The tested version opened a non-modal `XUiC_MessageBoxWindowGroup.ShowCustom` box (a modal one would make the game close the bag window: `GUIWindowManager.openInternal` → `CloseAllOpenModalWindows`) and read Y with `Input.GetKeyDown`. Test result: the prompt showed over the bag, but Y is also the game's quest-window key, which closed the bag and so cancelled the prompt. The user found the prompt obtrusive and chose no confirmation.
+- Discard clears the unlocked slots with change events suppressed, then fires one per unlocked slot (`NotifyUnlockedSlotsChanged`, like vanilla Sort); on a client the game sends the bag to the server.
+- Server log (Verbose): `Server: client update for <bag> #id, N stack(s) left`, for zombie bags only.
+
+## Test plan
+1. Zombie bag: click Discard → stacks land on the ground at your feet, the window closes and the bag disappears; the items can be picked up, then despawn after about 60 s; log lines.
+2. With a locked slot: only the unlocked stacks drop; the bag stays.
 3. Button absent on: a storage crate, a world container, a vehicle, a drone, a death backpack, a destroyed crate's dropped bag.
-4. Co-op: a client discards a bag; it disappears for both players.
+4. Co-op: a client discards a bag; the items appear on the ground and the bag disappears for both players.
+
+Test 3 (2026-12-28, with auto-close): passed. Emptied bag's window closed itself; with a locked stack the window stayed, after unlocking it closed; no button on a supply crate (sc_General) or a DroppedLootContainer. Still untested: co-op, drone, death backpack, world container.
+
+Test 2 (2026-12-28, drop version, before auto-close): passed. Drops listed per stack; locked stack kept and bag stayed; emptied bags removed; no button on a motorcycle.
+
+Test 1 (2026-12-28, prompt version): button shown on an EntityLootContainerBoss bag, prompt opened; Y closed the bag via the quest window (see above).
