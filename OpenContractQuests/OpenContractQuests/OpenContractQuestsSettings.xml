@@ -24,6 +24,15 @@
 	     To change it, edit the value, save, and restart the game. -->
 	<RespawnLootInClaimed value="false"/>
 
+	<!-- CLAIMS ONLY
+	     false: the normal balance. A Claim only works on wild locations; claimed, failed or abandoned
+	            locations need a Reclaim contract, which is rarer and costs more.
+	     true:  no Reclaim contracts. Traders stop stocking them, and a Claim contract works on any
+	            location a Claim or a Reclaim would (wild, claimed, failed, or left mid-mission).
+	            This lets players run cheap Claims on the same location again and again.
+	     Reclaim contracts players already have keep working. Best set once, when the world starts. -->
+	<ClaimsOnly value="false"/>
+
 	<!-- CLAIM CONTRACTS AT TRADERS
 	     Added to every quest trader's stock each time it restocks (every 3 days in vanilla).
 	     Each contract is its own entry. The trader tier used is the highest tier with that trader
@@ -31,15 +40,20 @@
 	       fromTraderTier: the first trader tier that stocks this type
 	                       (vanilla offers its first Infested and Restore Power missions at tier 2)
 	       count:          how many at that tier
-	       perTier:        how many more for each tier above it (trader tiers go up to 6)
+	       perTier:        how many more for each tier above it (trader tiers go up to 6).
+	                       May be a fraction, e.g. 0.75: each tier's total is rounded down.
 	       price:          optional base price for this type; without it, ClaimContractPrice below is used
-	     Defaults: 4 of each at tier 1 (Clear, Fetch/Clear), 5 of each at tier 2 (all four), up to 9 at tier 6.
+	     Defaults, from tier 1 (or 2) up to tier 6:
+	       Clear, Fetch/Clear: 4 at tier 1, +1 per tier, 9 at tier 6.
+	       Infested:           10 at tier 2, +2 per tier, 18 at tier 6 (twice as many: the most popular,
+	                           and vanilla's top-tier missions are all Infested).
+	       Restore Power:      1 at tier 2, +0.75 per tier, 4 at tier 6 (half, rounded down: few locations offer it).
 	     The log line "[OCQ] Restock: ..." shows what each restock added. -->
 	<ClaimContractStock>
 		<Clear        fromTraderTier="1" count="4" perTier="1"/>
 		<FetchClear   fromTraderTier="1" count="4" perTier="1"/>
-		<Infested     fromTraderTier="2" count="5" perTier="1" price="750"/>
-		<RestorePower fromTraderTier="2" count="5" perTier="1"/>
+		<Infested     fromTraderTier="2" count="10" perTier="2" price="750"/>
+		<RestorePower fromTraderTier="2" count="1" perTier="0.75"/>
 	</ClaimContractStock>
 
 	<!-- Base price of a Claim contract (the item's EconomicValue), for types without their own price above.
@@ -48,12 +62,15 @@
 
 	<!-- RECLAIM CONTRACTS AT TRADERS
 	     For locations that are already claimed, failed, or left mid-mission. Same rules as
-	     ClaimContractStock above. Defaults: 1 of each type from trader tier 2, +1 per tier (5 each at tier 6). -->
+	     ClaimContractStock above, with the same ratios. Defaults, from trader tier 2:
+	       Clear, Fetch/Clear: 1, +1 per tier, 5 at tier 6.
+	       Infested:           2, +2 per tier, 10 at tier 6.
+	       Restore Power:      1, +0.25 per tier, 2 at tier 6 (half, rounded down). -->
 	<ReclaimContractStock>
 		<Clear        fromTraderTier="2" count="1" perTier="1"/>
 		<FetchClear   fromTraderTier="2" count="1" perTier="1"/>
-		<Infested     fromTraderTier="2" count="1" perTier="1" price="1500"/>
-		<RestorePower fromTraderTier="2" count="1" perTier="1"/>
+		<Infested     fromTraderTier="2" count="2" perTier="2" price="1500"/>
+		<RestorePower fromTraderTier="2" count="1" perTier="0.25"/>
 	</ReclaimContractStock>
 
 	<!-- Base price of a Reclaim contract, for types without their own price above. -->
@@ -70,7 +87,7 @@
 	<!-- FAILED LOCATIONS
 	     If a clear-type mission (contract or vanilla) fails after its rally point reset the location,
 	     the location is "failed": its rooms respawn as in vanilla, Claim contracts are refused there
-	     and only a Reclaim contract works. After this many in-game days it is wild again.
+	     and only a Reclaim contract works (or any Claim, with ClaimsOnly on). After this many in-game days it is wild again.
 	     0 = the world's loot respawn days (7 by default). -->
 	<FailedLocationDays value="0"/>
 

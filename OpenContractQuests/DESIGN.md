@@ -23,6 +23,7 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
   - Stock: fixed counts per type that grow with trader tier (user, 2026-12-27; replaces "about 15, a little random"):
     - **Claims:** 4 of each at tier 1 (Clear, Fetch/Clear), 5 of each at tier 2 when Infested and Restore Power join, +1 per tier, so 9 of each at tier 6.
     - **Reclaims:** from tier 2, 1 of each, +1 per tier, so 5 of each at tier 6.
+    - **Ratios changed (user, 2026-12-28, v0.8.2):** at tier 6, Infested is twice the other types and Restore Power half, rounded down. Infested is the most popular, and vanilla's top-tier missions are all Infested; few locations offer Restore Power. Claims: Infested 10 at tier 2, +2 per tier (18 at tier 6); Restore Power 1 at tier 2, +0.75 per tier (1/1/2/3/4). Reclaims: Infested 2, +2 per tier (10); Restore Power 1, +0.25 per tier (1/1/1/1/2). `perTier` accepts fractions; each tier's total is rounded down. Clear and Fetch/Clear unchanged.
     - Totals per trader: 8, 24, 32, 40, 48, 56 (table in `OPEN_QUESTIONS.md`).
   - Reclaims cost more. The tier used is the highest tier with that trader among players online at restock.
   - **Infested and Restore Power are stocked only if a player online at restock has trader tier 2** with that trader, as in vanilla (2026-12-27). No check on buying or using one.
@@ -157,6 +158,14 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 ## Show Locations (M5, user design 2026-12-27)
 - A toggle on the contract's wheel marks the nearest eligible locations (default 3 within 1 km, XML) using the game's own nav objects: map icon and label, compass icon, on-screen icon with live distance. Tinted like the contract. One set at a time, per player, cleared on accepting a contract quest or when no matching contract is carried.
 - Why: rare types (Restore Power) were hard to find on stream. Markers aren't a job, so the one-job-per-trader rule doesn't block them.
+
+## ClaimsOnly setting (user, 2026-12-28; v0.8.2, not tested in game yet)
+- For players who don't want the Claim/Reclaim balance. `<ClaimsOnly value="false"/>`, **default off**.
+- On: traders stock no Reclaim contracts (whatever the Reclaim stock numbers say; the restock log says "Reclaim: none (ClaimsOnly)"). A Claim works wherever a Claim or a Reclaim would: wild, claimed, failed, or contested with nobody on it. A mission in progress still refuses it; bedroll, land claim and cooldown rules are unchanged. Show Locations follows, since it runs the same check.
+- Reclaims players already own keep working (user: rare, since a server owner would set this when the world starts). Claim stock is unchanged.
+- Everything else stays: claim states, protection, Failed timer, prices, rewards. Server-side (stock and eligibility run on the server).
+- **Claim text, made true in both modes (user chose the wording):** every Claim description gains "The location resets at the rally point." (vanilla resets a location at the rally point even when it is wild). Reclaim descriptions unchanged.
+- **Test:** set it true; restock (`ocq restock`) shows no Reclaims; Check Eligibility with a Claim on a claimed location says OK; start it, clear it, it stays Claimed; Show Locations for a Claim lists claimed locations too. Then set it back to false and confirm a Claim on a claimed location is refused again.
 
 ## Decision: Chunk Reset protection dropped (2026-12-27)
 - **What was built:** M4 v0.7.0 first added `ProtectClaimedFromChunkReset`: a postfix on `RegionFileManager.UpdateChunkProtectionLevels` flagged the chunks of claimed POIs so the game's Chunk Reset (`MaxChunkAge`, "reset unprotected chunks on load") skipped them.

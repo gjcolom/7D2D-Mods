@@ -169,6 +169,8 @@ Each milestone's player-facing text is drafted for the user's approval before it
 
 ---
 
+- **v0.8.2 (2026-12-28): `ClaimsOnly` setting** (default off; no Reclaims, a Claim works on any location) and the Claim text line "The location resets at the rally point." Also new stock ratios: Infested doubled and Restore Power halved (rounded down) at tier 6, Claims and Reclaims; `perTier` takes fractions (DESIGN.md, Decisions). Installed on the Linux PC, not tested in game yet; test steps in DESIGN.md, "ClaimsOnly setting".
+
 ## Order and why
 - **M1 comes before contracts:** it's the foundation, it's testable with plain vanilla missions, and it's valuable on its own.
 - **M2 is split in three** so a problem in items, stock, eligibility or the quest build is easy to pin down.

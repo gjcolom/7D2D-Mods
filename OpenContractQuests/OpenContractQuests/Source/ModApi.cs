@@ -5,7 +5,7 @@ namespace OCQ
 {
     public sealed class ModApi : IModApi
     {
-        public const string Version = "0.8.1";
+        public const string Version = "0.8.2";
 
         public void InitMod(Mod modInstance)
         {
@@ -16,7 +16,7 @@ namespace OCQ
                 ModEvents.GameStartDone.RegisterHandler((ref ModEvents.SGameStartDoneData _) => { Contracts.ApplyPrices(); ClaimStore.Load(); });
                 ModEvents.WorldShuttingDown.RegisterHandler((ref ModEvents.SWorldShuttingDownData _) => { LocationMarkers.Clear(null); ClaimStore.Unload(); Patch_TEFeatureStorage_UpdateTick.ClearLogged(); });
                 ModEvents.GameUpdate.RegisterHandler((ref ModEvents.SGameUpdateData _) => LocationMarkers.Update());
-                Log.Out($"[OCQ] Open Contract Quests v{Version} active (M5: Show Locations, Infested prices, text pass; parts follow their location)");
+                Log.Out($"[OCQ] Open Contract Quests v{Version} active (M5: Show Locations, Infested prices, text pass; parts follow their location; ClaimsOnly)");
             }
             catch (Exception ex)
             {

@@ -24,13 +24,14 @@ Copy the `OpenContractQuests` folder into `Mods/`. **EAC must be off** (Harmony 
 `OpenContractQuestsSettings.xml` in the mod folder; edit it and restart the game. In multiplayer the server's copy counts. Every value is explained in the file:
 - `KeepClaimedPOIsClear`: cleared rooms in claimed locations never respawn (default true).
 - `RespawnLootInClaimed`: emptied containers in claimed locations refill like vanilla (default false).
+- `ClaimsOnly`: no Reclaim contracts; a Claim works on any location, claimed or not (default false). Best set when the world starts.
 - `ClaimContractStock` / `ReclaimContractStock`: how many contracts of each type traders stock, from which trader tier, and an optional per-type `price` (Infested: 750 / 1500).
 - `ClaimContractPrice` / `ReclaimContractPrice`: the general prices (500 / 1000).
 - `FindLocations`: how many locations Show Locations marks, and within how many meters (3, 1000).
 - `FailedLocationDays`: days a failed location stays failed (0 = the world's loot respawn days).
 - `Log`: extra log lines. **On in this test version**; if something goes wrong, the `[OCQ]` lines in the game log help us find it.
 
-The log shows `[OCQ] Settings loaded: ...` and `[OCQ] Open Contract Quests v0.8.0 active` at startup.
+The log shows `[OCQ] Settings loaded: ...` and `[OCQ] Open Contract Quests v0.8.2 active` at startup.
 
 ## Console (testing)
 `ocq` shows the location you stand in: name, tier, claim state, emptied containers and sleeper rooms. `help ocq` lists the test commands (`ocq claim`, `ocq wild`, `ocq list`, `ocq stock`, ...).

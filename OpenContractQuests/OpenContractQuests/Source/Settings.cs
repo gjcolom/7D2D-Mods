@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Xml.Linq;
 
@@ -15,15 +16,18 @@ namespace OCQ
         public static bool KeepClaimedPOIsClear = true;
         public static bool Log = false;
         public static bool RespawnLootInClaimed = false;
+        /// <summary>No Reclaim contracts at traders; a Claim also works where a Reclaim would (claimed, failed, abandoned locations).</summary>
+        public static bool ClaimsOnly = false;
 
         public struct StockEntry
         {
-            public int FromTraderTier, Count, PerTier;
+            public int FromTraderTier, Count;
+            public float PerTier; // may be a fraction (e.g. 0.75): each tier's total is rounded down
             public int Price; // 0: the kind's general price (ClaimContractPrice / ReclaimContractPrice)
-            public StockEntry(int fromTier, int count, int perTier, int price = 0) { FromTraderTier = fromTier; Count = count; PerTier = perTier; Price = price; }
+            public StockEntry(int fromTier, int count, float perTier, int price = 0) { FromTraderTier = fromTier; Count = count; PerTier = perTier; Price = price; }
 
-            /// <summary>Contracts of this type per restock at the given trader tier.</summary>
-            public int CountAt(int tier) => tier < FromTraderTier ? 0 : Count + PerTier * (tier - FromTraderTier);
+            /// <summary>Contracts of this type per restock at the given trader tier (rounded down).</summary>
+            public int CountAt(int tier) => tier < FromTraderTier ? 0 : (int)Math.Floor(Count + PerTier * (tier - FromTraderTier) + 0.0001f);
         }
 
         /// <summary>Claim contracts per restock, indexed by ContractType.</summary>
@@ -66,19 +70,20 @@ namespace OCQ
             KeepClaimedPOIsClear = true;
             Log = false;
             RespawnLootInClaimed = false;
+            ClaimsOnly = false;
             Stock = new[]
             {
                 new StockEntry(1, 4, 1), // Clear: 4 at tier 1, +1 per tier
                 new StockEntry(1, 4, 1), // Fetch/Clear
-                new StockEntry(2, 5, 1, 750), // Infested: from tier 2, 5 there, +1 per tier; 750
-                new StockEntry(2, 5, 1), // Restore Power
+                new StockEntry(2, 10, 2, 750), // Infested: from tier 2, 10 there, +2 per tier (18 at tier 6, twice Clear); 750
+                new StockEntry(2, 1, 0.75f), // Restore Power: 1 at tier 2, 4 at tier 6 (half of Clear, rounded down)
             };
             ReclaimStock = new[]
             {
-                new StockEntry(2, 1, 1), // every type: 1 at tier 2, +1 per tier
-                new StockEntry(2, 1, 1),
-                new StockEntry(2, 1, 1, 1500), // Infested: 1500
-                new StockEntry(2, 1, 1),
+                new StockEntry(2, 1, 1), // Clear: 1 at tier 2, +1 per tier (5 at tier 6)
+                new StockEntry(2, 1, 1), // Fetch/Clear
+                new StockEntry(2, 2, 2, 1500), // Infested: 2 at tier 2, +2 per tier (10 at tier 6); 1500
+                new StockEntry(2, 1, 0.25f), // Restore Power: 1 at tier 2, 2 at tier 6 (half, rounded down)
             };
             ClaimContractPrice = 500;
             ReclaimContractPrice = 1000;
@@ -101,6 +106,7 @@ namespace OCQ
                 KeepClaimedPOIsClear = B(root, "KeepClaimedPOIsClear", KeepClaimedPOIsClear);
                 Log = B(root, "Log", Log);
                 RespawnLootInClaimed = B(root, "RespawnLootInClaimed", RespawnLootInClaimed);
+                ClaimsOnly = B(root, "ClaimsOnly", ClaimsOnly);
                 ClaimContractPrice = I(root, "ClaimContractPrice", ClaimContractPrice, 1);
                 ReclaimContractPrice = I(root, "ReclaimContractPrice", ReclaimContractPrice, 1);
                 FailedDays = I(root, "FailedLocationDays", FailedDays, 0);
@@ -112,7 +118,7 @@ namespace OCQ
                     FindCount = Att(find, "count", FindCount, 1);
                     FindRange = Att(find, "range", FindRange, 1);
                 }
-                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, respawn loot in claimed POIs {RespawnLootInClaimed}, log {Log}, claim contract price {ClaimContractPrice}, reclaim contract price {ReclaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, find locations {FindCount} within {FindRange} m, " +
+                global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, respawn loot in claimed POIs {RespawnLootInClaimed}, claims only {ClaimsOnly}, log {Log}, claim contract price {ClaimContractPrice}, reclaim contract price {ReclaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, find locations {FindCount} within {FindRange} m, " +
                     $"claim stock {S(Stock)}; reclaim stock {S(ReclaimStock)}");
             }
             catch (Exception ex)
@@ -142,6 +148,15 @@ namespace OCQ
             return n;
         }
 
+        static float AttF(XElement e, string att, float def, float min)
+        {
+            string v = (string)e.Attribute(att);
+            if (v == null) return def;
+            float n = float.Parse(v, NumberStyles.Float, CultureInfo.InvariantCulture);
+            if (n < min) throw new FormatException($"<{e.Name} {att}> must be at least {min}");
+            return n;
+        }
+
         static int Att(XElement e, string att, int def, int min)
         {
             string v = (string)e.Attribute(att);
@@ -160,7 +175,7 @@ namespace OCQ
                 XElement e = stock.Element(names[i]);
                 if (e == null) continue;
                 into[i] = new StockEntry(Att(e, "fromTraderTier", into[i].FromTraderTier, 1),
-                    Att(e, "count", into[i].Count, 0), Att(e, "perTier", into[i].PerTier, 0), Att(e, "price", into[i].Price, 0));
+                    Att(e, "count", into[i].Count, 0), AttF(e, "perTier", into[i].PerTier, 0f), Att(e, "price", into[i].Price, 0));
             }
         }
 
@@ -168,7 +183,7 @@ namespace OCQ
         {
             var parts = new string[a.Length];
             for (int i = 0; i < a.Length; i++)
-                parts[i] = $"{Contracts.TypeName((ContractType)i)} {a[i].Count} from trader tier {a[i].FromTraderTier} +{a[i].PerTier}/tier{(a[i].Price > 0 ? $" price {a[i].Price}" : "")}";
+                parts[i] = $"{Contracts.TypeName((ContractType)i)} {a[i].Count} from trader tier {a[i].FromTraderTier} +{a[i].PerTier.ToString(CultureInfo.InvariantCulture)}/tier{(a[i].Price > 0 ? $" price {a[i].Price}" : "")}";
             return string.Join(", ", parts);
         }
     }

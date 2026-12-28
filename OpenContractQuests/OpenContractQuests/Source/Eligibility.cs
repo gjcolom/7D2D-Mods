@@ -82,7 +82,13 @@ namespace OCQ
             // to come back later in vain.
             PoiState state = ClaimStore.Get(poi);
             bool jobActive = poi.lockInstance != null && poi.lockInstance.IsLocked; // vanilla: someone is on a mission there
-            if (kind == ContractKind.Claim)
+            if (kind == ContractKind.Claim && Settings.ClaimsOnly)
+            {
+                // ClaimsOnly: a Claim works wherever a Claim or a Reclaim would. Only a mission in progress stops it.
+                if (state == PoiState.Contested && jobActive)
+                { info.Result = EligibilityResult.QuestActive; info.LockDetail = LockDetail(poi); return info; }
+            }
+            else if (kind == ContractKind.Claim)
             {
                 if (state == PoiState.Claimed) { info.Result = EligibilityResult.AlreadyClaimed; return info; }
                 if (state == PoiState.Failed) { info.Result = EligibilityResult.NeedsReclaim; return info; }

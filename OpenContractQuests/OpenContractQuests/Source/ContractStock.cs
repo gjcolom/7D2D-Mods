@@ -27,6 +27,7 @@ namespace OCQ
             foreach (ContractKind k in Contracts.AllKinds)
             {
                 sb.Append(k == ContractKind.Claim ? "" : "; ").Append(Contracts.KindName(k)).Append(": ");
+                if (k == ContractKind.Reclaim && Settings.ClaimsOnly) { sb.Append("none (ClaimsOnly)"); continue; }
                 foreach (ContractType t in Contracts.AllTypes)
                 {
                     Settings.StockEntry e = Settings.StockFor(k, t);
