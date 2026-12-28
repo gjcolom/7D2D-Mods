@@ -351,6 +351,10 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
 - **Healthy log:** `[OCQ] Open Contract Quests v0.8.0 active`, a `[OCQ] Restock: ...` line when a trader restocks, and `[OCQ] Loaded N claimed POIs from …/OpenContractQuests.xml` (or "No claimed-POI file yet").
 - **Don't start the next milestone without the user's go-ahead.**
 
+### 4.12 Discard Loot Bag (OURS, design only since 2026-12-28)
+- Idea and decisions: `DiscardLootBag/DESIGN.md`. A confirm-first "Discard" button that deletes what's left in a **zombie** loot bag so the bag disappears. Zombie bags only (they open in `XUiC_BagStorageWindowGroup`, shared with vehicles, drones and dropped bags). Harmony DLL, EAC off.
+- **No code yet; wait for the user's go-ahead.** Open points are listed in the DESIGN file.
+
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)
 
 - `ERR [Discord][Log] Unable to write first value to registry`: Wine/Proton.
