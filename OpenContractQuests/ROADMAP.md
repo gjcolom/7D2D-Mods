@@ -132,7 +132,7 @@ Each milestone's player-facing text is drafted for the user's approval before it
 
 ## M5: Co-op and release
 - **Decided (user, 2026-12-27):**
-  - **AEC check deferred:** AEC won't always be on the same PC as OCQ.
+  - **AEC check deferred:** AEC won't always be on the same PC as OCQ. **Done after all, 2026-12-27 on the Windows PC:** one conflict (56 AEC missions mark a location Claimed about 3 seconds after the rally point). **Fix postponed by the user;** details in DESIGN.md, "AEC check".
   - **Logging:** decided once the mod is final; a reason to keep it on is that outside players could send us logs.
   - **Text pass:** accepted. Claim descriptions say the location "stays as you leave it, and no zombies or loot come back"; Reclaim descriptions add "The location resets: zombies and loot come back."; wrong-location message is "This location doesn't offer this kind of job." "Infested Clear" kept as the name.
   - **Infested prices:** Claim 750, Reclaim 1500, via an optional `price` on each stock line (others keep 500 / 1000).
@@ -155,10 +155,17 @@ Each milestone's player-facing text is drafted for the user's approval before it
   - turn-in,
   - claimed state on the server,
   - stamps reaching clients' trader stock.
+- **Co-op test, 2026-12-27 (v0.8.0, Windows PC hosting, one joining player, about 2 h 40 min): passed, no OCQ errors in the host's log.**
+  - 4 Infested Claims, 2 started by the host and 2 by the joining player: all Wild -> Contested -> Claimed, saved on the host. A vanilla Tier 6 Infested mission claimed its location too.
+  - Sharing worked both ways, with both players taking part (user). The game's own auto-share option did it (`OptionsQuestsAutoShare`, on for the host; `[PartyQuests]` lines in the log). Sharing by hand wasn't tested separately.
+  - Both players got contracts and collected several rewards after finishing several missions (user; turn-ins aren't logged).
+  - Show Locations worked for both players. A Clear Claim on a claimed location was refused (AlreadyClaimed), and a Restore Power Claim there too (WrongSite).
+  - Bug found: attached `part_` prefabs stay Contested (DESIGN.md, "Known bug").
+  - **Not covered in co-op:** Clear, Fetch/Clear and Restore Power contracts, any Reclaim, failing or abandoning (including the last-party-member rule), AEC missions.
 - **Release:**
   - README, release zip, handoff and DESIGN status updated.
-  - Install on the Windows PC (every player needs it).
-  - Check **AEC** (the boss-quest pack on the Windows PC) for conflicts first.
+  - Install on the Windows PC (every player needs it). **Done 2026-12-27, v0.8.0 from the release zip.**
+  - **AEC** conflict: fix postponed (DESIGN.md, "AEC check"). Once fixed, test one AEC building mission there: fail it before the clear (Failed) and finish one (Claimed).
 
 ---
 

@@ -164,10 +164,41 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 - **What testing showed:** the game protects neighbouring POIs as one chunk group, so a single claim also protected nearby wild houses, and the player's own vehicle and drone protected the same group, so the effect could not be tested cleanly.
 - **Decision (user):** remove it completely rather than shelve it ("It was never part of the plan and doesn't need to be preserved"). M4 became loot respawn in claimed POIs. If a server ever needs it, the notes above are enough to rebuild it.
 
+## AEC check (Windows PC, 2026-12-27)
+Read from the files and the decompiled game, OCQ v0.8.0 against AEC AIO Boss Extreme Edition 3.1.3. **Code and file reading only: no AEC mission has been run with OCQ in game yet.** OCQ v0.8.0 has been installed next to AEC on the Windows PC since 2026-12-27.
+
+**No conflict:**
+- IDs: AEC's quests are all `questAEC...`; no installed mod uses OCQ's item or quest IDs, and AEC doesn't change vanilla's tier quests.
+- Traders: AEC only appends items to vanilla trader stock. Its Huntmaster is a trader entity but has no `quest_faction` (so 0), which `ContractStock.OnRestock` skips: he won't sell our contracts.
+- One job per trader: AEC missions start from items, not from a vanilla trader, so they shouldn't block contracts.
+- Harmony: no other DLL installed on the Windows PC patches a method OCQ patches.
+
+**Conflict: AEC missions claim a location before it is cleared.**
+- 78 AEC missions go to a building and carry vanilla's clear tag (from `ClearSleepers`), so OCQ treats them as clear-type.
+- Vanilla runs the `UnlockPOI` action after the clear objective. **56 of the 78 put both in phase 3**, with a 3-second delay on the action, so it fires about 3 seconds after the rally point (e.g. `questAECDoomlordHordeShotgun`). `Patch_QuestActionUnlockPOI_PerformAction` takes that as "cleared": Contested -> Claimed straight away.
+- Effect: failing or abandoning the mission leaves a location Claimed that nobody cleared (the failure is ignored because it is no longer Contested). It then refuses Claim contracts, needs a Reclaim, and its loot and cleared rooms don't come back.
+- 21 have the rally point and the clear in phase 2 and unlock in phase 3: fine in the normal order. Not checked: clearing the location before using the rally point.
+- 1 (`questAECKamikazeDefense`) has no `UnlockPOI`: finishing it leaves the location Contested until a Reclaim.
+
+**Fix postponed (user, 2026-12-27); don't start it unasked.** The user's requirement: without AEC, OCQ must behave exactly as it does now. Until then, a location claimed wrongly can be set back with `ocq wild` while standing in it.
+
+**Design to review before building:**
+1. Missions whose `UnlockPOI` comes in a later phase than the clear keep today's code path unchanged.
+2. For the others (same phase, or no `UnlockPOI`), ignore `UnlockPOI` and report "cleared" when the `ClearSleepers` objective completes.
+3. Failure handling stays as it is.
+
+**Check first:** every vanilla and contract mission falls under rule 1; whether the clear objective can complete early, and how it completes for party members; the 21 missions above. Retest one vanilla Clear and one contract after the change.
+
+## Known bug: attached parts stay Contested (found 2026-12-27, not fixed)
+- **Seen in the co-op log:** the rally point at `xcpv_Ntt_Hq_01_ZZTong` set the building and 8 `part_...` prefabs attached to it (billboards, water tank, delivery areas, utility pole) to Contested. Clearing it set only the building to Claimed; the 8 parts are still Contested in `OpenContractQuests.xml`.
+- **Cause:** `Patch_QuestEventManager_QuestLockPOI` marks everything `GetPrefabsFromWorldPosInside` returns, but claiming and failing change only the POI at the mission's position.
+- **Effect (from the code, not seen in game):** none while the building is Claimed. If it later becomes Failed or Wild, the parts still count as protected, so loot inside their boxes doesn't refill and any sleeper volumes of their own don't respawn. `ocq wild` on the building doesn't clear them.
+- **Likely fix:** mark only the mission's own POI as Contested, and drop leftover `part_` entries when the file loads. Could go in with the AEC fix.
+
 ## Still to check or test
 - **See `OPEN_QUESTIONS.md`**: review issues, all decided 2026-12-27 (Failed state, tier-2 gate, party failures, stock per tier).
-- Party sharing of a quest that started from a contract. Vanilla shares quests accepted at a trader; ours are offered from an item.
+- Party sharing of a quest that started from a contract: **works in co-op, both directions (2026-12-27).** See ROADMAP.md, M5.
 - Stamp metadata reaching clients in multiplayer trader stock.
 - Which `trader_info` IDs belong to the 5 vanilla traders. Modded traders get no contracts unless added.
-- **AEC** (boss-quest pack, Windows PC only): check for conflicts with quests and trader lists before installing there.
+- **AEC** (boss-quest pack, Windows PC only): checked 2026-12-27, one conflict, fix postponed. See "AEC check" above.
 - Starting prices: Claim about the value of a Tier 1–2 reward, Reclaim 5–10× that. To be tuned.
