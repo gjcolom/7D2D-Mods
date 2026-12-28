@@ -160,7 +160,7 @@ Each milestone's player-facing text is drafted for the user's approval before it
   - Sharing worked both ways, with both players taking part (user). The game's own auto-share option did it (`OptionsQuestsAutoShare`, on for the host; `[PartyQuests]` lines in the log). Sharing by hand wasn't tested separately.
   - Both players got contracts and collected several rewards after finishing several missions (user; turn-ins aren't logged).
   - Show Locations worked for both players. A Clear Claim on a claimed location was refused (AlreadyClaimed), and a Restore Power Claim there too (WrongSite).
-  - Bug found: attached `part_` prefabs stay Contested (DESIGN.md, "Known bug").
+  - Bug found: attached `part_` prefabs stay Contested. **Fixed in v0.8.1 (2026-12-28), not tested in game yet;** test at farm_04 (DESIGN.md, "Bug: attached parts stay Contested").
   - **Not covered in co-op:** Clear, Fetch/Clear and Restore Power contracts, any Reclaim, failing or abandoning (including the last-party-member rule), AEC missions.
 - **Release:**
   - README, release zip, handoff and DESIGN status updated.

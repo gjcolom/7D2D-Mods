@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml.Linq;
+using UnityEngine;
 
 namespace OCQ
 {
@@ -16,6 +17,8 @@ namespace OCQ
     /// <summary>
     /// Server-side list of claimed POIs, keyed by the POI's bounding-box position.
     /// Saved as OpenContractQuests.xml in the world's save folder, rewritten on every change (changes are rare).
+    /// Attached parts (prefabs tagged "part": driveways, signs, fields) are never stored: they share the state of
+    /// the location they belong to (see Owner), because a mission's rally point resets them together with it.
     /// </summary>
     public static class ClaimStore
     {
@@ -28,6 +31,10 @@ namespace OCQ
         // Bounding boxes of claimed/contested POIs, for position lookups (loot containers). Rebuilt on change.
         static readonly List<Box> boxes = new List<Box>();
         static bool boxesDirty = true;
+
+        // Part -> the location it belongs to. Prefab placement doesn't change during a game.
+        static readonly Dictionary<PrefabInstance, PrefabInstance> owners = new Dictionary<PrefabInstance, PrefabInstance>();
+        static readonly FastTags<TagGroup.Poi> partTag = FastTags<TagGroup.Poi>.Parse("part");
 
         struct Box
         {
@@ -70,6 +77,7 @@ namespace OCQ
                     entries[key] = new Entry { State = st, Name = (string)e.Attribute("name") ?? "", Until = until };
                 }
                 Log.Out($"[OCQ] Loaded {entries.Count} claimed POIs from {path}");
+                DropStoredParts();
             }
             catch (Exception ex)
             {
@@ -84,6 +92,64 @@ namespace OCQ
             path = null;
             boxes.Clear();
             boxesDirty = true;
+            owners.Clear();
+        }
+
+        public static bool IsPart(PrefabInstance pi) => pi?.prefab != null && pi.prefab.Tags.Test_AnySet(partTag);
+
+        /// <summary>
+        /// The location whose claim state applies here: the POI itself, or for an attached part, the largest
+        /// non-part location whose box overlaps it (vanilla's rule for what a rally point resets with a POI:
+        /// DynamicPrefabDecorator.GetPrefabsIntersecting). A part with no such location stands for itself.
+        /// </summary>
+        public static PrefabInstance Owner(PrefabInstance pi)
+        {
+            if (!IsPart(pi)) return pi;
+            if (owners.TryGetValue(pi, out PrefabInstance o)) return o;
+            o = pi;
+            DynamicPrefabDecorator deco = GameManager.Instance.GetDynamicPrefabDecorator();
+            if (deco != null)
+            {
+                Vector3 pad = deco.boundsPad;
+                var partBounds = new Bounds();
+                partBounds.SetMinMax(pi.boundingBoxPosition, pi.boundingBoxPosition + pi.boundingBoxSize - pad);
+                int partArea = pi.boundingBoxSize.x * pi.boundingBoxSize.z;
+                int best = 0;
+                var b = new Bounds();
+                lock (deco.listsLock)
+                {
+                    foreach (PrefabInstance c in deco.allPrefabs)
+                    {
+                        if (c == pi || c.prefab == null || IsPart(c) || c.prefab.Tags.Test_AnySet(DynamicPrefabDecorator.streetTileTag)) continue;
+                        int area = c.boundingBoxSize.x * c.boundingBoxSize.z;
+                        if (area <= partArea || area <= best) continue;
+                        b.SetMinMax(c.boundingBoxPosition, c.boundingBoxPosition + c.boundingBoxSize - pad);
+                        if (b.Intersects(partBounds)) { o = c; best = area; }
+                    }
+                }
+            }
+            owners[pi] = o;
+            if (Settings.Log && o != pi)
+                Log.Out($"[OCQ] Part {pi.prefab.PrefabName} at {pi.boundingBoxPosition} belongs to {o.prefab?.PrefabName} at {o.boundingBoxPosition}");
+            return o;
+        }
+
+        /// <summary>Before v0.8.1 a rally point also stored its attached parts (as Contested); they now follow their location.</summary>
+        static void DropStoredParts()
+        {
+            DynamicPrefabDecorator deco = GameManager.Instance.GetDynamicPrefabDecorator();
+            if (deco == null || entries.Count == 0) return;
+            var drop = new List<Vector3i>();
+            lock (deco.listsLock)
+                foreach (PrefabInstance pi in deco.allPrefabs)
+                    if (IsPart(pi) && entries.ContainsKey(pi.boundingBoxPosition)) drop.Add(pi.boundingBoxPosition);
+            if (drop.Count == 0) return;
+            foreach (Vector3i k in drop)
+            {
+                Log.Out($"[OCQ] Dropped stored part {entries[k].Name} at {k} ({entries[k].State}): parts now follow the location they belong to");
+                entries.Remove(k);
+            }
+            Save();
         }
 
         static void Save()
@@ -113,6 +179,7 @@ namespace OCQ
 
         public static PoiState Get(PrefabInstance poi)
         {
+            poi = Owner(poi);
             if (poi == null || !entries.TryGetValue(poi.boundingBoxPosition, out Entry e)) return PoiState.Wild;
             if (e.State == PoiState.Failed && WorldTime() >= e.Until)
             {
@@ -134,6 +201,7 @@ namespace OCQ
         public static void Set(PrefabInstance poi, PoiState state, string reason)
         {
             if (poi == null || !loaded) return;
+            poi = Owner(poi);
             PoiState old = Get(poi);
             if (old == state) return;
             ulong until = 0;
@@ -152,6 +220,7 @@ namespace OCQ
         /// <summary>Testing: a Failed POI's timer runs out now; the next check turns it wild as it would after its days.</summary>
         public static bool ExpireNow(PrefabInstance poi)
         {
+            poi = Owner(poi);
             if (poi == null || !entries.TryGetValue(poi.boundingBoxPosition, out Entry e) || e.State != PoiState.Failed) return false;
             e.Until = WorldTime();
             Save();
@@ -181,9 +250,17 @@ namespace OCQ
             foreach (var kv in entries)
                 if (kv.Value.State == PoiState.Claimed || kv.Value.State == PoiState.Contested) wanted.Add(kv.Key);
             if (wanted.Count > 0)
-                foreach (PrefabInstance pi in deco.allPrefabs)
-                    if (wanted.Contains(pi.boundingBoxPosition))
-                        boxes.Add(new Box { Min = pi.boundingBoxPosition, Size = pi.boundingBoxSize, Name = pi.prefab?.PrefabName ?? pi.name });
+            {
+                var all = new List<PrefabInstance>();
+                lock (deco.listsLock) all.AddRange(deco.allPrefabs);
+                foreach (PrefabInstance pi in all)
+                {
+                    PrefabInstance owner = Owner(pi); // a part is covered when its location is
+                    if (owner != null && wanted.Contains(owner.boundingBoxPosition))
+                        boxes.Add(new Box { Min = pi.boundingBoxPosition, Size = pi.boundingBoxSize,
+                            Name = owner == pi ? (pi.prefab?.PrefabName ?? pi.name) : $"{owner.prefab?.PrefabName} (part {pi.prefab?.PrefabName})" });
+                }
+            }
             boxesDirty = false;
         }
 

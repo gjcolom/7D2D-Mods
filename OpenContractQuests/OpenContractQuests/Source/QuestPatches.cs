@@ -52,12 +52,24 @@ namespace OCQ
             List<PrefabInstance> pois = GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabsFromWorldPosInside(prefabPos, questTags);
             if (pois == null) return;
             bool clearType = questTags.Test_AnySet(QuestEventManager.clearTag);
+            // Only the mission's own location: the one with the quest's tag whose box holds the mission's position
+            // (vanilla's GetPrefabsFromWorldPosInside rule). The rest of the list is what the rally point resets with it:
+            // attached parts share its state through ClaimStore.Owner; other overlapping locations keep their own.
             foreach (PrefabInstance poi in pois)
             {
+                if (poi?.prefab == null || ClaimStore.IsPart(poi) || !poi.prefab.GetQuestTag(questTags) || !Contains(poi, prefabPos)) continue;
                 PoiState s = ClaimStore.Get(poi);
                 if (s == PoiState.Claimed || (clearType && (s == PoiState.Wild || s == PoiState.Failed)))
                     ClaimStore.Set(poi, PoiState.Contested, "a mission's rally point reset it");
             }
+        }
+
+        static bool Contains(PrefabInstance poi, Vector3 pos)
+        {
+            Vector3 pad = GameManager.Instance.GetDynamicPrefabDecorator().boundsPad;
+            var b = new Bounds();
+            b.SetMinMax(poi.boundingBoxPosition, poi.boundingBoxPosition + poi.boundingBoxSize - pad);
+            return b.Contains(pos + pad);
         }
     }
 }

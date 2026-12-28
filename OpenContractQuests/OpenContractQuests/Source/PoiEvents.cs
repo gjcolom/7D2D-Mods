@@ -85,7 +85,7 @@ namespace OCQ
         /// <summary>Same lookup vanilla uses for a quest's POI position (QuestEventManager.CheckForPOILockouts).</summary>
         public static PrefabInstance FindPoi(Vector3 questPoiPos)
         {
-            return GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabFromWorldPos((int)questPoiPos.x, (int)questPoiPos.z);
+            return ClaimStore.Owner(GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabFromWorldPos((int)questPoiPos.x, (int)questPoiPos.z));
         }
 
         static bool IsNear(EntityPlayer p, PrefabInstance poi)

@@ -189,11 +189,17 @@ Read from the files and the decompiled game, OCQ v0.8.0 against AEC AIO Boss Ext
 
 **Check first:** every vanilla and contract mission falls under rule 1; whether the clear objective can complete early, and how it completes for party members; the 21 missions above. Retest one vanilla Clear and one contract after the change.
 
-## Known bug: attached parts stay Contested (found 2026-12-27, not fixed)
+## Bug: attached parts stay Contested (found 2026-12-27, fixed in v0.8.1 2026-12-28, not tested in game yet)
 - **Seen in the co-op log:** the rally point at `xcpv_Ntt_Hq_01_ZZTong` set the building and 8 `part_...` prefabs attached to it (billboards, water tank, delivery areas, utility pole) to Contested. Clearing it set only the building to Claimed; the 8 parts are still Contested in `OpenContractQuests.xml`.
 - **Cause:** `Patch_QuestEventManager_QuestLockPOI` marks everything `GetPrefabsFromWorldPosInside` returns, but claiming and failing change only the POI at the mission's position.
 - **Effect (from the code, not seen in game):** none while the building is Claimed. If it later becomes Failed or Wild, the parts still count as protected, so loot inside their boxes doesn't refill and any sleeper volumes of their own don't respawn. `ocq wild` on the building doesn't clear them.
-- **Likely fix:** mark only the mission's own POI as Contested, and drop leftover `part_` entries when the file loads. Could go in with the AEC fix.
+- **Second problem, same cause (from the code):** standing on a part when using a contract could look up the part instead of the building (vanilla's `GetPrefabAtPosition` prefers the later of two overlapping boxes), giving "This location doesn't offer this kind of job".
+- **Fix (user decision 2026-12-28: "concur with recommendations"):**
+  - Parts follow their location. A part (prefab tagged `part`) is never stored; its state is the state of the largest non-part location whose box overlaps it (vanilla's `GetPrefabsIntersecting` rule for what a rally point resets with a POI). `ClaimStore.Owner` resolves it, and Get, Set, protection and the loot boxes all go through it, so a claimed location also protects the loot and sleepers of its parts.
+  - A contract used while standing on a part counts as its location (also the `ocq` console command, which says so).
+  - The rally point marks only the mission's own location (quest tag, box holds the mission's position). Other overlapping locations keep their own state.
+  - Part entries left in `OpenContractQuests.xml` from earlier versions are dropped on load, with a log line.
+- **Test (vanilla Navezgane has parts):** farm_04 (T2, a field inside it), house_modern_12 (T1, a driveway), downtown_building_05 (T2, a driveway). Start a Clear Claim at farm_04 while standing in the field; the log should show `Part part_farm60_field_03 ... belongs to farm_04`, only farm_04 going Contested and then Claimed, and no part entries in the file.
 
 ## Still to check or test
 - **See `OPEN_QUESTIONS.md`**: review issues, all decided 2026-12-27 (Failed state, tier-2 gate, party failures, stock per tier).

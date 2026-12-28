@@ -45,6 +45,7 @@ namespace OCQ
             if (!ClaimStore.Loaded) { info.Result = EligibilityResult.NotLoaded; return info; }
 
             PrefabInstance poi = GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabAtPosition(player.position);
+            poi = ClaimStore.Owner(poi); // standing on an attached part (driveway, sign, field) counts as its location
             if (poi == null || poi.prefab == null) { info.Result = EligibilityResult.NotAtLocation; return info; }
             return CheckPoi(player, poi, kind, type);
         }

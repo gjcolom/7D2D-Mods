@@ -45,8 +45,10 @@ namespace OCQ
 
             if (sub == "stock" || sub == "restock") { TraderCmd(sub, player, world); return; }
 
-            PrefabInstance poi = GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabAtPosition(player.position);
+            PrefabInstance found = GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabAtPosition(player.position);
+            PrefabInstance poi = ClaimStore.Owner(found);
             if (poi == null || poi.prefab == null) { Out("You are not inside a POI."); return; }
+            if (found != poi) Out($"Standing on part {found.prefab.PrefabName}, which belongs to {poi.prefab.PrefabName}.");
 
             switch (sub)
             {

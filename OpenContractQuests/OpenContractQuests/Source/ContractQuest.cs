@@ -47,7 +47,7 @@ namespace OCQ
             q.DataVariables["POIName"] = Localization.Get(info.PoiName);
             q.DataVariables["POINameKey"] = info.PoiName;
             q.DataVariables[VarGiverId] = traderId.ToString();
-            q.QuestPrefab = GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabFromWorldPos(info.PoiPos.x, info.PoiPos.z);
+            q.QuestPrefab = ClaimStore.Owner(GameManager.Instance.GetDynamicPrefabDecorator()?.GetPrefabFromWorldPos(info.PoiPos.x, info.PoiPos.z));
             q.SetupTags();
             if (!q.SetupPosition(null, player))
             {
