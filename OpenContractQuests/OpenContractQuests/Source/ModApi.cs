@@ -5,7 +5,7 @@ namespace OCQ
 {
     public sealed class ModApi : IModApi
     {
-        public const string Version = "0.8.2";
+        public const string Version = "0.8.3";
 
         public void InitMod(Mod modInstance)
         {

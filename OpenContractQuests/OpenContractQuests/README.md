@@ -31,7 +31,7 @@ Copy the `OpenContractQuests` folder into `Mods/`. **EAC must be off** (Harmony 
 - `FailedLocationDays`: days a failed location stays failed (0 = the world's loot respawn days).
 - `Log`: extra log lines. **On in this test version**; if something goes wrong, the `[OCQ]` lines in the game log help us find it.
 
-The log shows `[OCQ] Settings loaded: ...` and `[OCQ] Open Contract Quests v0.8.2 active` at startup.
+The log shows `[OCQ] Settings loaded: ...` and `[OCQ] Open Contract Quests v0.8.3 active` at startup.
 
 ## Console (testing)
 `ocq` shows the location you stand in: name, tier, claim state, emptied containers and sleeper rooms. `help ocq` lists the test commands (`ocq claim`, `ocq wild`, `ocq list`, `ocq stock`, ...).

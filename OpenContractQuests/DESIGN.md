@@ -198,7 +198,7 @@ Read from the files and the decompiled game, OCQ v0.8.0 against AEC AIO Boss Ext
 
 **Check first:** every vanilla and contract mission falls under rule 1; whether the clear objective can complete early, and how it completes for party members; the 21 missions above. Retest one vanilla Clear and one contract after the change.
 
-## Bug: attached parts stay Contested (found 2026-12-27, fixed in v0.8.1 2026-12-28, not tested in game yet)
+## Bug: attached parts stay Contested (found 2026-12-27, fixed in v0.8.1, owner rule corrected in v0.8.3, 2026-12-28)
 - **Seen in the co-op log:** the rally point at `xcpv_Ntt_Hq_01_ZZTong` set the building and 8 `part_...` prefabs attached to it (billboards, water tank, delivery areas, utility pole) to Contested. Clearing it set only the building to Claimed; the 8 parts are still Contested in `OpenContractQuests.xml`.
 - **Cause:** `Patch_QuestEventManager_QuestLockPOI` marks everything `GetPrefabsFromWorldPosInside` returns, but claiming and failing change only the POI at the mission's position.
 - **Effect (from the code, not seen in game):** none while the building is Claimed. If it later becomes Failed or Wild, the parts still count as protected, so loot inside their boxes doesn't refill and any sleeper volumes of their own don't respawn. `ocq wild` on the building doesn't clear them.
@@ -208,7 +208,9 @@ Read from the files and the decompiled game, OCQ v0.8.0 against AEC AIO Boss Ext
   - A contract used while standing on a part counts as its location (also the `ocq` console command, which says so).
   - The rally point marks only the mission's own location (quest tag, box holds the mission's position). Other overlapping locations keep their own state.
   - Part entries left in `OpenContractQuests.xml` from earlier versions are dropped on load, with a log line.
-- **Test (vanilla Navezgane has parts):** farm_04 (T2, a field inside it), house_modern_12 (T1, a driveway), downtown_building_05 (T2, a driveway). Start a Clear Claim at farm_04 while standing in the field; the log should show `Part part_farm60_field_03 ... belongs to farm_04`, only farm_04 going Contested and then Claimed, and no part entries in the file.
+- **Tested 2026-12-28 at farm_04 (Animal Hospital), v0.8.2: passed.** `ocq` in the field named farm_04; a Clear Claim from the field was accepted; only farm_04 went Wild -> Contested -> Claimed; no part entries in the file.
+- **Owner rule corrected in v0.8.3 (user OK 2026-12-28):** the same log showed town parts (driveways, bus stops) owned by invisible city-block prefabs (e.g. `gravestowne_city_blk_01`, tier 0, no quest tags), the largest overlapping prefab. Now the largest overlapping prefab **with quest tags** wins, falling back to the largest one. Offline check of all Navezgane parts: downtown_building_05's driveway moves to the building; the other pieces keep their owner; about 26 town pieces touch no mission location and stay with their city block (harmless: never claimed). User doesn't plan to test it actively ("I don't care about driveways and such all too much"); check incidental logs: the `Part ... belongs to ...` lines.
+- **Original test plan (vanilla Navezgane has parts):** farm_04 (T2, a field inside it), house_modern_12 (T1, a driveway), downtown_building_05 (T2, a driveway). Start a Clear Claim at farm_04 while standing in the field; the log should show `Part part_farm60_field_03 ... belongs to farm_04`, only farm_04 going Contested and then Claimed, and no part entries in the file.
 
 ## Still to check or test
 - **See `OPEN_QUESTIONS.md`**: review issues, all decided 2026-12-27 (Failed state, tier-2 gate, party failures, stock per tier).

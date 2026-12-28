@@ -169,7 +169,9 @@ Each milestone's player-facing text is drafted for the user's approval before it
 
 ---
 
-- **v0.8.2 (2026-12-28): `ClaimsOnly` setting** (default off; no Reclaims, a Claim works on any location) and the Claim text line "The location resets at the rally point." Also new stock ratios: Infested doubled and Restore Power halved (rounded down) at tier 6, Claims and Reclaims; `perTier` takes fractions (DESIGN.md, Decisions). Installed on the Linux PC, not tested in game yet; test steps in DESIGN.md, "ClaimsOnly setting".
+- **v0.8.2 (2026-12-28): `ClaimsOnly` setting** (default off; no Reclaims, a Claim works on any location) and the Claim text line "The location resets at the rally point." Also new stock ratios: Infested doubled and Restore Power halved (rounded down) at tier 6, Claims and Reclaims; `perTier` takes fractions (DESIGN.md, Decisions).
+- **Tested 2026-12-28 (v0.8.2, Linux PC): parts fix at farm_04 passed; ClaimsOnly passed (no Reclaim stock; Infested Claim accepted at a claimed location); stock at trader tier 3 as designed (Infested 12, Restore Power 1).**
+- **v0.8.3 (2026-12-28):** a part's owner is the largest overlapping location that can host a mission, not a city-block prefab (DESIGN.md). Release zip `releases/OpenContractQuests_v0.8.3.zip`; v0.8.2 zip archived. Not actively tested; watch incidental logs. Installed on the Linux PC, not tested in game yet; test steps in DESIGN.md, "ClaimsOnly setting".
 
 ## Order and why
 - **M1 comes before contracts:** it's the foundation, it's testable with plain vanilla missions, and it's valuable on its own.

@@ -98,9 +98,12 @@ namespace OCQ
         public static bool IsPart(PrefabInstance pi) => pi?.prefab != null && pi.prefab.Tags.Test_AnySet(partTag);
 
         /// <summary>
-        /// The location whose claim state applies here: the POI itself, or for an attached part, the largest
-        /// non-part location whose box overlaps it (vanilla's rule for what a rally point resets with a POI:
-        /// DynamicPrefabDecorator.GetPrefabsIntersecting). A part with no such location stands for itself.
+        /// The location whose claim state applies here: the POI itself, or for an attached part, the location a
+        /// mission's rally point resets it with (vanilla: DynamicPrefabDecorator.GetPrefabsIntersecting, every
+        /// smaller prefab overlapping the mission's POI). Among the larger non-part prefabs overlapping the part,
+        /// the largest one that can host a mission (has quest tags) wins: town and city block prefabs (tier 0, no
+        /// quest tags, e.g. gravestowne_city_blk_01) overlap many parts but are never a mission's location.
+        /// Without such a location: the largest overlapping prefab; a part with none stands for itself.
         /// </summary>
         public static PrefabInstance Owner(PrefabInstance pi)
         {
@@ -114,7 +117,8 @@ namespace OCQ
                 var partBounds = new Bounds();
                 partBounds.SetMinMax(pi.boundingBoxPosition, pi.boundingBoxPosition + pi.boundingBoxSize - pad);
                 int partArea = pi.boundingBoxSize.x * pi.boundingBoxSize.z;
-                int best = 0;
+                int best = 0, bestQuest = 0;
+                PrefabInstance any = null, quest = null;
                 var b = new Bounds();
                 lock (deco.listsLock)
                 {
@@ -122,11 +126,16 @@ namespace OCQ
                     {
                         if (c == pi || c.prefab == null || IsPart(c) || c.prefab.Tags.Test_AnySet(DynamicPrefabDecorator.streetTileTag)) continue;
                         int area = c.boundingBoxSize.x * c.boundingBoxSize.z;
-                        if (area <= partArea || area <= best) continue;
+                        if (area <= partArea) continue;
+                        bool hasQuests = !c.prefab.questTags.IsEmpty;
+                        if (area <= (hasQuests ? bestQuest : best)) continue;
                         b.SetMinMax(c.boundingBoxPosition, c.boundingBoxPosition + c.boundingBoxSize - pad);
-                        if (b.Intersects(partBounds)) { o = c; best = area; }
+                        if (!b.Intersects(partBounds)) continue;
+                        if (hasQuests) { quest = c; bestQuest = area; }
+                        else { any = c; best = area; }
                     }
                 }
+                o = quest ?? any ?? pi;
             }
             owners[pi] = o;
             if (Settings.Log && o != pi)
