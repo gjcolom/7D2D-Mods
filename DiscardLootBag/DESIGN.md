@@ -1,9 +1,19 @@
 # Discard Loot Bag — design
 
-Own mod (the user's idea, 2026-12-28). **Status: v1.0.0 built and installed on the Linux PC (2026-12-28), not yet tested in game.** Mod folder: `DiscardLootBag/DiscardLootBag/`.
+Own mod (the user's idea, 2026-12-28). **Status: v1.0.0 released 2026-12-28 (zombie bags only, tested in single player). v1.1.0 (all temporary containers) built and installed on the Linux PC 2026-12-28, not yet tested in game.** Mod folder: `DiscardLootBag/DiscardLootBag/`.
 
 ## Problem
 Late game, zombie loot bags pile up full of resources you no longer need. A bag only goes away once it is empty (or after about an hour of play nearby), so clearing it means dragging every stack out onto the ground.
+
+## v1.1.0: every temporary container (user, 2026-12-28)
+User: "any container that when emptied either disappears or changes to another state where it can no longer be used for storage. this also includes safes". Decisions: not on player death backpacks; include dropped bags; include airdrop supply crates and Twitch boxes; crate-window button left of the lock button.
+
+Grounded in the game data (V 3.5.0 b16):
+- **Entity containers (bag window).** Every `EntityContainerAbs` is removed once touched and empty (`OnUpdateEntity` → `removeBackpack("empty")`). That is `EntityLootContainer` (zombie bags, `DroppedLootContainer`, `DroppedVehicleContainer`, Twitch boxes) and `EntityBackpack` (death backpack, **excluded**). Zombie bags' loot lists actually have `destroy_on_close="false"`; this rule is what removes them. Airdrops (`EntitySupplyCrate`, list `airDrop`) have `destroy_on_close="true"`: removed on every close, leftovers dropped as a bag. Rule: `EntityLootContainer`, or the entity's loot list has `destroy_on_close` Empty/True; never `EntityBackpack`. Vehicles and drones have neither.
+- **World containers (crate window, `windowLooting`, `XUiC_LootWindow`).** A container whose loot list has `destroy_on_close` is damaged to destruction when closed empty (`GameManager.CheckDestroyTileEntity`). 564 real block types (not counting `...RandomLootHelper` placeholders): 108 vanish (piles, bags, luggage...), 400 become a block that holds nothing (desks, footlockers, open safes, mailboxes...), 56 become one more container stage with the same rule (locked safe → insecure safe → open safe; full dishwasher → empty; closed mailbox → open). Every chain ends in no storage. Rule: the loot list has `destroy_on_close` Empty/True. Player storage lists are `false`.
+  - Note for block data: `Extends` with `param1="Class,CompositeFeatures,..."` excludes those properties, so e.g. `cntFileCabinetShortOpen` is not a container.
+- **Crate window button:** left of the lock button in the action row (area `anchor_left` -202, vanilla buttons at 60/100/140/180), disabled while a search filter is active, like the vanilla buttons. Discard mirrors vanilla Sort there: grid change events mark the container modified (synced to the server), then `te.Parent.NotifyListeners()`. Auto-close via the crate window's own `closeInventoryLater`.
+- To check in game: on 8-wide containers (infested chests, buried treasure) the open category filter row (from x 102, up to 10 × 34 px) may reach under the button (x ≈ 419–449).
 
 ## Current behaviour (user, 2026-12-28, after the first test)
 - **One click drops every unlocked stack to the ground** at the player's feet, exactly like dragging each one out (`GameManager.ItemDropServer`, the same call as `XUiM_PlayerInventory.DropItem`, with the game's default dropped-item lifetime; vanilla 60 s). No prompt: the player can pick up anything until it despawns (user: "the player still has 60 seconds to change their mind"). Locked stacks stay. If the bag is then empty, the window closes by itself next frame (vanilla Take All's `closeInventoryLater`, user 2026-12-28) and the game removes the bag; with locked stacks left, the window stays open.
@@ -48,7 +58,18 @@ Late game, zombie loot bags pile up full of resources you no longer need. A bag 
 - Discard clears the unlocked slots with change events suppressed, then fires one per unlocked slot (`NotifyUnlockedSlotsChanged`, like vanilla Sort); on a client the game sends the bag to the server.
 - Server log (Verbose): `Server: client update for <bag> #id, N stack(s) left`, for zombie bags only.
 
-## Test plan
+## Test plan (v1.1.0)
+1. A loot pile (ammo, medical...): Discard → items on the ground, window closes, pile gone.
+2. A desk or mailbox: Discard → window closes, block becomes its empty/open version, which has no storage.
+3. A safe: after the first Discard the insecure safe still has the button; the last stage holds nothing.
+4. A dropped bag (destroy a crate with items) and an airdrop: button shown and works.
+5. No button: player storage crate, a player-placed fridge (its list `refrigerator_retroNOPOP` has no destroy_on_close), a vehicle, a drone, your death backpack. POI fridges DO get it: they become an open fridge with no storage.
+6. Locked slot in a crate-window container: only unlocked stacks drop, the window stays.
+7. An 8-wide container with the category filter open: button not covered.
+
+Test (2026-12-28, v1.1.0, single player): passed for the crate window. Discard + auto-close on trash pile, medical and ammo piles, janitor cart, toolbox, weapons bag, insecure wall safe, mailbox, retro fridge, clothes pile; button shown on stove and laundry basket. No button on a Shotgun Messiah crate, a hardened chest, car wrecks (`cars`), a player writable crate, a toilet. No DLB errors. Not covered this session: bag-window cases (dropped bag, airdrop), locked slot in the crate window, the first safe stage, an 8-wide container with the filter open, co-op.
+
+## Test plan (v1.0.0)
 1. Zombie bag: click Discard → stacks land on the ground at your feet, the window closes and the bag disappears; the items can be picked up, then despawn after about 60 s; log lines.
 2. With a locked slot: only the unlocked stacks drop; the bag stays.
 3. Button absent on: a storage crate, a world container, a vehicle, a drone, a death backpack, a destroyed crate's dropped bag.

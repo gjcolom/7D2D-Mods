@@ -1,6 +1,6 @@
 <configs>
-	<!-- Zombie loot bag window: header buttons get 40 px more room on the left for the Discard button;
-	     the bag name gets 40 px less. The button only shows on zombie loot bags (binding set by the DLL). -->
+	<!-- Bag window (zombie bags, dropped bags, supply crates): header buttons get 40 px more room on the left for the Discard button;
+	     the bag name gets 40 px less. The button only shows on temporary containers (binding set by the DLL). -->
 	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/label[@name='lootName']/@anchor_right">scrollbarborder,1,-220</set>
 	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/@anchor_left">scrollbarborder,1,-210</set>
 	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/iconbutton[@name='btnToggleLockMode']/@pos">60, -22</set>
@@ -9,5 +9,15 @@
 	<set xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/button[@name='btnMoveAll']/@pos">180, -22</set>
 	<insertBefore xpath="/windows/window[@name='windowBagStorage']/rect[@name='header']/rect[@controller='ContainerStandardControls']/iconbutton[@name='btnToggleLockMode']">
 		<button depth="3" name="btnDiscardLootBag" sprite="ui_game_symbol_trash" tooltip_key="dlbDiscardTooltip" pos="20, -22" style="icon32px, press, hover" pivot="center" sound="[paging_click]" visible="{dlb_discard_visible}" />
+	</insertBefore>
+	<!-- Crate window (world containers): same layout change in the button row under the header.
+	     The button only shows on containers the game removes or empties out of use once emptied. -->
+	<set xpath="/windows/window[@name='windowLooting']/rect[@name='actions']/rect[@visible='{buttons_visible}']/@anchor_left">scrollbarborder,1,-202</set>
+	<set xpath="/windows/window[@name='windowLooting']/rect[@name='actions']/rect[@visible='{buttons_visible}']/iconbutton[@name='btnToggleLockMode']/@pos">60, -20</set>
+	<set xpath="/windows/window[@name='windowLooting']/rect[@name='actions']/rect[@visible='{buttons_visible}']/button[@name='btnSort']/@pos">100, -20</set>
+	<set xpath="/windows/window[@name='windowLooting']/rect[@name='actions']/rect[@visible='{buttons_visible}']/button[@name='btnMoveFillAndSmart']/@pos">140, -20</set>
+	<set xpath="/windows/window[@name='windowLooting']/rect[@name='actions']/rect[@visible='{buttons_visible}']/button[@name='btnMoveAll']/@pos">180, -20</set>
+	<insertBefore xpath="/windows/window[@name='windowLooting']/rect[@name='actions']/rect[@visible='{buttons_visible}']/iconbutton[@name='btnToggleLockMode']">
+		<button depth="3" name="btnDiscardLootBag" sprite="ui_game_symbol_trash" tooltip_key="dlbDiscardTooltip" pos="20, -20" style="icon30px, press, hover" pivot="center" sound="[paging_click]" enabled="{% !filtering_active }" visible="{dlb_discard_visible}" />
 	</insertBefore>
 </configs>

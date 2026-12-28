@@ -2,8 +2,8 @@
 <xml>
 	<Name value="DiscardLootBag" />
 	<DisplayName value="Discard Loot Bag" />
-	<Description value="Adds a Discard button to zombie loot bags. One click drops everything in the bag except locked slots to the ground, as if dragged out (pick things back up before they despawn); an emptied bag closes and disappears, as with Take All. Zombie bags only: never crates, vehicles, drones, backpacks or dropped bags. Harmony DLL, EAC off; every player needs it." />
+	<Description value="Adds a Discard button (trash icon) to temporary containers: zombie loot bags, dropped bags, airdrops, and world containers that vanish or stop being storage once emptied (loot piles, trash piles, bags, safes, mailboxes...). One click drops everything except locked slots to the ground, as if dragged out, so you can still pick things up before they despawn; an emptied container closes and goes away, as with Take All. Never on player storage, vehicles, drones or death backpacks. Harmony DLL, EAC off; every player needs it." />
 	<Author value="Guillermo" />
-	<Version value="1.0.0" />
+	<Version value="1.1.0" />
 	<Website value="" />
 </xml>
