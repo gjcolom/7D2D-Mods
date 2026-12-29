@@ -29,4 +29,13 @@
 				<passive_effect name="WeaponHandling" operation="base_add" value=".5"/>
 		</effect_group>
 	</append>
+	<!-- M1014: the Visible Mods pack cancels the tube extender's extra shells on this gun and gives +30% reload speed instead.
+	     Removing that one effect group restores vanilla behaviour (+2/4/6/8/10/12 shells by mod quality).
+	     The pack's extended-tube model groups are kept. -->
+	<remove xpath="/item_modifiers/item_modifier[@name='modGunShotgunTubeExtenderMagazine']/effect_group[requirement[@name='HoldingItemHasTags'][@tags='IZY1014']]"/>
+
+	<!-- M1 Thompson: its own silenced sound plays the same as its normal fire sound, so it borrows the AR-57's silenced sound.
+	     The Visible Mods pack defines a second copy of the silencer, so each set matches two nodes. -->
+	<set xpath="/item_modifiers/item_modifier[@name='modGunSoundSuppressorSilencer']/item_property_overrides[@name='IZYgunT2SubmachinegunSMGM1Thompson']/property[@name='Sound_start']/@value">UniSMG2_Silen_fire</set>
+	<set xpath="/item_modifiers/item_modifier[@name='modGunSoundSuppressorSilencer']/item_property_overrides[@name='IZYgunT2SubmachinegunSMGM1Thompson']/property[@name='Sound_loop']/@value">UniSMG2_Silen_fire</set>
 </configs>

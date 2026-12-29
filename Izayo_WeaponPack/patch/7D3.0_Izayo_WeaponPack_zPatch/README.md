@@ -51,6 +51,10 @@ Red bags drop from Demolishers, zombie bears, dire wolves, mutated boars and Gra
 - **Becker shotgun:** F no longer gets ignored for a few seconds after a reload. The gun still needs a **tap of F after every shot** to chamber the next round, as its author intended (the Tier 2 upgrade kit removes this).
 - **Duplicate arms:** the game's normal arms could reappear on top of a pack weapon's own arms after a weapon swap or a mod change. They are now hidden again about half a second after the weapon comes out.
 
+### Mod fixes (1.2.0)
+- **M1014 tube extender:** now adds shells like on every other shotgun (+2 to +12 by mod quality). The pack had cancelled the extra shells on this gun and given a faster reload instead; that bonus is gone.
+- **M1 Thompson silencer:** now sounds silenced (it borrows the AR-57's silenced sound). The silencer model still doesn't show on this gun; that is in the pack's 3D model and can't be fixed from XML.
+
 ## Files
 
 | File | Contents |
@@ -58,5 +62,5 @@ Red bags drop from Demolishers, zombie bears, dire wolves, mutated boars and Gra
 | `Config/items.xml` | Tag fixes (single tags added or removed only) and handling fixes |
 | `Config/buffs.xml` | Helper buff for the duplicate-arms fix |
 | `Config/loot.xml` | Loot changes |
-| `Config/item_modifiers.xml` | Upgrade kit bonuses |
+| `Config/item_modifiers.xml` | Upgrade kit bonuses, M1014 tube extender, Thompson silencer sound |
 | `Config/progression.xml` | Johnson unlock entry |

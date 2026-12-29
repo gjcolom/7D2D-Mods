@@ -203,3 +203,16 @@ Read from the pack XML and decompiled 3.4.0 b10 code. Not reproduced in game.
 - Aim: removed the `!HasBuff IZY_Firing` requirement from Action1 on the SKS, Johnson and Lever Action.
 - Arms: new buff `IZYP_RehideVanillaArms` (0.5 s), added on `onSelfHoldingItemCreated` to all 35 items tagged `IZYG`. When it ends it hides the vanilla arms if an `IZYG` item is held. `onSelfEquipStop` removes it early, so it runs before the pack's re-show chain when swapping to a vanilla item. A cause was found in code, but the bug was never reproduced.
 - patchsim: all 12 items/buffs ops match. Previous version: `Izayo_WeaponPack/patch_backups/zPatch_1.0.0/`.
+
+## H. In-game reports, 2026-12-29 (fixes in zPatch 1.2.0)
+
+**H1. M1014 tube extender adds no shells: by the author's design, overridden at the user's request.**
+- `0-7D3.0_Izayo_Visible_Mods_V2_mod/Config/item_modifiers.xml` appends an effect group to `modGunShotgunTubeExtenderMagazine`, required tag `IZY1014`: MagazineSize −2…−12 by tier (cancels vanilla's +2…+12) and ReloadSpeedMultiplier +0.3. Comment: "m1014 faster reload instead of giving extramagCAP".
+- User decision: vanilla behaviour. zPatch removes only that group; the extended-tube model groups stay.
+
+**H2. M1 Thompson silencer: no model and no sound change.**
+- Merged XML (patchsim) is correct: both silencer nodes give the Thompson `M1thompson_Silen_fire` and the show-silencer transform groups. Silencers work on the user's other pack guns, so the cause is in the Thompson's assets (prefab and/or clips in the Unity bundles); not inspectable here (no UnityPy/AssetRipper).
+- The Visible Mods pack appends a second, outdated `modGunSoundSuppressorSilencer` (modifier_tags `barrelAttachments`; vanilla 3.x uses `barrelTipAttachment`). `ItemClass.Init` keeps the last one by name. Both nodes get the same appends, so not the cause.
+- User decision: model fix skipped; zPatch sets the Thompson's silenced Sound_start/Sound_loop to `UniSMG2_Silen_fire` (the AR-57's) on both nodes.
+
+**H3. Result:** user tested zPatch 1.2.0 on 2026-12-29 and is satisfied with both fixes; log clean (loaded 1.2.0, no patch warnings).

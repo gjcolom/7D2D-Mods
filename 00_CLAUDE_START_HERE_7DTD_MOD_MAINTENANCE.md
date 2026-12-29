@@ -30,6 +30,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
 - **User-tested 2026-12-24:**
   - ModQuality: crafted mod quality follows unlocked perks. Confirmed.
   - CraftedBonuses v1.1.0: the new probabilities (world chance ×1/3, crafted ceiling 0.8) are "better". Balance tuning continues via `CraftedBonusesSettings.xml`.
+  - Izayo zPatch **1.2.0 installed 2026-12-29, user-tested OK (both fixes)**: M1014 tube extender adds shells (author's cancel removed), Thompson silencer borrows the AR-57 silenced sound (model can't be fixed from XML). ANALYSIS.md §H.
   - Izayo zPatch 1.1.0: Becker reload/F and the SKS warning are now "tolerable" (improved, not necessarily perfect; revisit if the user raises them). The duplicate-arms fix has not been reported on.
 - Release zips: `MakeCraftingRelevantAgain/releases/`. Superseded zips of all our mods are in `archive/`; move the old zip there with each new release.
 - **New, 2026-12-26: Open Contract Quests** (own mod, repo root `OpenContractQuests/`): **in progress (M0–M2b built and tested; see §4.11).** Traders sell Claim/Reclaim contract items; the player picks the POI (tier sets rewards); POIs cleared via a mission stay clear until reclaimed. Every decision, the game-code findings and the build order are in `OpenContractQuests/DESIGN.md` (§4.11). The user asked to discuss before any implementation.
@@ -147,7 +148,7 @@ IZY_EWP_762packV2 1.1.0.4      Izayo_WeaponRotationAndMoveFix  7DaysDeathCounter
 LMST_OrganicRWG 1.1.0.0        ShynxisInventorySorter 1.8.1    SimpleTransistors 0.1.0   ← DLL ported
 Stallionsdens_DoorTriggerVolumes 3.2.3.2   Stallionsdens_RwgTileBiomeTags 1.1.0   RoadShapeFix 1.0.0   Zzzzxcp_CP_Classic_All_In_One 3.3.3.3
 Added 2026-11-13, not yet verified in game:
-IZY_EWP_762packV2_zPatch 1.0.0 (folder 7D3.0_Izayo_WeaponPack_zPatch) ← OURS, XML patch   ZZ_ModPatch_34 1.2.1 (folder ZZ_ModPatch_3.4) ← user's own DLL
+IZY_EWP_762packV2_zPatch 1.2.0 (folder 7D3.0_Izayo_WeaponPack_zPatch) ← OURS, XML patch   ZZ_ModPatch_34 1.2.1 (folder ZZ_ModPatch_3.4) ← user's own DLL
 ```
 
 DLL mods present: AutoFarming, ForgeFromContainers, SimpleTransistors, ShynxisInventorySorter, LMST.OrganicRWG, OverrideSounds, AsylumBlockTriggerFix, RoadShapeFix, StallionsdensDoorTriggerVolumes, StallionsdensRwgTileBiomeTags, TestTinyMod (Izayo rotation fix). After an update, **any** of these could break, not just the ones we already fixed.
