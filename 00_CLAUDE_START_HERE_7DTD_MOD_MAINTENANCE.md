@@ -30,6 +30,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
 - **User-tested 2026-12-24:**
   - ModQuality: crafted mod quality follows unlocked perks. Confirmed.
   - CraftedBonuses v1.1.0: the new probabilities (world chance ×1/3, crafted ceiling 0.8) are "better". Balance tuning continues via `CraftedBonusesSettings.xml`.
+  - Izayo zPatch **1.4.2 installed 2026-12-29, user-tested OK ("Very usable")** (1.3.1 anchor fix user-tested: "totally usable"; 1.4.0 M2 ammo count tested OK, but its Undeploy fired instantly on R; 1.4.1–1.4.2 make the wheel a real confirmation: Undeploy + ammo entries, quick tap ignored; 1.4.1 showed no wheel, fixed in 1.4.2 by a prefix): now has a small Harmony DLL (`IzayoZPatch.dll`, `[IZYP]` log lines) that keeps the M2 Browning on the pack's camera anchor: it skips the game's per-shot re-seat into the hand (1.3.1) and re-attaches if anything else moves it (1.3.0 keeper; tested: good position restored, but the gun vanished while firing, fixed by 1.3.1). ANALYSIS.md §I.
   - Izayo zPatch **1.2.0 installed 2026-12-29, user-tested OK (both fixes)**: M1014 tube extender adds shells (author's cancel removed), Thompson silencer borrows the AR-57 silenced sound (model can't be fixed from XML). ANALYSIS.md §H.
   - Izayo zPatch 1.1.0: Becker reload/F and the SKS warning are now "tolerable" (improved, not necessarily perfect; revisit if the user raises them). The duplicate-arms fix has not been reported on.
 - Release zips: `MakeCraftingRelevantAgain/releases/`. Superseded zips of all our mods are in `archive/`; move the old zip there with each new release.
@@ -148,7 +149,7 @@ IZY_EWP_762packV2 1.1.0.4      Izayo_WeaponRotationAndMoveFix  7DaysDeathCounter
 LMST_OrganicRWG 1.1.0.0        ShynxisInventorySorter 1.8.1    SimpleTransistors 0.1.0   ← DLL ported
 Stallionsdens_DoorTriggerVolumes 3.2.3.2   Stallionsdens_RwgTileBiomeTags 1.1.0   RoadShapeFix 1.0.0   Zzzzxcp_CP_Classic_All_In_One 3.3.3.3
 Added 2026-11-13, not yet verified in game:
-IZY_EWP_762packV2_zPatch 1.2.0 (folder 7D3.0_Izayo_WeaponPack_zPatch) ← OURS, XML patch   ZZ_ModPatch_34 1.2.1 (folder ZZ_ModPatch_3.4) ← user's own DLL
+IZY_EWP_762packV2_zPatch 1.4.2 (folder 7D3.0_Izayo_WeaponPack_zPatch) ← OURS, XML patch   ZZ_ModPatch_34 1.2.1 (folder ZZ_ModPatch_3.4) ← user's own DLL
 ```
 
 DLL mods present: AutoFarming, ForgeFromContainers, SimpleTransistors, ShynxisInventorySorter, LMST.OrganicRWG, OverrideSounds, AsylumBlockTriggerFix, RoadShapeFix, StallionsdensDoorTriggerVolumes, StallionsdensRwgTileBiomeTags, TestTinyMod (Izayo rotation fix). After an update, **any** of these could break, not just the ones we already fixed.
@@ -358,6 +359,11 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
 - Idea and decisions: `DiscardLootBag/DESIGN.md`. A confirm-first "Discard" button that deletes what's left in a **zombie** loot bag so the bag disappears. Zombie bags only (they open in `XUiC_BagStorageWindowGroup`, shared with vehicles, drones and dropped bags). Harmony DLL, EAC off.
 - **v1.0.0 built and installed on the Linux PC 2026-12-28 (`Mods/DiscardLootBag/`), not yet tested in game.** After the first test: one click **drops** every unlocked stack to the ground (like dragging out; game's own dropped-item lifetime, vanilla 60 s), no prompt; locked slots kept; trash icon left of the lock button, tooltip "Discard items to ground"; an emptied bag's window closes by itself (like Take All). Drop version and auto-close user-tested OK 2026-12-28 (single player); co-op untested. Healthy log: `[DLB] Discard Loot Bag v1.0.0 active`; all lines start with `[DLB]`. Test plan in DESIGN.md. Release zips: `DiscardLootBag/releases/DiscardLootBag_v1.1.0.zip` (v1.0.0 in `archive/`).
 - **v1.1.0 (built and installed 2026-12-28; crate window user-tested OK, bag-window additions and co-op untested):** the button on every temporary container: entity containers that the game removes when emptied (zombie bags, dropped bags, airdrops, Twitch boxes; never death backpacks) and world containers whose loot list has `destroy_on_close` (crate window: piles, bags, safes, desks, mailboxes...). Rules and data in DESIGN.md "v1.1.0".
+
+### 4.13 Sight Tuner (OURS, troubleshooting tool, v1.0.0 built 2026-12-29)
+- Design, build notes and test plan: `SightTuner/DESIGN.md`. Not a gameplay mod, not shipped with the zPatch. Harmony DLL, EAC off. Installed at `Mods/SightTuner/`.
+- Console `sighttuner` / `stune` (`st` is the game's settime) opens an IMGUI panel (a `GUIWindow` with `alwaysUsesMouseCursor`) that holds the gun aimed and live-tunes the sight offset, aim zoom and weapon FOV; "Log XML" writes patch lines to the log. Every line starts with `[ST]`. Healthy log: `[ST] Sight Tuner v1.0.0 active`.
+- **Not yet tested in game.** First use: the Izayo M2 Browning's misaligned sight.
 
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)
 

@@ -39,4 +39,10 @@
 			<triggered_effect trigger="onSelfEquipStop" action="RemoveBuff" buff="IZYP_RehideVanillaArms"/>
 		</effect_group>
 	</append>
+
+	<!-- M2 Browning ammo count: it fires straight from the .50 rounds in the toolbelt and backpack (Infinite_ammo), and the HUD
+	     hides the ammo count for infinite-ammo guns unless Show_ammo_force is set. With it, the HUD shows the total .50 carried. -->
+	<append xpath="/items/item[@name='IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal']/property[@class='Action0']">
+		<property name="Show_ammo_force" value="true"/>
+	</append>
 </configs>

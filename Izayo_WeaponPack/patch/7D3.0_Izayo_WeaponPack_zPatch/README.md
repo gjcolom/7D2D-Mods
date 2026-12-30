@@ -1,12 +1,12 @@
 # Izayo Weapon Pack: Loot and Tag Patch (unofficial)
 
-An XML-only patch for **IZY_EWP_762packV2** (the `7D3.0_Izayo_WeaponPack` mod folder) and its upgrade kits (from `0-7D3.0_Izayo_Visible_Mods_V2_mod`). It does not modify the original mods. Built and checked against 7 Days To Die **V 3.4.0 (b10)**.
+A patch (XML plus one small Harmony DLL) for **IZY_EWP_762packV2** (the `7D3.0_Izayo_WeaponPack` mod folder) and its upgrade kits (from `0-7D3.0_Izayo_Visible_Mods_V2_mod`). It does not modify the original mods. Built and checked against 7 Days To Die **V 3.4.0 (b10)**.
 
 ## Install
 
 1. Copy the `7D3.0_Izayo_WeaponPack_zPatch` folder into your game's `Mods/` folder.
 2. **Keep the folder name.** Mods load in folder-name order, and this name makes it load right after `7D3.0_Izayo_WeaponPack`.
-3. Requires `7D3.0_Izayo_WeaponPack` and `0-7D3.0_Izayo_Visible_Mods_V2_mod`. Like those mods, it needs EAC off.
+3. Requires `7D3.0_Izayo_WeaponPack`, `0-7D3.0_Izayo_Visible_Mods_V2_mod` and `7D3.0_Izayo_WeaponRotationAndMoveFix`. Like those mods, it needs EAC off.
 
 **To uninstall:** delete the folder.
 
@@ -55,6 +55,15 @@ Red bags drop from Demolishers, zombie bears, dire wolves, mutated boars and Gra
 - **M1014 tube extender:** now adds shells like on every other shotgun (+2 to +12 by mod quality). The pack had cancelled the extra shells on this gun and given a faster reload instead; that bonus is gone.
 - **M1 Thompson silencer:** now sounds silenced (it borrows the AR-57's silenced sound). The silencer model still doesn't show on this gun; that is in the pack's 3D model and can't be fixed from XML.
 
+### Camera anchor keeper (1.3.0 and 1.3.1, DLL)
+- **M2 Browning (and any pack gun pinned to the camera):** after its first shot, or when you load in holding it, the gun dropped into a crooked, misaligned pose and stayed that way until you swapped weapons. The game re-creates the gun's model in the player's hand, and the pack's `7D3.0_Izayo_WeaponRotationAndMoveFix` only re-pins it to the camera when you change items. The patch puts it back on the camera anchor whenever that happens.
+- **1.3.1:** the game also pulled the M2 back into the hand on every shot (each shot changes the toolbelt, and the game then re-seats any held model that isn't in the hand), restarting its draw animation, so the gun vanished off-screen while firing. The patch now skips that re-seat while the gun is already on the camera anchor.
+- Settings in `IzayoZPatchSettings.xml`: `AnchorKeeper` (on/off), `LogLevel`. Log lines start with `[IZYP]`.
+
+### M2 Browning usability (1.4.0, wheel fixed in 1.4.1–1.4.2)
+- **Ammo count:** the HUD now shows how many .50 rounds you carry. The M2 fires straight from your toolbelt and backpack, and the game hid the count for that kind of gun.
+- **Undeploy:** once deployed, hold **R** until the wheel appears, then pick **Undeploy** (run icon). A quick tap of R, or letting go with nothing highlighted, does nothing, so a stray reload press can't undeploy you. The wheel also lists the .50 ammo (picking it does nothing). The gun goes back to its carried state at once, and you can move again. Before this, swapping items was the only way out. The wheel only changes while the M2 is deployed.
+
 ## Files
 
 | File | Contents |
@@ -64,3 +73,6 @@ Red bags drop from Demolishers, zombie bears, dire wolves, mutated boars and Gra
 | `Config/loot.xml` | Loot changes |
 | `Config/item_modifiers.xml` | Upgrade kit bonuses, M1014 tube extender, Thompson silencer sound |
 | `Config/progression.xml` | Johnson unlock entry |
+| `Config/Localization.csv` | "Undeploy" wheel text |
+| `IzayoZPatch.dll`, `Source/` | M2 camera anchor keeper and undeploy wheel (Harmony) |
+| `IzayoZPatchSettings.xml` | DLL settings |

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Izayo Weapon Pack zPatch: settings for the DLL part.
+  Read once when the game starts. Edit, save, restart the game.
+  The log line "[IZYP] Settings loaded: ..." confirms what was read.
+-->
+<IzayoZPatch>
+
+	<!-- How much goes to the game log (output_log), all lines start with [IZYP]:
+	       Verbose: every re-attach, with where the model was
+	       Normal:  every re-attach
+	       Off:     only startup and errors -->
+	<LogLevel value="Verbose"/>
+
+	<!-- Anchor keeper (M2 Browning): skips the game re-seating the model into the hand on every shot, and puts it back on the pack's camera anchor whenever the game
+	     re-creates it in the player's hand (e.g. the M2 Browning after its first shot, or after loading in).
+	     true = on, false = off. -->
+	<AnchorKeeper value="true"/>
+
+</IzayoZPatch>
