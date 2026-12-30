@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml>
+	<Name value="SightTuner" />
+	<DisplayName value="Sight Tuner" />
+	<Description value="Troubleshooting tool for modded guns. Console command 'sighttuner' (or 'st') opens a panel that holds the gun aimed and lets you adjust its sight position, aim zoom and weapon FOV live, then logs the XML lines to put in a patch. Client-side only; changes nothing in saves. Harmony DLL, EAC off." />
+	<Author value="Guillermo" />
+	<Version value="1.1.0" />
+	<Website value="" />
+</xml>

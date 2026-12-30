@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sight Tuner: settings.
+  Read once when the game starts. Edit, save, restart the game.
+  The log line "[ST] Settings loaded: ..." confirms what was read.
+-->
+<SightTuner>
+
+	<!-- How much goes to the game log (output_log), all lines start with [ST]:
+	       Verbose: every step (panel open/close, held gun, every value change, aim forced on/off)
+	       Normal:  value changes, resets and the logged XML lines
+	       Off:     only startup and errors -->
+	<LogLevel value="Verbose"/>
+
+	<!-- Step sizes offered for the sight position (X/Y/Z), comma separated. The first is selected when the panel opens. -->
+	<OffsetSteps value="0.001,0.0001,0.01"/>
+
+	<!-- Step sizes offered for the aim zoom and weapon FOV (whole degrees). -->
+	<FovSteps value="1,5"/>
+
+	<!-- Keep tuned values applied after the panel closes, until Reset or the game exits (true),
+	     or drop them on close (false). Can also be switched in the panel. -->
+	<KeepAfterClose value="true"/>
+
+	<!-- Panel position (pixels from the top left) and size multiplier. -->
+	<PanelX value="40"/>
+	<PanelY value="120"/>
+	<PanelScale value="1.0"/>
+
+</SightTuner>
