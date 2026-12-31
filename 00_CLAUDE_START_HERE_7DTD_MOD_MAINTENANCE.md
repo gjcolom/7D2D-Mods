@@ -19,6 +19,25 @@ The user streams the game. They care about: (a) the on-screen death counter, and
 
 ### 0.1 Current status and open items (session of 2026-11-13). Read this first.
 
+**Latest sessions (2026-12-29 Linux PC; 2026-12-31 OCQ v0.8.4 from the Windows PC). Start here:**
+- **Izayo zPatch 1.4.2** (pushed 230f394), user-tested OK on the Linux PC: "Very usable". It now has a small Harmony DLL (`IzayoZPatch.dll`, settings `IzayoZPatchSettings.xml`, log prefix `[IZYP]`). It fixes the M2 Browning:
+  - camera anchor kept, with the per-shot re-seat skipped;
+  - HUD ammo count;
+  - hold-R wheel with Undeploy + the ammo entry, where a quick tap does nothing.
+
+  Details: `Izayo_WeaponPack/ANALYSIS.md` §H–§I. The zPatch is still excluded from release zips. Its README now lists `7D3.0_Izayo_WeaponRotationAndMoveFix` (the pack's anchor DLL) as required.
+- **Sight Tuner v1.1.0** (own troubleshooting mod, pushed c263315): §4.13. Installed on the Linux PC only.
+- **Open Contract Quests v0.8.4** (pushed b4aeca4 from the Windows PC): Contracts tab in the trader window. User-tested on Windows. Installed on the Linux PC 2026-12-31, not yet loaded there; check for `[OCQ] Open Contract Quests v0.8.4 active` in the next log.
+- **Still open (ask the user; don't start unasked):**
+  - OCQ remaining co-op cases; the OCQ AEC fix is postponed.
+  - CraftedBonuses lost-perk fix untested.
+  - Izayo duplicate-arms fix not reported on.
+  - Discard Loot Bag untested cases (see its DESIGN.md).
+  - The M2 removal-from-loot/traders idea is on hold: the M2 is usable now.
+- **Lessons from these sessions (game code):**
+  - A radial wheel with one enabled entry runs that entry at once, inside `XUiC_Radial.SetCommonData`, and closes. A wheel that must confirm needs ≥2 entries. A mod that replaces a gun's R wheel must be a **prefix** on `SetupRadial`: vanilla's one-ammo setup has already closed the wheel before any postfix runs.
+  - `EntityBuffs.RemoveBuff` only flags a buff. `HasBuff` stays true until the next buff update.
+
 **User preferences learned this session:**
 - **Prefer standalone patch mods** for third-party mods: a separate folder of XPath ops (or a Harmony DLL) that loads after the target. Don't edit or copy the original mod folder; a standalone patch is easier to pass on to friends.
 - **Analysis first, then decisions.** The user made the balance calls and gave explicit go-aheads before anything was installed.
@@ -350,7 +369,7 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
   - **v0.8.1 (2026-12-28, installed on the Linux PC, not tested):** attached `part_` prefabs now follow their location (DESIGN.md).
   - **v0.8.2 (2026-12-28, installed on the Linux PC, not tested):** `ClaimsOnly` setting, default off (DESIGN.md); This PC ran with it true from 2026-12-28; **set back to false (the default) on 2026-12-28 at the user's request**, so the installed settings now match the repo. v0.8.2 user-tested 2026-12-28 (parts at farm_04, ClaimsOnly, stock ratios).
   - **v0.8.3 (2026-12-28, installed on the Linux PC):** parts belong to the largest overlapping location with quest tags, not a city-block prefab. Healthy log: `v0.8.3 active`. Its release zip is now in `archive/`.
-  - **v0.8.4 (2026-12-31, made and installed on the Windows PC, user-tested there; not on the Linux PC yet):** "Contracts" tab in the trader window (`Config/ui_display.xml` plus the items' `Group`; ROADMAP M5). Healthy log: `v0.8.4 active`. Release zip `OpenContractQuests/releases/OpenContractQuests_v0.8.4.zip`.
+  - **v0.8.4 (2026-12-31, made and installed on the Windows PC, user-tested there; **installed on the Linux PC 2026-12-31** (settings unchanged: ClaimsOnly false), not yet loaded there):** "Contracts" tab in the trader window (`Config/ui_display.xml` plus the items' `Group`; ROADMAP M5). Healthy log: `v0.8.4 active`. Release zip `OpenContractQuests/releases/OpenContractQuests_v0.8.4.zip`.
   - **Known, not fixed** (OCQ's DESIGN.md): 56 AEC missions claim a location before it is cleared. The user postponed the AEC fix: don't start it unasked, and present a plan first.
   - Next: the remaining co-op cases, then the final release. Deferred: logging decision (user: outside players sending logs would help). Player-facing text is drafted for the user's approval (rules in ROADMAP.md).
 - **Healthy log:** `[OCQ] Open Contract Quests v0.8.0 active`, a `[OCQ] Restock: ...` line when a trader restocks, and `[OCQ] Loaded N claimed POIs from …/OpenContractQuests.xml` (or "No claimed-POI file yet").
@@ -361,10 +380,12 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
 - **v1.0.0 built and installed on the Linux PC 2026-12-28 (`Mods/DiscardLootBag/`), not yet tested in game.** After the first test: one click **drops** every unlocked stack to the ground (like dragging out; game's own dropped-item lifetime, vanilla 60 s), no prompt; locked slots kept; trash icon left of the lock button, tooltip "Discard items to ground"; an emptied bag's window closes by itself (like Take All). Drop version and auto-close user-tested OK 2026-12-28 (single player); co-op untested. Healthy log: `[DLB] Discard Loot Bag v1.0.0 active`; all lines start with `[DLB]`. Test plan in DESIGN.md. Release zips: `DiscardLootBag/releases/DiscardLootBag_v1.1.0.zip` (v1.0.0 in `archive/`).
 - **v1.1.0 (built and installed 2026-12-28; crate window user-tested OK, bag-window additions and co-op untested):** the button on every temporary container: entity containers that the game removes when emptied (zombie bags, dropped bags, airdrops, Twitch boxes; never death backpacks) and world containers whose loot list has `destroy_on_close` (crate window: piles, bags, safes, desks, mailboxes...). Rules and data in DESIGN.md "v1.1.0".
 
-### 4.13 Sight Tuner (OURS, troubleshooting tool, v1.0.0 built 2026-12-29)
+### 4.13 Sight Tuner (OURS, troubleshooting tool, v1.1.0, pushed c263315)
 - Design, build notes and test plan: `SightTuner/DESIGN.md`. Not a gameplay mod, not shipped with the zPatch. Harmony DLL, EAC off. Installed at `Mods/SightTuner/`.
-- Console `sighttuner` / `stune` (`st` is the game's settime) opens an IMGUI panel (a `GUIWindow` with `alwaysUsesMouseCursor`) that holds the gun aimed and live-tunes the sight offset, aim zoom and weapon FOV; "Log XML" writes patch lines to the log. Every line starts with `[ST]`. Healthy log: `[ST] Sight Tuner v1.0.0 active`.
-- **Not yet tested in game.** First use: the Izayo M2 Browning's misaligned sight.
+- Console `sighttuner` / `stune` (`st` is the game's settime) opens an IMGUI panel (a `GUIWindow` with `alwaysUsesMouseCursor`) that holds the gun aimed and live-tunes the sight offset, aim zoom and weapon FOV; "Log XML" writes patch lines to the log. Every line starts with `[ST]`. Healthy log: `[ST] Sight Tuner v1.1.0 active`.
+- **Tested 2026-12-29:** works on a vanilla pistol. It has no effect on the M2 Browning, whose custom rigs ignore `vp_FPWeapon`.
+- v1.1.0 adds `stune watch [on|off]`, which logs aim changes (with their cause) and animator states. It found the M2 problem: the model left the pack's camera anchor on the first shot. That was fixed in the zPatch (§0.1, ANALYSIS.md §I).
+- Installed on the Linux PC only. No release zip (troubleshooting tool).
 
 ### 4.6 Known harmless noise (do NOT chase unless the user asks)
 
