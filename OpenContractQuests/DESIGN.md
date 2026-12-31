@@ -159,6 +159,41 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 - A toggle on the contract's wheel marks the nearest eligible locations (default 3 within 1 km, XML) using the game's own nav objects: map icon and label, compass icon, on-screen icon with live distance. Tinted like the contract. One set at a time, per player, cleared on accepting a contract quest or when no matching contract is carried.
 - Why: rare types (Restore Power) were hard to find on stream. Markers aren't a job, so the one-job-per-trader rule doesn't block them.
 
+## Claim Survey (M6, user design 2026-12-31; not built)
+- **Purpose:** purely informational. Shows the player which nearby locations are Claimed, Contested or Failed, so they can plan where to claim next. Wild locations are not marked: anything unmarked is wild (user).
+- **Item:** "Claim Survey".
+  - Reusable (not used up), stack size 1.
+  - Sold by traders: 1 in stock per trader, price 1000 (user). It can't be sold back, like the contracts.
+  - Trader tab: the same "Contracts" tab as the contracts (user, 2026-12-31): `Group` = `Special Items,OCQContracts`, the same value as the contract items (v0.8.4).
+  - Not a contract: not stamped, no trader tie, and not blocked by the one-job-per-trader rule (marks aren't a job).
+  - Icon: vanilla's treasure map (`treasureQuestMaster`) tinted highlighter yellow `FBF719` (251, 247, 25). The tint sets it apart from a real Buried Supplies map and from the contracts' colours (user chose the map over the white scrap of paper).
+- **Wheel (hold R):**
+  - **Show all:** turns every type on and shows the marks.
+  - **Hide all:** clears the marks.
+  - **Claimed / Contested / Failed:** one on/off toggle per type, lit when on (the game's highlighted radial entry, as on the block-replace tool's wheel). A change applies at once to the marks showing.
+- **Marks:** the game's nav objects, like Show Locations. Map icon, compass icon, and an on-screen icon with live distance. **No names or labels** (user): the type is shown by icon and colour.
+  | State | Icon | Colour |
+  |---|---|---|
+  | Claimed | flag (custom sprite shipped by OCQ in `UIAtlases/UIAtlas/`; the game's atlas has no flag) | green |
+  | Contested | `ui_game_symbol_run_and_gun` (vanilla Run and Gun perk icon; user chose it over `ui_game_symbol_knife`) | amber |
+  | Failed | `ui_game_symbol_x` (vanilla) | red |
+  - One nav class per state in `Config/nav_objects.xml`, so icons and colours are editable there.
+  - The flag sprite is our own drawing (the repo is public). Shown to the user before it ships.
+- **Persistence (user, 2026-12-31):** the marks stay up while the player carries a Claim Survey. They clear on Hide all, when no Claim Survey is carried (checked every second, as Show Locations does), and on leaving the world.
+  - While up, they refresh every `RefreshSeconds` (default 30) and on every wheel change, so they follow the player and pick up state changes (a Claim finishing, a Failed location turning wild).
+  - They are separate from Show Locations: both sets can be up at once and clear independently.
+- **Range:** `<ClaimSurvey range="2000" .../>` in `OpenContractQuestsSettings.xml`, default 2 km (user: useful for planning the next claim); `0` = unlimited (the whole world).
+  - Cheap at any range: the server looks only through the claimed-location list (`ClaimStore` entries), never every location in the world.
+  - With unlimited range a long world can put many icons on the compass and screen; the per-type toggles are the answer, and the setting's comment says so.
+- **Network:** `ClaimStore` exists only on the server. As with Show Locations, the client asks (`NetPackage` with the player and the enabled types) and the server answers with each location's box position, size and state. Attached parts are never in the list, so only the location gets a mark.
+- **Logging:** each refresh logs the range, the count per state, and each location with state and distance (`[OCQ] Claim Survey: ...`). Marks shown and cleared (with the reason) are logged on the client, like Show Locations.
+- **Decided (user, 2026-12-31: "go with your proposals"):**
+  - Quick tap of R (released before the wheel shows) switches between Show all and Hide all.
+  - The per-type toggles are remembered for the session, per player, and not saved.
+  - Colours: Claimed green, Contested amber, Failed red.
+  - Refresh every 30 seconds while the marks are up (`RefreshSeconds`, in the settings).
+- **Still to approve:** the item's description and wheel text (drafted at build time under the text rules in ROADMAP.md), and the flag sprite.
+
 ## ClaimsOnly setting (user, 2026-12-28; v0.8.2, not tested in game yet)
 - For players who don't want the Claim/Reclaim balance. `<ClaimsOnly value="false"/>`, **default off**.
 - On: traders stock no Reclaim contracts (whatever the Reclaim stock numbers say; the restock log says "Reclaim: none (ClaimsOnly)"). A Claim works wherever a Claim or a Reclaim would: wild, claimed, failed, or contested with nobody on it. A mission in progress still refuses it; bedroll, land claim and cooldown rules are unchanged. Show Locations follows, since it runs the same check.
