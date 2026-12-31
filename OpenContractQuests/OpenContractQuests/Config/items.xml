@@ -20,7 +20,7 @@
 			<property name="Weight" value="1"/>
 			<property name="SoundPickup" value="map_grab"/>
 			<property name="SoundPlace" value="map_place"/>
-			<property name="Group" value="Special Items"/>
+			<property name="Group" value="Special Items,OCQContracts"/>
 			<!-- Hold R: wheel with Start Claim and Check Eligibility (OCQ.ItemActionContract in the DLL). -->
 			<property class="Action0">
 				<property name="Class" value="OCQ.Contract, OpenContractQuests"/>

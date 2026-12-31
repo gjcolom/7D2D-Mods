@@ -4,6 +4,6 @@
 	<DisplayName value="Open Contract Quests" />
 	<Description value="Work in progress (M5: Show Locations). Traders sell mission contracts; you pick the POI, its tier sets the rewards, and POIs you clear through a mission stay clear until reclaimed. For now: quest traders stock Claim and Reclaim contracts (hold R at a location to start a quest there, or Show Locations to mark the nearest ones), missions claim the POIs they clear, and claimed POIs stay as you left them: cleared rooms never respawn and emptied containers never refill; 'ocq' console command for testing. Harmony DLL, EAC off; every player installs it." />
 	<Author value="Guillermo" />
-	<Version value="0.8.3" />
+	<Version value="0.8.4" />
 	<Website value="" />
 </xml>

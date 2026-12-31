@@ -1,0 +1,7 @@
+<configs>
+	<!-- Trader window: a "Contracts" tab. The game shows it only while the trader stocks an item of this group
+	     (Group in items.xml), and orders tabs by stock order; contracts are added last, so it sits at the right end. -->
+	<append xpath="/ui_display_info/trader_category_display">
+		<trader_category name="OCQContracts" icon="ui_game_symbol_quest" display_name="ocqCategoryContracts" />
+	</append>
+</configs>

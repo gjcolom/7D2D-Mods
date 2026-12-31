@@ -53,3 +53,4 @@ ocqMarkerReclaimClear,UI,Label,,,Clear Reclaim: {0}
 ocqMarkerReclaimFetchClear,UI,Label,,,Fetch/Clear Reclaim: {0}
 ocqMarkerReclaimInfested,UI,Label,,,Infested Reclaim: {0}
 ocqMarkerReclaimRestorePower,UI,Label,,,Restore Power Reclaim: {0}
+ocqCategoryContracts,UI,Tooltip,,,Contracts

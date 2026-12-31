@@ -3,7 +3,7 @@
 **Work in progress (v0.8.0).** Traders sell mission contracts. You pick the location, its tier sets the rewards, and a location you clear through a mission stays as you left it.
 
 ## How it plays
-- **Contracts:** quest traders stock Claim and Reclaim contracts (Clear, Fetch/Clear, Infested Clear, Restore Power) every time they restock. Each contract is stamped with the trader who sold it, and only that trader pays the reward.
+- **Contracts:** quest traders stock Claim and Reclaim contracts (Clear, Fetch/Clear, Infested Clear, Restore Power) every time they restock. They have their own **Contracts** tab (exclamation mark) in the trader window. Each contract is stamped with the trader who sold it, and only that trader pays the reward.
 - **Using one:** hold the contract and hold **R** to open its wheel:
   - **Check Eligibility:** can this contract be used at the location you're standing in?
   - **Start Claim / Start Reclaim:** starts the normal vanilla quest for that location's tier, right there.
@@ -31,7 +31,7 @@ Copy the `OpenContractQuests` folder into `Mods/`. **EAC must be off** (Harmony 
 - `FailedLocationDays`: days a failed location stays failed (0 = the world's loot respawn days).
 - `Log`: extra log lines. **On in this test version**; if something goes wrong, the `[OCQ]` lines in the game log help us find it.
 
-The log shows `[OCQ] Settings loaded: ...` and `[OCQ] Open Contract Quests v0.8.3 active` at startup.
+The log shows `[OCQ] Settings loaded: ...` and `[OCQ] Open Contract Quests v0.8.4 active` at startup.
 
 ## Console (testing)
 `ocq` shows the location you stand in: name, tier, claim state, emptied containers and sleeper rooms. `help ocq` lists the test commands (`ocq claim`, `ocq wild`, `ocq list`, `ocq stock`, ...).
