@@ -11,6 +11,7 @@
 - **Claimed locations:** finishing a clear-type mission (contract or vanilla Clear, Fetch/Clear, Infested, Restore Power) claims the location. Its cleared rooms never respawn and its emptied containers never refill.
 - **Reclaim contracts** are for locations that are already claimed, or whose mission failed. The location resets (zombies and loot come back); clear it to keep it claimed.
 - **One unfinished job per trader**, like vanilla. A job with only the turn-in left doesn't count, so you can run several contracts and turn them in together.
+- **Claim Survey:** a reusable item in the same Contracts tab (1000). Hold **R** for its wheel: **Show All Marks**, **Hide All Marks**, and a toggle each for Claimed, Job Under Way and Failed. Marks are icons with the distance, no names: a green flag (claimed), an amber running gunman (a job's rally point reset it and the job is still going), a red X (failed). Unmarked locations are wild. A quick tap of R shows or hides them all. The marks stay up while you carry the survey, update every 30 s, and cover 2 km by default.
 - **Failing** a clear-type mission after its rally point makes the location "failed": it respawns as in vanilla, only a Reclaim works there, and it turns wild again after the loot respawn days.
 
 To turn off vanilla's trader POI missions and play with contracts only, use the game's own sandbox option **"POI Quests"**. Contracts keep working with it off.
@@ -28,6 +29,7 @@ Copy the `OpenContractQuests` folder into `Mods/`. **EAC must be off** (Harmony 
 - `ClaimContractStock` / `ReclaimContractStock`: how many contracts of each type traders stock, from which trader tier, and an optional per-type `price` (Infested: 750 / 1500).
 - `ClaimContractPrice` / `ReclaimContractPrice`: the general prices (500 / 1000).
 - `FindLocations`: how many locations Show Locations marks, and within how many meters (3, 1000).
+- `ClaimSurvey`: the survey's range in meters (2000; 0 = the whole world), refresh interval (30 s) and how many each trader stocks (1). Its price is in `Config/items.xml`, its icons and colours in `Config/nav_objects.xml`.
 - `FailedLocationDays`: days a failed location stays failed (0 = the world's loot respawn days).
 - `Log`: extra log lines. **On in this test version**; if something goes wrong, the `[OCQ]` lines in the game log help us find it.
 

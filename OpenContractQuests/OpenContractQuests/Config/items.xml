@@ -89,5 +89,31 @@
 			<property name="CustomIconTint" value="78ffa0"/>
 		</item>
 
+
+		<!-- Claim Survey (M6): reusable, sold by quest traders (stock in OpenContractQuestsSettings.xml, <ClaimSurvey stock>).
+		     Hold R: Show All / Hide All / per-type toggles; marks Claimed, Contested and Failed locations nearby.
+		     Not a contract: no trader stamp, not blocked by an unfinished job. Price here (EconomicValue). -->
+		<item name="ocqClaimSurvey">
+			<property name="CreativeMode" value="Player"/>
+			<property name="HoldType" value="21"/>
+			<property name="Meshfile" value="@:Other/Items/Misc/bookPrefab.prefab"/>
+			<property name="DropMeshfile" value="@:Other/Items/Misc/sack_droppedPrefab.prefab"/>
+			<property name="Material" value="Mpaper"/>
+			<property name="CustomIcon" value="treasureQuestMaster"/>
+			<property name="CustomIconTint" value="fbf719"/>
+			<property name="DescriptionKey" value="ocqClaimSurveyDesc"/>
+			<property name="Stacknumber" value="1"/>
+			<property name="EconomicValue" value="1000"/>
+			<property name="SellableToTrader" value="false"/>
+			<property name="NoScrapping" value="true"/>
+			<property name="Weight" value="1"/>
+			<property name="SoundPickup" value="map_grab"/>
+			<property name="SoundPlace" value="map_place"/>
+			<property name="Group" value="Special Items,OCQContracts"/>
+			<property class="Action0">
+				<property name="Class" value="OCQ.ClaimSurvey, OpenContractQuests"/>
+			</property>
+		</item>
+
 	</append>
 </configs>

@@ -159,7 +159,7 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
 - A toggle on the contract's wheel marks the nearest eligible locations (default 3 within 1 km, XML) using the game's own nav objects: map icon and label, compass icon, on-screen icon with live distance. Tinted like the contract. One set at a time, per player, cleared on accepting a contract quest or when no matching contract is carried.
 - Why: rare types (Restore Power) were hard to find on stream. Markers aren't a job, so the one-job-per-trader rule doesn't block them.
 
-## Claim Survey (M6, user design 2026-12-31; not built)
+## Claim Survey (M6, user design 2026-12-31; built as v0.9.0, partly user-tested 2026-12-31, see ROADMAP M6)
 - **Purpose:** purely informational. Shows the player which nearby locations are Claimed, Contested or Failed, so they can plan where to claim next. Wild locations are not marked: anything unmarked is wild (user).
 - **Item:** "Claim Survey".
   - Reusable (not used up), stack size 1.
@@ -192,7 +192,8 @@ Traders sell **contracts** for a mission type. The player picks the POI and with
   - The per-type toggles are remembered for the session, per player, and not saved.
   - Colours: Claimed green, Contested amber, Failed red.
   - Refresh every 30 seconds while the marks are up (`RefreshSeconds`, in the settings).
-- **Still to approve:** the item's description and wheel text (drafted at build time under the text rules in ROADMAP.md), and the flag sprite.
+- **Still to approve:** the item's description and wheel text (drafted in v0.9.0, see ROADMAP M6), and the flag sprite (`UIAtlases/UIAtlas/ocq_flag.png`, a white flag drawn in code; the game tints it).
+- **Build notes (v0.9.0):** item `ocqClaimSurvey` (Action0 class `OCQ.ClaimSurvey` = `ItemActionClaimSurvey`); `Source/ClaimSurvey.cs` (wheel, `SurveyFinder` server lookup via `ClaimStore.NonWildLocations`, `SurveyMarkers` client marks, `NetPackageOcqSurveyRequest`/`Result`). The server returns every non-wild location in range and the client filters by the toggles, so a toggle redraws without a network round trip. Toggling a type while hidden turns the marks on. Stock is added in `ContractStock.OnRestock` (quest traders only), unstamped. Nav classes `ocq_survey_claimed` / `_contested` / `_failed` in `Config/nav_objects.xml`; the wheel reads their map colours.
 
 ## ClaimsOnly setting (user, 2026-12-28; v0.8.2, not tested in game yet)
 - For players who don't want the Claim/Reclaim balance. `<ClaimsOnly value="false"/>`, **default off**.

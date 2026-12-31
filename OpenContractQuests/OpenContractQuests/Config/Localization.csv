@@ -54,3 +54,17 @@ ocqMarkerReclaimFetchClear,UI,Label,,,Fetch/Clear Reclaim: {0}
 ocqMarkerReclaimInfested,UI,Label,,,Infested Reclaim: {0}
 ocqMarkerReclaimRestorePower,UI,Label,,,Restore Power Reclaim: {0}
 ocqCategoryContracts,UI,Tooltip,,,Contracts
+ocqClaimSurvey,items,Item,,,Claim Survey
+ocqClaimSurveyDesc,items,Item,,,"Hold R to mark nearby locations on your map, compass and screen: a flag where a location is claimed, the running-gunman icon where a job is under way, and an X where a job failed. Unmarked locations are wild. The marks stay up while you carry this survey. Tap R to show or hide them."
+ocqSurveyShowAll,UI,Label,,,Show All Marks
+ocqSurveyHideAll,UI,Label,,,Hide All Marks
+ocqSurveyTypeOn,UI,Label,,,{0}: shown
+ocqSurveyTypeOff,UI,Label,,,{0}: hidden
+ocqSurveyTypeClaimed,UI,Label,,,Claimed
+ocqSurveyTypeContested,UI,Label,,,Job Under Way
+ocqSurveyTypeFailed,UI,Label,,,Failed
+ocqSurveyWithin,UI,Label,,,within {0}
+ocqSurveyAnywhere,UI,Label,,,on the map
+ocqSurveyFound,UI,Label,,,Marked {0} locations {1}.
+ocqSurveyNone,UI,Label,,,"No claimed, failed or busy locations {0}."
+ocqSurveyHidden,UI,Label,,,Survey marks hidden.

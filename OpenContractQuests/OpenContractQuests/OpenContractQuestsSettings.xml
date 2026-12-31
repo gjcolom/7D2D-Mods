@@ -84,6 +84,18 @@
 	     If none are in range, the player is told "No eligible locations within ..." (the range above). -->
 	<FindLocations count="3" range="1000"/>
 
+	<!-- CLAIM SURVEY
+	     A reusable item sold by quest traders. Hold R: marks nearby Claimed (flag), Contested (job under way)
+	     and Failed (X) locations on the map, compass and screen, with the distance. Wild locations are not marked.
+	     The marks stay up while the player carries a survey.
+	       range:          meters around the player. 0 = the whole world. Cheap either way (only the claimed list
+	                       is searched), but a long-running world can put many icons on the compass and screen:
+	                       the wheel's per-type toggles hide what you don't need.
+	       refreshSeconds: how often the marks update while shown (at least 5)
+	       stock:          surveys added to each quest trader's stock per restock (0 = none)
+	     Price: EconomicValue of ocqClaimSurvey in Config/items.xml (1000). Icons and colours: Config/nav_objects.xml. -->
+	<ClaimSurvey range="2000" refreshSeconds="30" stock="1"/>
+
 	<!-- FAILED LOCATIONS
 	     If a clear-type mission (contract or vanilla) fails after its rally point reset the location,
 	     the location is "failed": its rooms respawn as in vanilla, Claim contracts are refused there

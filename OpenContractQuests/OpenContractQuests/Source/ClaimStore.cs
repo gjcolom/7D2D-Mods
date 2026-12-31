@@ -273,6 +273,22 @@ namespace OCQ
             boxesDirty = false;
         }
 
+        /// <summary>
+        /// Claim Survey: the world's locations that have an entry (Claimed, Contested or Failed). One pass over the
+        /// world's prefabs; callers use Get() for the current state (which also expires Failed ones).
+        /// </summary>
+        public static List<PrefabInstance> NonWildLocations()
+        {
+            var result = new List<PrefabInstance>();
+            if (!loaded || entries.Count == 0) return result;
+            DynamicPrefabDecorator deco = GameManager.Instance.GetDynamicPrefabDecorator();
+            if (deco == null) return result;
+            lock (deco.listsLock)
+                foreach (PrefabInstance pi in deco.allPrefabs)
+                    if (pi != null && !IsPart(pi) && entries.ContainsKey(pi.boundingBoxPosition)) result.Add(pi);
+            return result;
+        }
+
         static ulong WorldTime() => GameManager.Instance.World?.worldTime ?? 0;
 
         public static IEnumerable<string> Describe()

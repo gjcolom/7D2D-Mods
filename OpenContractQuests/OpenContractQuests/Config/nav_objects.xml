@@ -32,5 +32,94 @@
 				<property name="show_offscreen" value="true"/>
 			</onscreen_settings>
 		</nav_object_class>
+
+		<!-- Claim Survey marks (M6): icon only, live distance on screen. Edit sprite and colour here.
+		     ocq_flag is OCQ's own sprite (UIAtlases/UIAtlas/ocq_flag.png). The wheel's toggles use these colours too. -->
+		<nav_object_class name="ocq_survey_claimed">
+			<map_settings>
+				<property name="sprite_name" value="ocq_flag"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="80,230,90,255"/>
+				<property name="has_pulse" value="false"/>
+			</map_settings>
+
+			<compass_settings>
+				<property name="sprite_name" value="ocq_flag"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_scale_distance" value="2048"/>
+				<property name="color" value="80,230,90,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="icon_clamped" value="true"/>
+			</compass_settings>
+
+			<onscreen_settings>
+				<property name="sprite_name" value="ocq_flag"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="80,230,90,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="text_type" value="Distance"/>
+				<property name="show_offscreen" value="true"/>
+			</onscreen_settings>
+		</nav_object_class>
+
+		<nav_object_class name="ocq_survey_contested">
+			<map_settings>
+				<property name="sprite_name" value="ui_game_symbol_run_and_gun"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="255,180,40,255"/>
+				<property name="has_pulse" value="false"/>
+			</map_settings>
+
+			<compass_settings>
+				<property name="sprite_name" value="ui_game_symbol_run_and_gun"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_scale_distance" value="2048"/>
+				<property name="color" value="255,180,40,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="icon_clamped" value="true"/>
+			</compass_settings>
+
+			<onscreen_settings>
+				<property name="sprite_name" value="ui_game_symbol_run_and_gun"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="255,180,40,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="text_type" value="Distance"/>
+				<property name="show_offscreen" value="true"/>
+			</onscreen_settings>
+		</nav_object_class>
+
+		<nav_object_class name="ocq_survey_failed">
+			<map_settings>
+				<property name="sprite_name" value="ui_game_symbol_x"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="240,60,60,255"/>
+				<property name="has_pulse" value="false"/>
+			</map_settings>
+
+			<compass_settings>
+				<property name="sprite_name" value="ui_game_symbol_x"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_scale_distance" value="2048"/>
+				<property name="color" value="240,60,60,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="icon_clamped" value="true"/>
+			</compass_settings>
+
+			<onscreen_settings>
+				<property name="sprite_name" value="ui_game_symbol_x"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="240,60,60,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="text_type" value="Distance"/>
+				<property name="show_offscreen" value="true"/>
+			</onscreen_settings>
+		</nav_object_class>
 	</append>
 </configs>

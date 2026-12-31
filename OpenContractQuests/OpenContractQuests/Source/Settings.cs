@@ -52,6 +52,11 @@ namespace OCQ
         public static int FindCount;
         public static int FindRange;
 
+        /// <summary>Claim Survey: marks within this many meters (0 = the whole world), refresh interval, stock per restock.</summary>
+        public static int SurveyRange;
+        public static int SurveyRefreshSeconds;
+        public static int SurveyStock;
+
         /// <summary>Days a Failed POI stays Failed: the setting, or the world's loot respawn days (7 if that is off).</summary>
         public static int FailedDaysEffective
         {
@@ -90,6 +95,9 @@ namespace OCQ
             FailedDays = 0;
             FindCount = 3;
             FindRange = 1000;
+            SurveyRange = 2000;
+            SurveyRefreshSeconds = 30;
+            SurveyStock = 1;
         }
 
         public static void Load(string modPath)
@@ -118,7 +126,15 @@ namespace OCQ
                     FindCount = Att(find, "count", FindCount, 1);
                     FindRange = Att(find, "range", FindRange, 1);
                 }
+                XElement survey = root.Element("ClaimSurvey");
+                if (survey != null)
+                {
+                    SurveyRange = Att(survey, "range", SurveyRange, 0);
+                    SurveyRefreshSeconds = Att(survey, "refreshSeconds", SurveyRefreshSeconds, 5);
+                    SurveyStock = Att(survey, "stock", SurveyStock, 0);
+                }
                 global::Log.Out($"[OCQ] Settings loaded: keep claimed POIs clear {KeepClaimedPOIsClear}, respawn loot in claimed POIs {RespawnLootInClaimed}, claims only {ClaimsOnly}, log {Log}, claim contract price {ClaimContractPrice}, reclaim contract price {ReclaimContractPrice}, failed location days {(FailedDays > 0 ? FailedDays.ToString() : "loot respawn days")}, find locations {FindCount} within {FindRange} m, " +
+                    $"claim survey range {(SurveyRange > 0 ? SurveyRange + " m" : "unlimited")} refresh {SurveyRefreshSeconds} s stock {SurveyStock}, " +
                     $"claim stock {S(Stock)}; reclaim stock {S(ReclaimStock)}");
             }
             catch (Exception ex)

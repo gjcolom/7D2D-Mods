@@ -40,7 +40,7 @@ namespace OCQ
 
     /// <summary>
     /// Vanilla only opens an item's wheel on R for guns and "dynamic melee" weapons.
-    /// IsHoldingDynamicMelee is used nowhere but that check, so answering true for contracts opens the wheel
+    /// IsHoldingDynamicMelee is used nowhere but that check, so answering true for contracts and the Claim Survey opens the wheel
     /// without side effects.
     /// </summary>
     [HarmonyPatch(typeof(Inventory), nameof(Inventory.IsHoldingDynamicMelee))]
@@ -50,7 +50,7 @@ namespace OCQ
         {
             if (__result) return;
             ItemClass ic = __instance.holdingItem;
-            if (ic?.Actions != null && ic.Actions.Length > 0 && ic.Actions[0] is ItemActionContract) __result = true;
+            if (ic?.Actions != null && ic.Actions.Length > 0 && (ic.Actions[0] is ItemActionContract || ic.Actions[0] is ItemActionClaimSurvey)) __result = true;
         }
     }
 }

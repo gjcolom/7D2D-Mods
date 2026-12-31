@@ -174,7 +174,7 @@ Each milestone's player-facing text is drafted for the user's approval before it
 - **v0.8.3 (2026-12-28):** a part's owner is the largest overlapping location that can host a mission, not a city-block prefab (DESIGN.md). Release zip `releases/OpenContractQuests_v0.8.3.zip`; v0.8.2 zip archived. Not actively tested; watch incidental logs. Installed on the Linux PC, not tested in game yet; test steps in DESIGN.md, "ClaimsOnly setting".
 - **v0.8.4 (2026-12-31): "Contracts" tab in the trader window** (user request; contracts only showed under "All"). `Config/ui_display.xml` adds a `trader_category` named `OCQContracts` with `ui_game_symbol_quest`; the items' `Group` is now `Special Items,OCQContracts`. XML only (the DLL was rebuilt for the version number). The game orders tabs by stock order and contracts are stocked last, so the tab sits at the right end, unless a player sells the trader something from a category not in stock. **User-tested on the Windows PC 2026-12-31: works;** log clean, 62 contracts at Trader Joel. Not checked in co-op. Release zip `releases/OpenContractQuests_v0.8.4.zip`; v0.8.3 zip archived.
 
-## M6: Claim Survey (designed 2026-12-31; not started)
+## M6: Claim Survey (built 2026-12-31 as v0.9.0; installed on the Linux PC; user-tested 2026-12-31 on Linux: Show All, per-type toggles, 30 s refresh, quick tap, failed and contested marks, leaving the world all OK; still untested: unlimited range, dropping the survey, co-op)
 - **Design:** DESIGN.md, "Claim Survey". A reusable trader item (1000) whose hold-R wheel shows Claimed, Contested and Failed locations within 2 km (setting; 0 = unlimited) as icon-only marks with live distance. Wild locations stay unmarked.
 - **What I build (design fully decided 2026-12-31; starts when you OK the build):**
   - the item (tinted treasure map icon, stack 1, not sellable) and its trader stock line, in the "Contracts" tab (`Group` `Special Items,OCQContracts`, as the contracts);
@@ -185,6 +185,12 @@ Each milestone's player-facing text is drafted for the user's approval before it
   - player-facing text drafted for your approval.
 - **You test:** the item is in stock at 1000, under the Contracts tab; Show all marks known Claimed/Contested/Failed locations (use `ocq` and the log to compare); each toggle hides and shows its type; the marks follow you as you move (refresh); dropping or storing the survey clears them within a second; Hide all clears them; range 0 covers the whole map; Show Locations and the survey marks can be up together.
 - **Co-op:** a client sees the same states as the host.
+- **Text drafted for approval (v0.9.0):**
+  - Item: "Claim Survey". Description: "Hold R to mark nearby locations on your map, compass and screen: a flag where a location is claimed, the running-gunman icon where a job is under way, and an X where a job failed. Unmarked locations are wild. The marks stay up while you carry this survey. Tap R to show or hide them."
+  - Wheel: "Show All Marks", "Hide All Marks", "Claimed: shown/hidden", "Job Under Way: shown/hidden", "Failed: shown/hidden" (lit when shown).
+  - Messages: "Marked {n} locations within 2 km." / "...on the map." (unlimited range), "No claimed, failed or busy locations within 2 km.", "Survey marks hidden."
+- **Log lines:** server `[OCQ] Claim Survey: {player}: N within 2000 m: a claimed, b contested, c failed: name State (d m), ...` (an unchanged refresh says "(unchanged)" without the list); client `[OCQ] Claim Survey: requesting marks ({why})`, `... N marks shown (...)`, `... {type} marks on/off`, `... marks cleared ({reason})`; restock line ends `; Claim Survey: 1`.
+- **Later adjustments are 0.9.x** (user).
 
 ## Order and why
 - **M1 comes before contracts:** it's the foundation, it's testable with plain vanilla missions, and it's valuable on its own.

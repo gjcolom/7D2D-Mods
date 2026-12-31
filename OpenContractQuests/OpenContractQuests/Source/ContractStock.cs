@@ -45,6 +45,16 @@ namespace OCQ
                     }
                 }
             }
+            int surveys = 0;
+            ItemValue sv = ItemClass.GetItem(SurveyMarkers.ItemName);
+            if (sv == null || sv.type == 0) { if (Settings.SurveyStock > 0) Log.Warning($"[OCQ] Item {SurveyMarkers.ItemName} missing; is Config/items.xml installed?"); }
+            else
+                for (int i = 0; i < Settings.SurveyStock; i++)
+                {
+                    data.PrimaryInventoryAdd(new TraderData.Entry(new ItemStack(ItemClass.GetItem(SurveyMarkers.ItemName), 1)));
+                    surveys++;
+                }
+            sb.Append($"; Claim Survey: {surveys}");
             sb.Insert(0, $"[OCQ] Restock: {trader.LocalizedEntityName} at {Contracts.MapCoords(trader.position)}, highest online trader tier {tier}: {added} contracts (");
             sb.Append(')');
             if (gated.Count > 0) sb.Append("; not stocked yet (needs a higher trader tier): ").Append(string.Join(", ", gated));
