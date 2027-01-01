@@ -1,6 +1,6 @@
 # Izayo Weapon Pack: loot / tagging analysis
 
-- Mod: `7D3.0_Izayo_WeaponPack` (IZY_EWP_762packV2 1.1.0.4, author IZY). Config: `items.xml`, `loot.xml`, `progression.xml`, `recipes.xml`, `traders.xml`.
+- Mod: `7D3.0_Izayo_WeaponPack` (IZY_EWP_762packV2 1.1.0.4, author IZY). Nexus Mods page: https://www.nexusmods.com/7daystodie/mods/12005. Config: `items.xml`, `loot.xml`, `progression.xml`, `recipes.xml`, `traders.xml`.
 - Game: V 3.4.0 (b10). The latest log is clean for this mod: every XPath applied, no ERR/EXC.
 - Analyzed: 2026-11-13. **No changes made yet.**
 

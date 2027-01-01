@@ -26,6 +26,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
   - hold-R wheel with Undeploy + the ammo entry, where a quick tap does nothing.
 
   Details: `Izayo_WeaponPack/ANALYSIS.md` §H–§I. The zPatch is still excluded from release zips. Its README now lists `7D3.0_Izayo_WeaponRotationAndMoveFix` (the pack's anchor DLL) as required.
+- **Izayo mini mod (planned 2027-01-01, to be built on the Windows PC):** the user will extract 11 weapons, the .50 ammo, both upgrade kits and our fixes into a small mod that works with the Izzy pack on the Windows PC. The list, source files, fixes that apply and a conflict checklist are in `Izayo_WeaponPack/MINI_MOD_HANDOFF.md`. Izayo's assets must not go in this public repo.
 - **Sight Tuner v1.1.0** (own troubleshooting mod, pushed c263315): §4.13. Installed on the Linux PC only.
 - **Open Contract Quests v0.9.0** (M6 Claim Survey, built 2026-12-31, installed on the Linux PC; user-tested 2026-12-31 on Linux: Show All, per-type toggles, 30 s refresh, quick tap, failed and contested marks, leaving the world all OK; dropping it OK 2027-01-01 (marks stay if a second survey is carried: user says acceptable); still untested: unlimited range, co-op; committed, release zip in `OpenContractQuests/releases/`; §4.11). v0.8.4 (Contracts trader tab) user-tested on Windows.
 - **Still open (ask the user; don't start unasked):**
@@ -265,6 +266,7 @@ If an update renames these, the log shows `WRN XML patch ... from mod "7DaysToPr
 ### 4.7 7D3.0_Izayo_WeaponPack (IZY_EWP_762packV2 1.1.0.4, author IZY). Standalone XML patch mod by us.
 
 - **Approach:** the user prefers fixes as a **separate patch mod**, so they can be shared. Don't edit the original mod folder.
+- **Source mod (the one we patch):** https://www.nexusmods.com/7daystodie/mods/12005
 - **Patch location:** `7DaysModFixes/Izayo_WeaponPack/patch/7D3.0_Izayo_WeaponPack_zPatch/`.
   - Installed by copying it into `<game>/Mods/`.
   - The folder name sorts right after `7D3.0_Izayo_WeaponPack`, so it loads after the pack.

@@ -2,6 +2,8 @@
 
 A patch (XML plus one small Harmony DLL) for **IZY_EWP_762packV2** (the `7D3.0_Izayo_WeaponPack` mod folder) and its upgrade kits (from `0-7D3.0_Izayo_Visible_Mods_V2_mod`). It does not modify the original mods. Built and checked against 7 Days To Die **V 3.4.0 (b10)**.
 
+The mod being patched, by Izayo (IZY), is on Nexus Mods: <https://www.nexusmods.com/7daystodie/mods/12005>
+
 ## Install
 
 1. Copy the `7D3.0_Izayo_WeaponPack_zPatch` folder into your game's `Mods/` folder.
