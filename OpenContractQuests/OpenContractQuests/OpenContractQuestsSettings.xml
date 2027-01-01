@@ -12,7 +12,8 @@
 	<!-- POIs cleared through a mission (Clear, Fetch/Clear, Infested, Restore Power) are "claimed".
 	     true: cleared rooms in claimed POIs never respawn. Wandering zombies, hordes, screamers and
 	     blood moons are not affected. POIs you clear without a mission respawn as in vanilla.
-	     false: vanilla respawning everywhere (claimed POIs are still tracked). -->
+	     false: vanilla respawning everywhere. The claim record is kept either way: locations stay
+	            claimed, failed or contested, the Claim Survey still marks them, and Reclaim rules still apply. -->
 	<KeepClaimedPOIsClear value="true"/>
 
 	<!-- LOOT IN CLAIMED LOCATIONS
@@ -21,6 +22,7 @@
 	     false: emptied containers in claimed locations never refill on the Loot Respawn Days timer.
 	     true:  they refill on the vanilla timer, like everywhere else.
 	     Only claimed locations (and ones with a mission in progress) are affected.
+	     The claim record is kept either way (see KeepClaimedPOIsClear above).
 	     To change it, edit the value, save, and restart the game. -->
 	<RespawnLootInClaimed value="false"/>
 
