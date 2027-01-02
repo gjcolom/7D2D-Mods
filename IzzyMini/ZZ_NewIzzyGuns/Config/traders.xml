@@ -1,0 +1,16 @@
+<configs>
+	<!-- Same odds and quality range as the M134 minigun. -->
+	<append xpath="//trader_item_group[@name='groupRangedAll']">
+		<item name="IZYgunT3APSubmachinegunSMGAR57" quality="1,5" prob="0.3"/>
+		<item name="IZYgunT3APPistolFiveSeven57" quality="1,5" prob="0.3"/>
+		<item name="IZYgunT3ShotgunAutoshotgunM1014benelliM4SG" quality="1,5" prob="0.3"/>
+		<item name="IZYgunT3AutomaticRifleCarbineG36C" quality="1,5" prob="0.3"/>
+		<item name="IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG" quality="1,5" prob="0.3"/>
+		<item name="IZYgunT2PistolVP70BurstfireAutomaticPistol" quality="1,5" prob="0.3"/>
+		<item name="IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle" quality="1,5" prob="0.3"/>
+		<item name="IZYgunT2ShotgunAutoshotgunWaltherShotgunSG" quality="1,5" prob="0.3"/>
+	</append>
+	<append xpath="//trader_item_group[@name='groupMeleeAll']">
+		<item name="IZYmeleeweaponBatonIntelStunT4ElectricRocketFlail" quality="1,5" prob="0.3"/>
+	</append>
+</configs>

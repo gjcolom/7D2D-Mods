@@ -1,8 +1,27 @@
-# Handoff to the Linux PC: purple muzzle brake (SKS and three other guns)
+# Handoff to the Linux PC: purple muzzle brake, and Walther sights
 
-Written 2027-01-01 on the Windows PC. The user will fix this on the Linux PC; the fix is then merged into the Windows mini mod (see "Merging back").
+Two separate fixes, both tested on the Windows PC: the muzzle brake (a DLL change, first part) and the [Walther sights](#walther-sights) (one XML edit, further down).
 
-## Cause (read from the bundle, not yet tested in game)
+# Purple muzzle brake (SKS and three other guns)
+
+Written 2027-01-01 on the Windows PC. **Status: fixed and tested there the same day, in the mini mod. The Linux PC only needs to copy the fix into the zPatch.**
+
+## What to do on the Linux PC
+
+1. Copy `IzzyMini/ZZ_NewIzzyGuns/Source/MuzzleBrakeMaterial.cs` into the zPatch's DLL source. It is self-contained (namespace `IzzyMuzzleBrake`, no dependency on other mini mod code) and only needs the DLL to call Harmony's `PatchAll` on its assembly.
+2. Build, then run the test list below.
+
+**How it works:** a postfix on `SetInRightHand` of `AvatarMultiBodyController` and `LegacyAvatarController` looks at held items tagged `CustomController`. It fills empty material slots on renderers named `muzzleB_*` or `choke_*`, including inactive ones.
+
+**Material used:** the gun's own `muzzle_brake_Base_color` if it has one (AR-57). Otherwise a plain dark metal, made from a `Standard` material already on the gun with its textures removed.
+
+**Log line, once per gun:** `[IzzyMuzzleBrake] <item>: filled N empty material slot(s) with '<material>'`
+
+**Test result on Windows:**
+- The user confirmed that the SKS muzzle brake looks good.
+- The log shows the slots filled on the SKS (2), AR-57 (2), G36C (2) and Walther (4), with no errors. The user reported no purple parts on those guns, but did not comment on each one.
+
+## Cause (read from the bundle)
 
 The muzzle brake's renderer has **one material slot and it is empty** (`m_FileID 0, m_PathID 0`). Unity draws that as bright magenta. It is not a wrong texture path, so **no XML edit can give it a material**. The XML only switches the part on and off.
 
@@ -21,33 +40,37 @@ Read with UnityPy 2027-01-01 from `7D3.0_Izayo_WeaponPack/Resources/IZY_AIO2_Wea
 - **Only the mini mod's 10 weapons were scanned.** Other guns in the pack may have the same fault.
 - Empty slots also exist on M1919 `bulletF` parts and on M2 `M2HB` / `PIVOT_ROD` parts. Nobody has reported those as purple, so look in game before touching them.
 
-## Suggested fix (a DLL change in the zPatch)
-
-When a gun's model is seated in the hand, find renderers named `muzzleB_*` or `choke_*` whose material is null, and assign one.
-
-- **Hook:** a postfix on `SetInRightHand(Transform)` of both `AvatarMultiBodyController` and `LegacyAvatarController`. This also covers other players' guns. Limit it to items tagged `CustomController`.
-- **The brake is inactive until its mod is installed**, so search with `GetComponentsInChildren<Renderer>(true)`.
-- Only fill null slots. Use `sharedMaterials`, and cache the material so none is created per draw.
-- **Which material:** the intended one is unknown, so this needs the user's eye. Options:
-  1. A plain dark metal: copy a `Standard` material already on the gun, clear its textures, set a dark grey colour and some metallic. It doesn't depend on the brake's UVs, so it's the safest start.
-  2. Reuse a material from the same gun. Its texture was made for another mesh, so it may look scrambled. Candidates, all `Standard`: SKS `PBS4_Base_color 1` (on `silencer_A1`); AR-57 `muzzle_brake_Base_color` (on `Muzzle_Original_1`, the most promising by name).
-- Log once per gun when a material is filled in.
-- Editing the bundle would also work, but it would mean redistributing a changed 1 GB third-party file. Avoid it.
-
 ## Test
 
 1. SKS with the muzzle brake mod: first person, third person, and after switching views.
 2. The same on the AR-57, G36C and Walther, plus the Walther with a choke.
 3. SKS with a silencer, and with no barrel mod: unchanged.
 
-## Merging back to Windows
+## Good to know
 
-- Keep the fix in its **own source file** (e.g. `MuzzleBrakeMaterial.cs`) with no dependency on other zPatch code, so it can be copied as is into the mini mod's DLL. Push source and notes only: **Izayo's assets must not go in this public repo.**
-- Record the final part names and chosen material here.
+- The fix covers every `CustomController` gun, so other guns in the full pack with an empty brake or choke slot are fixed too.
+- Izayo's assets must not go in this public repo. The fix needs none.
+- Editing the bundle would also work, but would mean passing around a changed 1 GB third-party file.
+- The mini mod itself is described in `IzzyMini/README.md`.
 
-## Mini mod status (Windows, 2027-01-01)
+# Walther sights
 
-- Two folders: `7D3.0_IzzyMini_Assets` (models, sounds, icons) and `ZZ_NewIzzyGuns` (XML and DLL). Built outside this repo.
-- v0.1.0 contains the **AR-57 only**, as a proof of concept. It is installed on the Windows PC and passes offline checks, but is **not yet tested in game**.
-- The Windows PC keeps its older Izzy packs (`7D1.0_*`), whose guns use the tag `IZY`. The new guns use `IZYG` and `CustomController`.
-- Don't change the zPatch for the mini mod's sake; the Windows side copies what it needs.
+**Status: tuned with the Sight Tuner and confirmed in game by the user on the Windows PC, 2027-01-01.**
+
+**Problem:** with a reflex sight or a scope on the Walther Automatic Shotgun, the gun sat too high when aiming, so the red dot was well above the crosshair.
+
+**Cause:** Izayo's pack has no sight position (`ScopeCameraOffset`) for this gun, neither on the gun nor in any sight mod, so the game uses `0,0,0`. His other guns get one per sight, through `item_property_overrides`.
+
+**Fix:** add this to the zPatch's `Config/items.xml`:
+
+```xml
+<append xpath="/items/item[@name='IZYgunT2ShotgunAutoshotgunWaltherShotgunSG']/property[@class='Action1']">
+	<property name="ScopeCameraOffset" value=".0004,-.03,0"/>
+</append>
+```
+
+- It is set on the gun, so it covers the reflex sight and the 2x and 4x scopes together. The value was tuned with the reflex sight; the user checked that the scopes line up with it too.
+- The iron sights use `SightsCameraOffset` and were already fine. Leave them alone.
+- The 8x scope has no part on the Walther's model. The mini mod blocks it on this gun.
+
+**Test:** aim the Walther in first person with the reflex sight, the 2x scope, the 4x scope and no sight.

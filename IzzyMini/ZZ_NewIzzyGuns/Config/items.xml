@@ -1,0 +1,33 @@
+<configs>
+	<!-- SKS: each shot blocked aiming for 0.8 s, and holding aim then showed "You cannot use that at this time". -->
+	<remove xpath="/items/item[@name='IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle']/property[@class='Action1']/requirement[@name='!HasBuff' and @buff='IZY_Firing']"/>
+
+	<!-- T4 weapons use the Advanced Repair Kit, like the T4 guns of the older packs. -->
+	<set xpath="/items/item[@name='IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG']/property[@name='RepairTools']/@value">IZYadvancegunrepairkit</set>
+	<set xpath="/items/item[@name='IZYmeleeweaponBatonIntelStunT4ElectricRocketFlail']/property[@name='RepairTools']/@value">IZYadvancegunrepairkit</set>
+
+	<!-- Stinger: let it take the sawed-off barrel its model has. The older Visible Mods only allows that mod on
+	     shotguns and on guns with this tag. -->
+	<csv xpath="/items/item[@name='IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG']/property[@name='Tags']/@value" op="add">ShortBarrelmod</csv>
+
+	<!-- Traders stock these from the same stage as the M134 (baseTier3). The T3 and T4 weapons already do. -->
+	<set xpath="/items/item[@name='IZYgunT2PistolVP70BurstfireAutomaticPistol']/property[@name='TraderStageTemplate']/@value">baseTier3</set>
+	<set xpath="/items/item[@name='IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle']/property[@name='TraderStageTemplate']/@value">baseTier3</set>
+	<set xpath="/items/item[@name='IZYgunT2ShotgunAutoshotgunWaltherShotgunSG']/property[@name='TraderStageTemplate']/@value">baseTier3</set>
+
+	<!-- Walther: Izayo set no sight position for the reflex sight and scopes, so the gun sat too high when aiming.
+	     Tuned in game with the reflex sight; the 2x and 4x scopes use the same value. -->
+	<append xpath="/items/item[@name='IZYgunT2ShotgunAutoshotgunWaltherShotgunSG']/property[@class='Action1']">
+		<property name="ScopeCameraOffset" value=".0004,-.03,0"/>
+	</append>
+
+	<!-- Mods these guns should not take: the model has no part for them, or they would do nothing.
+	     item_modifiers.xml blocks the matching mod for each NIGno... tag. -->
+	<csv xpath="/items/item[@name='IZYgunT3APSubmachinegunSMGAR57']/property[@name='Tags']/@value" op="add">NIGnoGrip,NIGnoBarrelExt</csv> <!-- AR-57 -->
+	<csv xpath="/items/item[@name='IZYgunT3APPistolFiveSeven57']/property[@name='Tags']/@value" op="add">NIGnoGrip,NIGnoScopeSmall</csv> <!-- FN-57 -->
+	<csv xpath="/items/item[@name='IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle']/property[@name='Tags']/@value" op="add">NIGnoGrip,NIGnoBipod,NIGnoStock,NIGnoBarrelExt</csv> <!-- SKS -->
+	<csv xpath="/items/item[@name='IZYgunT3AutomaticRifleCarbineG36C']/property[@name='Tags']/@value" op="add">NIGnoStock,NIGnoBarrelExt</csv> <!-- G36C -->
+	<csv xpath="/items/item[@name='IZYgunT3ShotgunAutoshotgunM1014benelliM4SG']/property[@name='Tags']/@value" op="add">NIGnoStock,NIGnoScopeLarge</csv> <!-- M1014 -->
+	<csv xpath="/items/item[@name='IZYgunT2ShotgunAutoshotgunWaltherShotgunSG']/property[@name='Tags']/@value" op="add">NIGnoGrip,NIGnoStock,NIGnoBarrelExt,NIGnoSawedOff,NIGnoScopeLarge</csv> <!-- Walther -->
+	<csv xpath="/items/item[@name='IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG']/property[@name='Tags']/@value" op="add">NIGnoSide,NIGnoBarrelExt,NIGnoReflex,NIGnoScopeSmall,NIGnoScopeMedium,NIGnoScopeLarge</csv> <!-- Stinger (cannot aim, so no sights either) -->
+</configs>

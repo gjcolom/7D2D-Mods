@@ -1,0 +1,47 @@
+<configs>
+	<!-- One entry per gun in its tier, like ZZ_ModPatchIzzy. T4 guns go in T3, the highest vanilla tier.
+	     The skill tag lets weapon perks boost the gun's odds. Groups must exist before they are used. -->
+	<insertBefore xpath="/lootcontainers/lootgroup[@name='groupWeaponsT0_Ranged']">
+		<lootgroup name="groupNIG_AR57" count="all" loot_quality_template="QLTemplateT3"><item name="IZYgunT3APSubmachinegunSMGAR57"/></lootgroup>
+		<lootgroup name="groupNIG_FN57" count="all" loot_quality_template="QLTemplateT3"><item name="IZYgunT3APPistolFiveSeven57"/></lootgroup>
+		<lootgroup name="groupNIG_M1014" count="all" loot_quality_template="QLTemplateT3"><item name="IZYgunT3ShotgunAutoshotgunM1014benelliM4SG"/></lootgroup>
+		<lootgroup name="groupNIG_G36C" count="all" loot_quality_template="QLTemplateT3"><item name="IZYgunT3AutomaticRifleCarbineG36C"/></lootgroup>
+		<lootgroup name="groupNIG_Stinger" count="all" loot_quality_template="QLTemplateT3"><item name="IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG"/></lootgroup>
+		<lootgroup name="groupNIG_VP70" count="all" loot_quality_template="QLTemplateT2"><item name="IZYgunT2PistolVP70BurstfireAutomaticPistol"/></lootgroup>
+		<lootgroup name="groupNIG_SKS" count="all" loot_quality_template="QLTemplateT2"><item name="IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle"/></lootgroup>
+		<lootgroup name="groupNIG_Walther" count="all" loot_quality_template="QLTemplateT2"><item name="IZYgunT2ShotgunAutoshotgunWaltherShotgunSG"/></lootgroup>
+	</insertBefore>
+	<append xpath="/lootcontainers/lootgroup[@name='groupWeaponsT3_Ranged']">
+		<item group="groupNIG_AR57" tags="handgunSkill"/>
+		<item group="groupNIG_FN57" tags="handgunSkill"/>
+		<item group="groupNIG_M1014" tags="shotgunSkill"/>
+		<item group="groupNIG_G36C" tags="machinegunSkill"/>
+		<item group="groupNIG_Stinger" tags="machinegunSkill"/>
+	</append>
+	<append xpath="/lootcontainers/lootgroup[@name='groupWeaponsT2_Ranged']">
+		<item group="groupNIG_VP70" tags="handgunSkill"/>
+		<item group="groupNIG_SKS" tags="rifleSkill"/>
+		<item group="groupNIG_Walther" tags="shotgunSkill"/>
+	</append>
+	<!-- T2_Melee is the highest melee group. -->
+	<append xpath="/lootcontainers/lootgroup[@name='groupWeaponsT2_Melee']">
+		<item name="IZYmeleeweaponBatonIntelStunT4ElectricRocketFlail"/>
+	</append>
+
+	<!-- Trader quest rewards -->
+	<append xpath="/lootcontainers/lootgroup[@name='groupQuestWeaponsRangedT3']">
+		<item name="IZYgunT3APSubmachinegunSMGAR57"/>
+		<item name="IZYgunT3APPistolFiveSeven57"/>
+		<item name="IZYgunT3ShotgunAutoshotgunM1014benelliM4SG"/>
+		<item name="IZYgunT3AutomaticRifleCarbineG36C"/>
+		<item name="IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG"/>
+	</append>
+	<append xpath="/lootcontainers/lootgroup[@name='groupQuestWeaponsRangedT2']">
+		<item name="IZYgunT2PistolVP70BurstfireAutomaticPistol"/>
+		<item name="IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle"/>
+		<item name="IZYgunT2ShotgunAutoshotgunWaltherShotgunSG"/>
+	</append>
+	<append xpath="/lootcontainers/lootgroup[@name='groupQuestWeaponsMeleeT2']">
+		<item name="IZYmeleeweaponBatonIntelStunT4ElectricRocketFlail"/>
+	</append>
+</configs>

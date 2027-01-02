@@ -1,0 +1,26 @@
+<configs>
+	<!-- M1014: Izayo cancels the tube extender's extra shells and gives faster reloading instead. Back to vanilla: extra shells. -->
+	<remove xpath="/item_modifiers/item_modifier[@name='modGunShotgunTubeExtenderMagazine']/effect_group[requirement[@name='HoldingItemHasTags'][@tags='IZY1014']]"/>
+
+	<!-- These two sights exist only in the older Visible Mods. The new guns have no model for them, so the sight
+	     would be invisible. The normal reflex sight works. -->
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunReflexSightA' or @name='modGunReflexSightB']/@blocked_tags" op="add">CustomController</csv>
+
+	<!-- Stinger: the older magazine mods would show a second ammo box on it. -->
+	<append xpath="/item_modifiers/item_modifier[@name='modGunMagazineExtender' or @name='modGunDrumMagazineExtender']/effect_group/triggered_effect[@transform_path='magazineA' or @transform_path='drumA' or @transform_path='magazineORG']">
+		<requirement name="!HoldingItemHasTags" tags="CustomController"/>
+	</append>
+
+	<!-- Mods that single new guns should not take. items.xml gives those guns the matching tag. -->
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunForegrip']/@blocked_tags" op="add">NIGnoGrip</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunBipod']/@blocked_tags" op="add">NIGnoBipod</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunRetractingStock']/@blocked_tags" op="add">NIGnoStock</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunBarrelExtender']/@blocked_tags" op="add">NIGnoBarrelExt</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modShotgunSawedOffBarrel']/@blocked_tags" op="add">NIGnoSawedOff</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunReflexSight']/@blocked_tags" op="add">NIGnoReflex</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunScopeSmall']/@blocked_tags" op="add">NIGnoScopeSmall</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunScopeMedium']/@blocked_tags" op="add">NIGnoScopeMedium</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunScopeLarge']/@blocked_tags" op="add">NIGnoScopeLarge</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunLaserSight']/@blocked_tags" op="add">NIGnoSide</csv>
+	<csv xpath="/item_modifiers/item_modifier[@name='modGunFlashlight']/@blocked_tags" op="add">NIGnoSide</csv>
+</configs>

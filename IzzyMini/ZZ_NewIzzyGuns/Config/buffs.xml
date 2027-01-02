@@ -1,0 +1,7 @@
+<configs>
+	<!-- After a new gun is put away, its buffs bring the vanilla hands back. Not when an Izzy gun of either
+	     generation (older: IZY, newer: IZYG) is now held: those have their own arms, so hands would show twice. -->
+	<append xpath="/buffs/buff[starts-with(@name,'IZYholster_refresh_hands')]/effect_group[requirement[@name='IsFPV']]">
+		<requirement name="!HoldingItemHasTags" tags="IZY,IZYG"/>
+	</append>
+</configs>
