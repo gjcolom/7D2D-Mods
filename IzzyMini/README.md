@@ -28,7 +28,10 @@ Normally only `ZZ_NewIzzyGuns` changes, so that is the only folder to copy again
   lined up while firing. Hold right-click about 12 seconds to deploy; hold R and pick Undeploy to move again. It fires from
   the toolbelt and backpack, and the ammo count shows. It shares the boss bag roll with the M134 and the flamethrower.
 - **.50 ammo:** sold by traders, and found in loot from stage 88.
-- **T4 and T5 weapons** use the Advanced Repair Kit.
+- **T4 and T5 weapons** use the Advanced Repair Kit, including the older Izzy ones.
+- **Upgrade kits (T2, T3):** fit every gun, one per gun. General bonus: +10% or +20% damage and slower wear. The VP70, SKS
+  and FN-57 use Izayo's own bonus where there is one. Found with other T2 and T3 gun mods and sold by traders.
+- **Mod slots:** the same per tier for vanilla and Izzy weapons. Weapons you already own get the new count when combined.
 - **Attachments:** each gun only takes mods its model has a part for (magazine and trigger mods excepted). The SKS takes no
   foregrip, and the Stinger takes no sights, because it cannot aim.
 - The older Reflex Sight A and B do not fit these guns, because they would be invisible. The normal one does.

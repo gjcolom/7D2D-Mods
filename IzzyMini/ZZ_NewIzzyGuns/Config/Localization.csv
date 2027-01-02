@@ -4,3 +4,5 @@ IZYmeleeweaponBatonIntelStunT4ElectricRocketFlailDesc,items,gun,,,[00FF00]Weapon
 ammo50caliberBullet,items,ammo,,.50 Cal Ammo,.50 Cal Ammo,,,,,,,,,,,,,,
 IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50calDesc,items,gun,,,Hold right-click for about 12 seconds to set it up. You cannot move while it is deployed.\nHold R and pick Undeploy to pack it up.\n[00FF00]Ammo[-] : .50 Cal fired straight from your toolbelt and backpack.\n[00FF00]Repair tool[-] : Advanced Repair Kit.,,,,,,,,,,,,,
 nigM2Undeploy,UI,XUi,,,Undeploy (move again),,,,,,,,,,,,,
+IZYmodTier2UpgradeKitUK2Desc,items,gun,,,Fits any gun. Only one upgrade kit per gun.\n+10% damage and slower wear.\n[00FF00]FN-57[-] : +10 damage and slightly faster fire instead.,,,,,,,,,,,,,
+IZYmodTier3UpgradeKitUK3Desc,items,gun,,,Fits any gun. Only one upgrade kit per gun.\n+20% damage and much slower wear.\n[00FF00]VP70[-] : +12 damage and fast full auto instead.\n[00FF00]SKS[-] : +30 damage and a new stock instead.\n[00FF00]FN-57[-] : +18 damage and slightly faster fire instead.,,,,,,,,,,,,,

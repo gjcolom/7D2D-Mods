@@ -17,4 +17,8 @@
 	<append xpath="//trader_item_group[@name='ammoAll']">
 		<item name="ammo50caliberBullet" count="5,10"/>
 	</append>
+	<append xpath="//trader_item_group[@name='groupRangedMods']">
+		<item name="IZYmodTier2UpgradeKitUK2"/>
+		<item name="IZYmodTier3UpgradeKitUK3"/>
+	</append>
 </configs>

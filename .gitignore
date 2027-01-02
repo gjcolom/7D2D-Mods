@@ -6,6 +6,7 @@
 !OpenContractQuests/releases/*.zip
 !DiscardLootBag/releases/*.zip
 !ZZ_ModPatch_3.4_v*.zip
+!IzzyMini/releases/*.zip
 !archive/*.zip
 
 # Claude Code project instructions (local only)

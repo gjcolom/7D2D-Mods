@@ -9,13 +9,14 @@ ROOT = sys.argv[1].replace("\\", "/").rstrip("/")
 SRC = ROOT + "/7D2D IZYNewWeaponPack 1.0 for 7d2d 3.0+/Mods"
 PACK, VM, GL = SRC+"/7D3.0_Izayo_WeaponPack", SRC+"/0-7D3.0_Izayo_Visible_Mods_V2_mod", SRC+"/0-7D3.0_Izayo_Visible_FPV_Gloves_V2_mod"
 ASSETS = ROOT+"/build/7D3.0_IzzyMini_Assets"
-ANAME, VERSION = "IzzyMini_Assets", "1.2.0"
+ANAME, VERSION = "IzzyMini_Assets", "1.3.0"
 GUNS = """IZYgunT3APSubmachinegunSMGAR57 IZYgunT2PistolVP70BurstfireAutomaticPistol IZYgunT3APPistolFiveSeven57
 IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle IZYgunT3ShotgunAutoshotgunM1014benelliM4SG IZYgunT3AutomaticRifleCarbineG36C
 IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG IZYgunT2ShotgunAutoshotgunWaltherShotgunSG
 IZYmeleeweaponBatonIntelStunT4ElectricRocketFlail
 IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal""".split()
 AMMO = ["ammo50caliberBullet"]   # items to copy that are not held in the hand
+KITS = ["IZYmodTier2UpgradeKitUK2", "IZYmodTier3UpgradeKitUK3"]
 BUNDLES = [(PACK,"IZY_AIO2_Weapon_Resources_Main"),(PACK,"Addon_Muzzleflash"),(VM,"IZY_All_Fire_Sounds"),(VM,"IZY_Casing_hitGround_sounds"),
            (VM,"IZY_Melee_Bash_sound_resource"),(VM,"IZY_HeadshotSound_resource"),(VM,"modded_silent_denied"),(VM,"NHK_fire_sound"),(GL,"IZY_Skinchanger_FP")]
 # names that also exist, with different content, in the older Izzy packs (the game ignores capitals in sound names)
@@ -114,6 +115,14 @@ def main():
         ov = [copy.deepcopy(o) for o in a.findall("item_property_overrides") if o.get("name") in GUNS]
         if ov:
             o = add(el("append", xpath=a.get("xpath")), *ov); need_sounds |= sounds_of(o); mods.append(fix(o))
+    # the two upgrade kits, with the upgraded models of our guns
+    ka = el("append", xpath="/item_modifiers"); mods.append(ka)
+    for k in load(VM+"/Config/item_modifiers.xml").iter("item_modifier"):
+        if k.get("name") not in KITS: continue
+        k = copy.deepcopy(k)
+        for a in load(PACK+"/Config/item_modifiers.xml").findall("append"):
+            if "'%s'" % k.get("name") in a.get("xpath"): add(k, *[copy.deepcopy(o) for o in a.findall("item_property_overrides") if o.get("name") in GUNS])
+        view_switch(k); queue += refs(k); need_sounds |= sounds_of(k); ka.append(fix(k))
     # ---- buffs (arms mod complete, plus whatever the guns reach)
     bx = E.Element("configs"); ba = el("append", xpath="/buffs")
     keep = {n for n, (m, _) in buffs.items() if m == GL}; queue += keep
@@ -154,7 +163,7 @@ def main():
         if kids: px.append(add(el("append", xpath=a.get("xpath")), *kids))
     for r, n in ((items,"items.xml"),(mods,"item_modifiers.xml"),(bx,"buffs.xml"),(sx,"sounds.xml"),(rx,"recipes.xml"),(px,"progression.xml"),(gx,"gameevents.xml")): save(r, n)
     loc = open(PACK+"/Config/Localization.csv", encoding="utf-8-sig").read().splitlines()
-    keys = set(GUNS) | {g+"Desc" for g in GUNS} | set(AMMO)
+    keys = set(GUNS) | {g+"Desc" for g in GUNS} | set(AMMO) | set(KITS) | {k+"Desc" for k in KITS}
     with open(ASSETS+"/Config/Localization.csv", "w", encoding="utf-8", newline="\r\n") as f:
         f.write("\n".join([next(l for l in loc if l.startswith("Key,"))]+[l for l in loc if l.split(",")[0] in keys])+"\n")
     r = E.Element("xml")

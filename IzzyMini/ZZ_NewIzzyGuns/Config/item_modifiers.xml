@@ -23,4 +23,26 @@
 	<csv xpath="/item_modifiers/item_modifier[@name='modGunScopeLarge']/@blocked_tags" op="add">NIGnoScopeLarge</csv>
 	<csv xpath="/item_modifiers/item_modifier[@name='modGunLaserSight']/@blocked_tags" op="add">NIGnoSide</csv>
 	<csv xpath="/item_modifiers/item_modifier[@name='modGunFlashlight']/@blocked_tags" op="add">NIGnoSide</csv>
+
+	<!-- Upgrade kits: fit every gun (Izayo only allowed some). One per gun, because both share a modifier tag.
+	     Guns without a bonus of their own get a general one. Own bonuses: FN-57 (T2 and T3), VP70 and SKS (T3). -->
+	<set xpath="/item_modifiers/item_modifier[@name='IZYmodTier2UpgradeKitUK2' or @name='IZYmodTier3UpgradeKitUK3']/@installable_tags">gun</set>
+	<append xpath="/item_modifiers/item_modifier[@name='IZYmodTier2UpgradeKitUK2']">
+		<effect_group tiered="false">
+			<requirement name="!HoldingItemHasTags" tags="IZYLIGHTPISTOL"/>
+			<passive_effect name="EntityDamage" operation="perc_add" value=".1"/>
+			<passive_effect name="DegradationPerUse" operation="perc_add" value="-.25"/>
+		</effect_group>
+	</append>
+	<append xpath="/item_modifiers/item_modifier[@name='IZYmodTier3UpgradeKitUK3']">
+		<effect_group tiered="false">
+			<requirement name="!HoldingItemHasTags" tags="IZYLIGHTPISTOL,IZYVP70,IZYSKS"/>
+			<passive_effect name="EntityDamage" operation="perc_add" value=".2"/>
+			<passive_effect name="DegradationPerUse" operation="perc_add" value="-.5"/>
+		</effect_group>
+	</append>
+	<!-- None of our guns has a T2 model. Without this, the T2 kit would hide the normal stock of the SKS. -->
+	<append xpath="/item_modifiers/item_modifier[@name='IZYmodTier2UpgradeKitUK2']/effect_group/triggered_effect[starts-with(@transform_path,'Tier_01_kit')]">
+		<requirement name="!HoldingItemHasTags" tags="IZYSKS"/>
+	</append>
 </configs>

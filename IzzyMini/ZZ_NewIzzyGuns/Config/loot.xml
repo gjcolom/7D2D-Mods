@@ -71,4 +71,12 @@
 	<append xpath="/lootcontainers/lootgroup[@name='groupAmmoLarge']">
 		<item group="groupNIG_50calLarge" loot_prob_template="ProbT2Cap" tags="ammo762mm"/>
 	</append>
+
+	<!-- Upgrade kits: with the other T2 and T3 gun mods. -->
+	<append xpath="/lootcontainers/lootgroup[@name='modGunT2']">
+		<item name="IZYmodTier2UpgradeKitUK2"/>
+	</append>
+	<append xpath="/lootcontainers/lootgroup[@name='modGunT3']">
+		<item name="IZYmodTier3UpgradeKitUK3" loot_prob_template="med"/>
+	</append>
 </configs>
