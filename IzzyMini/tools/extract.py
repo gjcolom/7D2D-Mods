@@ -9,11 +9,13 @@ ROOT = sys.argv[1].replace("\\", "/").rstrip("/")
 SRC = ROOT + "/7D2D IZYNewWeaponPack 1.0 for 7d2d 3.0+/Mods"
 PACK, VM, GL = SRC+"/7D3.0_Izayo_WeaponPack", SRC+"/0-7D3.0_Izayo_Visible_Mods_V2_mod", SRC+"/0-7D3.0_Izayo_Visible_FPV_Gloves_V2_mod"
 ASSETS = ROOT+"/build/7D3.0_IzzyMini_Assets"
-ANAME, VERSION = "IzzyMini_Assets", "1.1.0"
+ANAME, VERSION = "IzzyMini_Assets", "1.2.0"
 GUNS = """IZYgunT3APSubmachinegunSMGAR57 IZYgunT2PistolVP70BurstfireAutomaticPistol IZYgunT3APPistolFiveSeven57
 IZYgunT2DeadEyeSniperRifleMarksManRifle762SKSrifle IZYgunT3ShotgunAutoshotgunM1014benelliM4SG IZYgunT3AutomaticRifleCarbineG36C
 IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG IZYgunT2ShotgunAutoshotgunWaltherShotgunSG
-IZYmeleeweaponBatonIntelStunT4ElectricRocketFlail""".split()
+IZYmeleeweaponBatonIntelStunT4ElectricRocketFlail
+IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal""".split()
+AMMO = ["ammo50caliberBullet"]   # items to copy that are not held in the hand
 BUNDLES = [(PACK,"IZY_AIO2_Weapon_Resources_Main"),(PACK,"Addon_Muzzleflash"),(VM,"IZY_All_Fire_Sounds"),(VM,"IZY_Casing_hitGround_sounds"),
            (VM,"IZY_Melee_Bash_sound_resource"),(VM,"IZY_HeadshotSound_resource"),(VM,"modded_silent_denied"),(VM,"NHK_fire_sound"),(GL,"IZY_Skinchanger_FP")]
 # names that also exist, with different content, in the older Izzy packs (the game ignores capitals in sound names)
@@ -44,6 +46,9 @@ def fix(e):
     if e.tag == "buff" and e.get("name") in RENAME_BUFFS: e.set("name", RENAME_BUFFS[e.get("name")])
     return e
 
+# buffs that fix up arms and, for the M2, the hands and stand in third person
+VIEW_BUFFS = {"IZYarmorscheckOutfit00", "IZY_HMG_gloves_fix_CD", "IZYGun_M2_Stand"}
+
 def view_switch(holder):
     """The game no longer re-creates the held item on a 1st/3rd person switch. Repeat each show/hide (and the
     sleeve check) on onSelfChangedView; ZZ_ModPatchIzzy's DLL fires that event on the held gun."""
@@ -53,7 +58,7 @@ def view_switch(holder):
         for t in list(g.findall("triggered_effect")):
             if t.get("trigger") != "onSelfHoldingItemCreated": continue
             tv = gv or any(r.get("name","").endswith("IsFPV") for r in t.findall("requirement"))
-            if tv and (t.get("action") == "SetTransformActive" or t.get("buff") == "IZYarmorscheckOutfit00"):
+            if tv and (t.get("action") == "SetTransformActive" or t.get("buff") in VIEW_BUFFS):
                 c = copy.deepcopy(t); c.set("trigger", "onSelfChangedView"); g.append(c)
 
 def refs(e):
@@ -83,10 +88,12 @@ def main():
     for g in GUNS:
         it = copy.deepcopy(src[g]); queue += refs(it); need_sounds |= sounds_of(it)
         # first and third person bodies: the source only hides the wrong one when the gun is drawn in third person
+        first = "FPV_GROUP" if "IZYCL" in next(p.get("value") for p in it if p.get("name") == "Tags").split(",") else "0_FPV"   # the M2's first person part has another name
         for fpv, a, b in (("IsFPV","true","false"), ("!IsFPV","false","true")):
             it.append(add(el("effect_group", tiered="false"), el("requirement", name=fpv),
-                *[el("triggered_effect", trigger="onSelfChangedView", action="SetTransformActive", active=s, parent_transform="#HeldItemRoot", transform_path=t) for t, s in (("0_FPV",a),("0_3rdPV",b))]))
+                *[el("triggered_effect", trigger="onSelfChangedView", action="SetTransformActive", active=s, parent_transform="#HeldItemRoot", transform_path=t) for t, s in ((first,a),("0_3rdPV",b))]))
         view_switch(it); app.append(fix(it))
+    for n in AMMO: app.append(fix(copy.deepcopy(src[n])))
     for a in load(GL+"/Config/items.xml").findall("append"):       # armour pieces: tell the new arms which sleeves to show
         if "@name='armor" in a.get("xpath"): items.append(fix(copy.deepcopy(a))); queue += refs(a)
     # ---- item_modifiers
@@ -122,6 +129,15 @@ def main():
     for a in load(GL+"/Config/buffs.xml").findall("append"):
         if "buffStatusCheck01" in a.get("xpath"): bx.append(copy.deepcopy(a))
     bx.append(ba)
+    # ---- game events the guns call (the M2 uses them to take a round from the inventory)
+    used = {x.get("event") for r in (items, mods, bx) for x in r.iter("triggered_effect") if x.get("event")}
+    gx = E.Element("configs"); ga = el("append", xpath="/gameevents"); gx.append(ga)
+    for q in load(PACK+"/Config/gameevents.xml").iter("action_sequence"):
+        if q.get("name") in used: ga.append(copy.deepcopy(q))
+    # ---- status icons of the copied buffs
+    os.makedirs(ASSETS+"/UIAtlases/UIAtlas", exist_ok=True)
+    for i in {b.get("icon") for b in ba if b.get("icon")}:
+        if os.path.exists(PACK+"/UIAtlases/UIAtlas/"+i+".png"): shutil.copy2(PACK+"/UIAtlases/UIAtlas/"+i+".png", ASSETS+"/UIAtlases/UIAtlas/")
     # ---- sounds
     sx = E.Element("configs"); sa = el("append", xpath="/Sounds"); sx.append(sa)
     for s in load(VM+"/Config/sounds.xml").iter("SoundDataNode"):
@@ -136,9 +152,9 @@ def main():
     for a in load(PACK+"/Config/progression.xml").findall("append"):
         kids = [copy.deepcopy(k) for k in a if k.get("item") in GUNS or k.get("tags") in GUNS]
         if kids: px.append(add(el("append", xpath=a.get("xpath")), *kids))
-    for r, n in ((items,"items.xml"),(mods,"item_modifiers.xml"),(bx,"buffs.xml"),(sx,"sounds.xml"),(rx,"recipes.xml"),(px,"progression.xml")): save(r, n)
+    for r, n in ((items,"items.xml"),(mods,"item_modifiers.xml"),(bx,"buffs.xml"),(sx,"sounds.xml"),(rx,"recipes.xml"),(px,"progression.xml"),(gx,"gameevents.xml")): save(r, n)
     loc = open(PACK+"/Config/Localization.csv", encoding="utf-8-sig").read().splitlines()
-    keys = set(GUNS) | {g+"Desc" for g in GUNS}
+    keys = set(GUNS) | {g+"Desc" for g in GUNS} | set(AMMO)
     with open(ASSETS+"/Config/Localization.csv", "w", encoding="utf-8", newline="\r\n") as f:
         f.write("\n".join([next(l for l in loc if l.startswith("Key,"))]+[l for l in loc if l.split(",")[0] in keys])+"\n")
     r = E.Element("xml")
@@ -150,5 +166,5 @@ def main():
         for m in (GL, VM, PACK):
             for p in glob.glob(m+"/UIAtlases/ItemIconAtlas/*.png"):
                 if os.path.basename(p) not in SHARED_ICONS: shutil.copy2(p, ASSETS+"/UIAtlases/ItemIconAtlas/")
-    print("buffs", len(ba), "sounds", len(sa), "modifier ops", len(mods), "armour ops", len(items)-1)
+    print("buffs", len(ba), "sounds", len(sa), "modifier ops", len(mods), "armour ops", len(items)-1, "game events", len(ga))
 main()

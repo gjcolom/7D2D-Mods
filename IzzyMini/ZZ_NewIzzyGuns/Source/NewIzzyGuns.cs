@@ -7,7 +7,7 @@ namespace NewIzzyGuns
 {
     public sealed class ModApi : IModApi
     {
-        public const string Version = "0.2.2";
+        public const string Version = "0.3.0";
 
         public void InitMod(Mod modInstance)
         {

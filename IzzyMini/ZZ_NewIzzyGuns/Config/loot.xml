@@ -44,4 +44,31 @@
 	<append xpath="/lootcontainers/lootgroup[@name='groupQuestWeaponsMeleeT2']">
 		<item name="IZYmeleeweaponBatonIntelStunT4ElectricRocketFlail"/>
 	</append>
+
+	<!-- M2 Browning: shares the boss bag roll of the M134 and the flamethrower (ZZ_ModPatchIzzy: 3% from loot stage 146). -->
+	<insertBefore xpath="/lootcontainers/lootgroup[@name='groupIZYP_T4BossWeapons']">
+		<lootgroup name="groupNIG_M2Browning" count="all" loot_quality_template="QLTemplateT3">
+			<item name="IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal"/>
+			<item name="ammo50caliberBullet" count="20,40"/>
+		</lootgroup>
+	</insertBefore>
+	<append xpath="/lootcontainers/lootgroup[@name='groupIZYP_T4BossWeapons']">
+		<item group="groupNIG_M2Browning"/>
+	</append>
+
+	<!-- .50 ammo: same odds as armor piercing rounds (from loot stage 88). -->
+	<insertAfter xpath="/lootcontainers/lootgroup[@name='group762mmLarge']">
+		<lootgroup name="groupNIG_50calSmall"><item name="ammo50caliberBullet" count="1,2" loot_stage_count_mod="0.01"/></lootgroup>
+		<lootgroup name="groupNIG_50calMedium"><item name="ammo50caliberBullet" count="4,5" loot_stage_count_mod="0.01"/></lootgroup>
+		<lootgroup name="groupNIG_50calLarge"><item name="ammo50caliberBullet" count="6,10" loot_stage_count_mod="0.01"/></lootgroup>
+	</insertAfter>
+	<append xpath="/lootcontainers/lootgroup[@name='groupAmmoSmall' or @name='groupAmmoSmallNoArrow']">
+		<item group="groupNIG_50calSmall" loot_prob_template="ProbT2Cap" tags="ammo762mm"/>
+	</append>
+	<append xpath="/lootcontainers/lootgroup[@name='groupAmmoMedium' or @name='groupAmmoMediumNoArrow']">
+		<item group="groupNIG_50calMedium" loot_prob_template="ProbT2Cap" tags="ammo762mm"/>
+	</append>
+	<append xpath="/lootcontainers/lootgroup[@name='groupAmmoLarge']">
+		<item group="groupNIG_50calLarge" loot_prob_template="ProbT2Cap" tags="ammo762mm"/>
+	</append>
 </configs>

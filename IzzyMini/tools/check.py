@@ -7,7 +7,7 @@ import copy, glob, os, re, sys
 from lxml import etree as E
 arg = sys.argv[1:]
 GAME, ASSETS, PATCH = ([a.replace("\\", "/").rstrip("/") for a in arg[:3]]+[""]*3)[:3]
-FILES = "items item_modifiers buffs sounds loot traders recipes progression".split()
+FILES = "items item_modifiers buffs sounds loot traders recipes progression gameevents".split()
 P = E.XMLParser(remove_comments=True, huge_tree=True)
 bad = 0
 def err(*a):
@@ -101,10 +101,12 @@ def main():
         mine = guns if f == "items" else [x.get("name") for x in om[f].iter(t) if x.get("name")]
         for n in mine:
             if al.count(n.lower()) != 1: err("duplicate", f, n, al.count(n.lower()))
+    events = set(names("gameevents", "action_sequence"))
     vs = E.parse(GAME+"/Data/Config/items.xml", P).getroot()
     vanilla_refs = {x.get("value").lower() for x in vs.iter("property") if x.get("value")} | {x.get("sound").lower() for x in vs.iter() if x.get("sound")}
     for f in ("items", "item_modifiers", "buffs"):
         for x in om[f].iter():
+            if x.get("event") and x.get("action") == "CallGameEvent" and x.get("event") not in events: err("unknown game event", x.get("event"), f)
             for b in split(x.get("buff")):
                 if b not in buffs: err("unknown buff", b, f)
             s = split(x.get("sound"))
@@ -119,7 +121,7 @@ def main():
             if i.get("group", "").startswith("groupNIG") and i.get("group") not in seen: err("loot group used before it exists", i.get("group"))
         seen.add(lg.get("name"))
     icons = {os.path.basename(p)[:-4] for d in list(dirs.values()) for p in glob.glob(d+"/UIAtlases/ItemIconAtlas/*.png")}
-    loc = {}
+    loc = {}; vloc = {l.split(",")[0] for n in ("csv", "txt") for p in glob.glob(GAME+"/Data/Config/Localization."+n) for l in open(p, encoding="utf-8-sig", errors="replace")}
     for d in sorted(dirs, key=str.lower):
         for p in glob.glob(dirs[d]+"/Config/Localization.*"):
             for l in open(p, encoding="utf-8-sig", errors="replace"): loc[l.split(",")[0]] = l
@@ -134,8 +136,8 @@ def main():
             for q in r.iter("ingredient"):
                 if q.get("name") not in its: err("unknown ingredient", g, q.get("name"))
         if (prop(i, "CustomIcon") or g) not in icons: err("icon", g)
-        for k in (g, g+"Desc"):
-            if k not in loc: err("no text for", k)
+        for k in (g, prop(i, "DescriptionKey") or g+"Desc"):
+            if k not in loc and k not in vloc: err("no text for", k)
         groups = [l.get("name") for l in M["loot"].iter("lootgroup") for x in l.findall("item") if x.get("name") == g]
         ok = [x.get("name") or "" for x in M["loot"].iter("lootgroup") if any(y.get("group") in groups for y in x.findall("item"))]
         tr = [(x.get("quality"), x.get("prob")) for x in M["traders"].iter("item") if x.get("name") == g]

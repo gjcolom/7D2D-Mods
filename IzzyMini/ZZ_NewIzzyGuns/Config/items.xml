@@ -21,6 +21,16 @@
 		<property name="ScopeCameraOffset" value=".0004,-.03,0"/>
 	</append>
 
+	<!-- M2 Browning. It also carried the tag of the older Izzy guns, which would let the older attachment effects act on it. -->
+	<csv xpath="/items/item[@name='IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal']/property[@name='Tags']/@value" op="remove">IZY</csv>
+	<set xpath="/items/item[@name='IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal']/property[@name='RepairTools']/@value">IZYadvancegunrepairkit</set>
+	<!-- It fires straight from the toolbelt and backpack; the game hides the ammo count of such guns unless told not to. -->
+	<append xpath="/items/item[@name='IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal']/property[@class='Action0']">
+		<property name="Show_ammo_force" value="true"/>
+	</append>
+	<!-- .50 ammo had lost the "ammo" tag, so the Lucky Looter ammunition book did not apply. -->
+	<csv xpath="/items/item[@name='ammo50caliberBullet']/property[@name='Tags']/@value" op="add">ammo</csv>
+
 	<!-- Mods these guns should not take: the model has no part for them, or they would do nothing.
 	     item_modifiers.xml blocks the matching mod for each NIGno... tag. -->
 	<csv xpath="/items/item[@name='IZYgunT3APSubmachinegunSMGAR57']/property[@name='Tags']/@value" op="add">NIGnoGrip,NIGnoBarrelExt</csv> <!-- AR-57 -->
@@ -30,4 +40,5 @@
 	<csv xpath="/items/item[@name='IZYgunT3ShotgunAutoshotgunM1014benelliM4SG']/property[@name='Tags']/@value" op="add">NIGnoStock,NIGnoScopeLarge</csv> <!-- M1014 -->
 	<csv xpath="/items/item[@name='IZYgunT2ShotgunAutoshotgunWaltherShotgunSG']/property[@name='Tags']/@value" op="add">NIGnoGrip,NIGnoStock,NIGnoBarrelExt,NIGnoSawedOff,NIGnoScopeLarge</csv> <!-- Walther -->
 	<csv xpath="/items/item[@name='IZYgunT4AutomaticRifleLightMachinegunLMGANM2M1919StingerMG']/property[@name='Tags']/@value" op="add">NIGnoSide,NIGnoBarrelExt,NIGnoReflex,NIGnoScopeSmall,NIGnoScopeMedium,NIGnoScopeLarge</csv> <!-- Stinger (cannot aim, so no sights either) -->
+	<csv xpath="/items/item[@name='IZYgunT5AutomaticRifleHeavyMachinegunStationaryM2BrowningHB50cal']/property[@name='Tags']/@value" op="add">NIGnoGrip,NIGnoBipod,NIGnoSide,NIGnoBarrelExt</csv> <!-- M2 -->
 </configs>
