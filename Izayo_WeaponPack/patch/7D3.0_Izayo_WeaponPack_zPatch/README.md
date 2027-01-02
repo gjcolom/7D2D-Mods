@@ -66,15 +66,22 @@ Red bags drop from Demolishers, zombie bears, dire wolves, mutated boars and Gra
 - **Ammo count:** the HUD now shows how many .50 rounds you carry. The M2 fires straight from your toolbelt and backpack, and the game hid the count for that kind of gun.
 - **Undeploy:** once deployed, hold **R** until the wheel appears, then pick **Undeploy** (run icon). A quick tap of R, or letting go with nothing highlighted, does nothing, so a stray reload press can't undeploy you. The wheel also lists the .50 ammo (picking it does nothing). The gun goes back to its carried state at once, and you can move again. Before this, swapping items was the only way out. The wheel only changes while the M2 is deployed.
 
+### 1.5.0: brakes, Walther sights, mod slots, upgrade kits
+Worked out and tested on the user's Windows PC (in a separate mini mod), then brought into this patch.
+- **Magenta muzzle brakes and chokes (DLL):** on the SKS, AR-57, G36C and Walther the brake (and the Walther's choke) has an empty material slot in the model, which the game draws bright magenta. XML can't fix that, so the DLL gives those parts a plain dark metal material (or the AR-57's own brake material) when the gun is put in your hand. It covers any pack gun with the same fault.
+- **Walther sights:** the reflex sight and the 2x and 4x scopes sat too high when aiming, because the pack has no sight position for this gun. Fixed on the gun, so all three line up.
+- **Mod slots by tier:** vanilla and Izayo weapons of the same tier get the same slots, by quality 1 to 6: T0 1-6, T1 2,2,3,4,5,6, T2 3,3,3,4,5,6, T3 and up 4,4,4,4,5,6. Covers guns, bows, launchers and melee weapons. No weapon loses slots. Weapons you already own keep their old count until you combine one with another of the same weapon.
+- **Upgrade kits fit every gun,** still one kit per gun. Guns with a kit bonus of their own keep it. The others get a general bonus: T2 kit +10% damage and 25% slower wear, T3 kit +20% damage and 50% slower wear. With a T2 kit, the SKS, M1 Thompson and PSG1 keep their normal stock (their models have no T2 part). Bows, crossbows and launchers don't take kits. The kit descriptions say so.
+
 ## Files
 
 | File | Contents |
 |---|---|
-| `Config/items.xml` | Tag fixes (single tags added or removed only) and handling fixes |
+| `Config/items.xml` | Tag fixes (single tags added or removed only), handling fixes, Walther sight position, mod slots by tier |
 | `Config/buffs.xml` | Helper buff for the duplicate-arms fix |
 | `Config/loot.xml` | Loot changes |
-| `Config/item_modifiers.xml` | Upgrade kit bonuses, M1014 tube extender, Thompson silencer sound |
+| `Config/item_modifiers.xml` | Upgrade kit bonuses and kits on every gun, M1014 tube extender, Thompson silencer sound |
 | `Config/progression.xml` | Johnson unlock entry |
-| `Config/Localization.csv` | "Undeploy" wheel text |
-| `IzayoZPatch.dll`, `Source/` | M2 camera anchor keeper and undeploy wheel (Harmony) |
+| `Config/Localization.csv` | "Undeploy" wheel text, upgrade kit descriptions |
+| `IzayoZPatch.dll`, `Source/` | M2 camera anchor keeper and undeploy wheel, muzzle brake material fill (`MuzzleBrakeMaterial.cs`, shared with the Izzy Mini mod) (Harmony) |
 | `IzayoZPatchSettings.xml` | DLL settings |

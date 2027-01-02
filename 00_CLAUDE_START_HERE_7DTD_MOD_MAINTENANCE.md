@@ -20,6 +20,7 @@ The user streams the game. They care about: (a) the on-screen death counter, and
 ### 0.1 Current status and open items (session of 2026-11-13). Read this first.
 
 **Latest sessions (2026-12-29 Linux PC; 2026-12-31 OCQ v0.8.4 from the Windows PC). Start here:**
+- **Izayo zPatch 1.5.0** (2027-01-02, built and installed on the Linux PC; user-tested "so far so good", log shows the SKS brake filled, no errors; uncommitted until the user asks): brings in the four fixes from the Windows PC handoff `Izayo_WeaponPack/patch/MUZZLE_BRAKE_HANDOFF.md` (magenta muzzle brakes/chokes via `MuzzleBrakeMaterial.cs` shared with Izzy Mini, Walther sight position, mod slots by tier, upgrade kits on every gun with new kit descriptions). All four were user-tested on Windows in the Izzy Mini mod (`IzzyMini/`, v0.4.0). Healthy log: `Izayo zPatch DLL v1.5.0 active (..., muzzle brake fill on)`, then `[IzzyMuzzleBrake] ... filled N empty material slot(s)` once per affected gun. Details: `Izayo_WeaponPack/ANALYSIS.md` §J.
 - **Izayo zPatch 1.4.2** (pushed 230f394), user-tested OK on the Linux PC: "Very usable". It now has a small Harmony DLL (`IzayoZPatch.dll`, settings `IzayoZPatchSettings.xml`, log prefix `[IZYP]`). It fixes the M2 Browning:
   - camera anchor kept, with the per-shot re-seat skipped;
   - HUD ammo count;
@@ -169,7 +170,7 @@ IZY_EWP_762packV2 1.1.0.4      Izayo_WeaponRotationAndMoveFix  7DaysDeathCounter
 LMST_OrganicRWG 1.1.0.0        ShynxisInventorySorter 1.8.1    SimpleTransistors 0.1.0   ← DLL ported
 Stallionsdens_DoorTriggerVolumes 3.2.3.2   Stallionsdens_RwgTileBiomeTags 1.1.0   RoadShapeFix 1.0.0   Zzzzxcp_CP_Classic_All_In_One 3.3.3.3
 Added 2026-11-13, not yet verified in game:
-IZY_EWP_762packV2_zPatch 1.4.2 (folder 7D3.0_Izayo_WeaponPack_zPatch) ← OURS, XML patch   ZZ_ModPatch_34 1.2.1 (folder ZZ_ModPatch_3.4) ← user's own DLL
+IZY_EWP_762packV2_zPatch 1.5.0 (folder 7D3.0_Izayo_WeaponPack_zPatch) ← OURS, XML patch   ZZ_ModPatch_34 1.2.1 (folder ZZ_ModPatch_3.4) ← user's own DLL
 ```
 
 DLL mods present: AutoFarming, ForgeFromContainers, SimpleTransistors, ShynxisInventorySorter, LMST.OrganicRWG, OverrideSounds, AsylumBlockTriggerFix, RoadShapeFix, StallionsdensDoorTriggerVolumes, StallionsdensRwgTileBiomeTags, TestTinyMod (Izayo rotation fix). After an update, **any** of these could break, not just the ones we already fixed.

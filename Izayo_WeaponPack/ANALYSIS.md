@@ -235,3 +235,11 @@ Read from the pack XML and decompiled 3.4.0 b10 code. Not reproduced in game.
 - **1.4.1 test (user):** no wheel, no undeploy, no handler log lines. Cause: it was still a postfix. Vanilla `SetupRadial` (one ammo entry) had already hit the one-entry shortcut: it ran its reload and called `Close()` (`isOpenRequested = false`), so `XUiC_Radial.Update` returned early.
 - **1.4.2 (user-tested 2026-12-29: "Very usable"):** now a prefix. While deployed it builds the wheel and skips vanilla (returns false); on an exception it falls back to vanilla. It logs a Result line if the wheel isn't pending open after setup.
   - Test log: wheel shown; ammo entry picked → no action; Undeploy twice → rigs switched, buff confirmed gone 1 s later; no errors.
+
+## J. zPatch 1.5.0 (2027-01-02): fixes brought over from the Izzy Mini mod
+- Source: `Izayo_WeaponPack/patch/MUZZLE_BRAKE_HANDOFF.md`, written on the Windows PC, where all four fixes were user-tested in the mini mod (`IzzyMini/`). The user says the mod slots and kits were tested there too; they are XML only, so they left no log lines.
+- **Muzzle brakes and chokes:** `Source/MuzzleBrakeMaterial.cs` copied unchanged from `IzzyMini/ZZ_NewIzzyGuns/Source/` (namespace `IzzyMuzzleBrake`, picked up by the existing `PatchAll`). Log: `[IzzyMuzzleBrake] <item>: filled N empty material slot(s) ...`, once per gun.
+- **Walther sights:** `ScopeCameraOffset` `.0004,-.03,0` appended to the Walther's Action1.
+- **Mod slots by tier** and **upgrade kits on every gun:** XML exactly as in the handoff. Kit descriptions rewritten for the full pack (general bonus, "or the gun's own bonus where Izayo made one"); they override Izayo's "Tier 1 or 2 weapons" text.
+- patchsim against the Linux load order: every op matched (slots x11/x18/x18/x28; kits x2/x1/x1/x8, the Tier_01_kit edit). Merged result: both kits `installable_tags="gun"`, AK-47 `2,2,3,4,5,6`, Desert Vulture `4,4,4,4,5,6`, Walther offset set.
+- Built and installed on the Linux PC. **User-tested 2027-01-02 ("so far so good"):** log shows v1.5.0 active and the SKS brake filled (2 slots), no zPatch warnings or errors; AR-57, G36C and Walther brakes not held in that session. DLL log line: `Izayo zPatch DLL v1.5.0 active (..., muzzle brake fill on)`.

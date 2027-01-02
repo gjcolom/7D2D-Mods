@@ -1,2 +1,4 @@
 Key,File,Type,UsedInMainMenu,NoTranslate,english
 izypM2Undeploy,UI,XUi,,,Undeploy (move again)
+IZYmodTier2UpgradeKitUK2Desc,items,gun,,,"Fits any gun. Only one upgrade kit per gun.\n+10% damage and slower wear, or the gun's own bonus where Izayo made one."
+IZYmodTier3UpgradeKitUK3Desc,items,gun,,,"Fits any gun. Only one upgrade kit per gun.\n+20% damage and much slower wear, or the gun's own bonus where Izayo made one."

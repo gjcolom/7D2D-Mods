@@ -10,7 +10,7 @@ namespace IZYP
 
     public sealed class ModApi : IModApi
     {
-        public const string Version = "1.4.2";
+        public const string Version = "1.5.0";
 
         public void InitMod(Mod modInstance)
         {
@@ -18,7 +18,7 @@ namespace IZYP
             {
                 Settings.Load(modInstance?.Path);
                 new Harmony("com.izyp.zpatch").PatchAll();
-                Log.Out($"[IZYP] Izayo zPatch DLL v{Version} active (anchor keeper {(Settings.AnchorKeeper ? "on" : "off")})");
+                Log.Out($"[IZYP] Izayo zPatch DLL v{Version} active (anchor keeper {(Settings.AnchorKeeper ? "on" : "off")}, muzzle brake fill on)");
             }
             catch (Exception ex)
             {

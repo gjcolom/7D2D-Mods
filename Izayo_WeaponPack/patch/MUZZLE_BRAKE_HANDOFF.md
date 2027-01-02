@@ -1,5 +1,7 @@
 # Handoff to the Linux PC
 
+**Done on the Linux PC 2027-01-02: all four parts are in zPatch 1.5.0** (built, installed, not yet tested on Linux). The user tested the mod slots and kits on Windows; they are XML only, so they left no log lines. See `Izayo_WeaponPack/ANALYSIS.md` §J.
+
 | Part | Kind of change | Tested in game on Windows |
 |---|---|---|
 | [Purple muzzle brake](#purple-muzzle-brake-sks-and-three-other-guns) | DLL | Yes |

@@ -2,9 +2,9 @@
 <xml>
 	<Name value="IZY_EWP_762packV2_zPatch" />
 	<DisplayName value="Izayo Weapon Pack - Loot and Tag Patch" />
-	<Description value="Unofficial patch (XML plus a small Harmony DLL) for IZY_EWP_762packV2 (7D3.0_Izayo_WeaponPack) and its upgrade kits (IZY_20MMVMV2_R). Fixes perk and book tags, tier loot balance, .50 cal ammo gating, upgrade-kit bonuses, false aim warnings, Becker chambering after a reload, duplicate arms, the M1014 tube extender, the Thompson silencer sound, the M2 Browning slipping off its camera anchor, its missing ammo count, and a way to undeploy it (hold R). Must load after the weapon pack (keep this folder name)." />
+	<Description value="Unofficial patch (XML plus a small Harmony DLL) for IZY_EWP_762packV2 (7D3.0_Izayo_WeaponPack) and its upgrade kits (IZY_20MMVMV2_R). Fixes perk and book tags, tier loot balance, .50 cal ammo gating, upgrade-kit bonuses, false aim warnings, Becker chambering after a reload, duplicate arms, the M1014 tube extender, the Thompson silencer sound, the M2 Browning slipping off its camera anchor, its missing ammo count, a way to undeploy it (hold R), magenta muzzle brakes and chokes, the Walther sight position, mod slots by tier, and upgrade kits that fit every gun. Must load after the weapon pack (keep this folder name)." />
 	<Author value="Unofficial patch" />
-	<Version value="1.4.2" />
+	<Version value="1.5.0" />
 	<Website value="" />
 	<SkipWithAntiCheat value="true" />
 </xml>

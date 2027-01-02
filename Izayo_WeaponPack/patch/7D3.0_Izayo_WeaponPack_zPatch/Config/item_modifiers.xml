@@ -38,4 +38,28 @@
 	     The Visible Mods pack defines a second copy of the silencer, so each set matches two nodes. -->
 	<set xpath="/item_modifiers/item_modifier[@name='modGunSoundSuppressorSilencer']/item_property_overrides[@name='IZYgunT2SubmachinegunSMGM1Thompson']/property[@name='Sound_start']/@value">UniSMG2_Silen_fire</set>
 	<set xpath="/item_modifiers/item_modifier[@name='modGunSoundSuppressorSilencer']/item_property_overrides[@name='IZYgunT2SubmachinegunSMGM1Thompson']/property[@name='Sound_loop']/@value">UniSMG2_Silen_fire</set>
+
+	<!-- Upgrade kits fit every gun (tag gun), one per gun (both kits share the modifier tag Upgradekit).
+	     Guns without a bonus of their own in that kit get a general one: T2 +10% damage, 25% slower wear; T3 +20%, 50% slower.
+	     The tag lists are the guns with their own bonus (Izayo's, plus this patch's IZY1911, IZYP_M590, AKMrail, LVAR):
+	     if you add a bonus for another gun, add its tag there. The last edit keeps the SKS, M1 Thompson and PSG1 stocks
+	     visible with a T2 kit (their models have no T2 part). Bows, crossbows and launchers have no gun tag. -->
+	<set xpath="/item_modifiers/item_modifier[@name='IZYmodTier2UpgradeKitUK2' or @name='IZYmodTier3UpgradeKitUK3']/@installable_tags">gun</set>
+	<append xpath="/item_modifiers/item_modifier[@name='IZYmodTier2UpgradeKitUK2']">
+		<effect_group tiered="false">
+			<requirement name="!HoldingItemHasTags" tags="AKMrail,IZYBCS,IZYDBSG,IZYLIGHTPISTOL,IZYM16A1,IZYMini14EBR"/>
+			<passive_effect name="EntityDamage" operation="perc_add" value=".1"/>
+			<passive_effect name="DegradationPerUse" operation="perc_add" value="-.25"/>
+		</effect_group>
+	</append>
+	<append xpath="/item_modifiers/item_modifier[@name='IZYmodTier3UpgradeKitUK3']">
+		<effect_group tiered="false">
+			<requirement name="!HoldingItemHasTags" tags="AKMrail,CAR15,IZY1911,IZYDBSG,IZYEFR,IZYLIGHTPISTOL,IZYM16A1,IZYM1EBR,IZYM1TMP,IZYMP5,IZYMini14EBR,IZYP_M590,IZYPSG1,IZYSKS,IZYVP70,LVAR,TACAR"/>
+			<passive_effect name="EntityDamage" operation="perc_add" value=".2"/>
+			<passive_effect name="DegradationPerUse" operation="perc_add" value="-.5"/>
+		</effect_group>
+	</append>
+	<append xpath="/item_modifiers/item_modifier[@name='IZYmodTier2UpgradeKitUK2']/effect_group/triggered_effect[starts-with(@transform_path,'Tier_01_kit')]">
+		<requirement name="!HoldingItemHasTags" tags="IZYSKS,IZYM1TMP,IZYPSG1"/>
+	</append>
 </configs>
